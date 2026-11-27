@@ -14,6 +14,7 @@ import {
   Laptop,
   Maximize2
 } from 'lucide-react';
+import { FormalSymbolIcon } from './DoodleIcons';
 
 export interface ContentLinkViewerModalProps {
   isOpen: boolean;
@@ -81,7 +82,7 @@ export const detectPlatform = (url?: string, fileName?: string): PlatformInfo =>
       badgeBg: 'bg-emerald-100',
       textColor: 'text-emerald-950',
       borderColor: 'border-emerald-400',
-      icon: '📁',
+      icon: 'folder',
       canEmbed: !!embedUrl,
       embedUrl,
       platformTip: 'เปิดดูได้ทุกอุปกรณ์ รองรับแอป Google Drive บน iOS (iPhone/iPad) และ Android',
@@ -95,7 +96,7 @@ export const detectPlatform = (url?: string, fileName?: string): PlatformInfo =>
       badgeBg: 'bg-cyan-100',
       textColor: 'text-cyan-950',
       borderColor: 'border-cyan-400',
-      icon: '🎨',
+      icon: 'palette',
       canEmbed: false, // Canva restricts X-Frame-Options
       platformTip: 'เปิดดูในแอป Canva หรือเบราว์เซอร์ Safari, Chrome, Edge ได้อย่างราบรื่น',
     };
@@ -113,7 +114,7 @@ export const detectPlatform = (url?: string, fileName?: string): PlatformInfo =>
       badgeBg: 'bg-rose-100',
       textColor: 'text-rose-950',
       borderColor: 'border-rose-400',
-      icon: '🎬',
+      icon: 'film',
       canEmbed: !!embedUrl,
       embedUrl,
       platformTip: 'สามารถรับชมวิดีโอในระบบ หรือเปิดดูผ่านแอป YouTube ได้โดยตรง',
@@ -127,7 +128,7 @@ export const detectPlatform = (url?: string, fileName?: string): PlatformInfo =>
       badgeBg: 'bg-amber-100',
       textColor: 'text-amber-950',
       borderColor: 'border-amber-400',
-      icon: '📄',
+      icon: 'document',
       canEmbed: true,
       embedUrl: norm,
       platformTip: 'รองรับการอ่านเอกสาร PDF ทั้งบนแท็บเล็ต ไอแพด มือถือ และคอมพิวเตอร์',
@@ -141,7 +142,7 @@ export const detectPlatform = (url?: string, fileName?: string): PlatformInfo =>
       badgeBg: 'bg-purple-100',
       textColor: 'text-purple-950',
       borderColor: 'border-purple-400',
-      icon: '🖼️',
+      icon: 'image',
       canEmbed: true,
       embedUrl: norm,
       platformTip: 'สามารถดูรูปภาพขยายเต็มจอ และบันทึกลงอุปกรณ์ได้ทันที',
@@ -162,7 +163,7 @@ export const detectPlatform = (url?: string, fileName?: string): PlatformInfo =>
     badgeBg: 'bg-sky-100',
     textColor: 'text-sky-950',
     borderColor: 'border-sky-400',
-    icon: '🌐',
+    icon: 'globe',
     canEmbed: false,
     platformTip: 'เปิดดูผ่านเบราว์เซอร์หลักได้ทุกระบบปฏิบัติการ (iOS, Android, Windows, Mac)',
   };
@@ -244,31 +245,31 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white sketch-border rounded-[24px_16px_22px_18px] max-w-3xl w-full shadow-[8px_8px_0px_#18181b] border-2 border-zinc-900 flex flex-col max-h-[92vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+      <div className="bg-white rounded-2xl max-w-3xl w-full shadow-xl border border-slate-200 flex flex-col max-h-[92vh] overflow-hidden">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-amber-200 via-yellow-200 to-amber-300 p-4 sm:p-5 border-b-2 border-zinc-900 flex items-start justify-between gap-3">
+        <div className="bg-slate-50 p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white border-2 border-zinc-900 flex items-center justify-center text-2xl shadow-[2px_2px_0px_#000] shrink-0">
-              {platform.icon}
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+              <FormalSymbolIcon symbol={platform.icon} className="w-6 h-6 text-slate-700" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border shadow-2xs ${platform.badgeBg} ${platform.textColor} ${platform.borderColor}`}>
+                <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${platform.badgeBg} ${platform.textColor} ${platform.borderColor}`}>
                   {platform.name}
                 </span>
-                <span className="text-[11px] font-bold text-zinc-800 bg-white/80 px-2 py-0.5 rounded-md border border-zinc-300 flex items-center gap-1">
-                  <Smartphone className="w-3 h-3 text-zinc-600" />
-                  <Laptop className="w-3 h-3 text-zinc-600" />
+                <span className="text-[11px] font-semibold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200 flex items-center gap-1">
+                  <Smartphone className="w-3 h-3 text-slate-500" />
+                  <Laptop className="w-3 h-3 text-slate-500" />
                   เปิดได้ทุกแพลตฟอร์ม
                 </span>
               </div>
-              <h3 className="text-base sm:text-lg font-black text-zinc-950 mt-1 leading-snug break-words">
-                {attachmentName || title || 'ลิงก์สื่อการสอนจากคุณครู'}
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug break-words">
+                {attachmentName || title || 'ลิงก์สื่อการสอนจากผู้สอน'}
               </h3>
               {title && attachmentName && (
-                <p className="text-xs font-semibold text-zinc-700 truncate mt-0.5">
-                  📌 การบ้าน: {title}
+                <p className="text-xs font-medium text-slate-500 truncate mt-0.5">
+                  การบ้าน: {title}
                 </p>
               )}
             </div>
@@ -277,48 +278,48 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-white/80 rounded-full border border-zinc-400 cursor-pointer shrink-0 transition-colors"
+            className="p-2 hover:bg-slate-200 rounded-xl border border-slate-200 cursor-pointer shrink-0 transition-colors"
             title="ปิดหน้าต่าง"
           >
-            <X className="w-5 h-5 text-zinc-900" />
+            <X className="w-4 h-4 text-slate-600" />
           </button>
         </div>
 
         {/* Modal Body */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
           {/* Universal Platform Tip Banner */}
-          <div className="bg-[#FFFDF5] p-3 sm:p-3.5 rounded-xl border-2 border-amber-300 shadow-2xs flex items-start gap-2.5 text-xs text-zinc-800">
-            <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="bg-slate-50 p-3 sm:p-3.5 rounded-xl border border-slate-200 flex items-start gap-2.5 text-xs text-slate-700">
+            <Sparkles className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <span className="font-black text-amber-950">คำแนะนำการเปิดดูเนื้อหา:</span>
-              <p className="font-semibold text-zinc-700 leading-relaxed">
-                {platform.platformTip} หากระบบหรือเบราว์เซอร์ในเครื่องของคุณมีข้อจำกัด สามารถกด <strong>[เปิดในแท็บใหม่]</strong> หรือ <strong>[คัดลอกลิงก์]</strong> ไปวางในเบราว์เซอร์ใดก็ได้
+              <span className="font-bold text-slate-900">คำแนะนำการเปิดดูเนื้อหา:</span>
+              <p className="font-medium text-slate-600 leading-relaxed">
+                {platform.platformTip} หากเบราว์เซอร์มีข้อจำกัดในการฝังหน้าต่าง สามารถกด <strong>[เปิดในแท็บใหม่]</strong> หรือ <strong>[คัดลอกลิงก์]</strong>
               </p>
             </div>
           </div>
 
           {/* Action Launch Bar */}
-          <div className="bg-zinc-50 p-3.5 rounded-2xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181b] space-y-3">
+          <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
             {/* Display the URL */}
             {normalizedUrl && (
-              <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-zinc-300 text-xs">
-                <Globe className="w-4 h-4 text-zinc-400 shrink-0" />
-                <span className="font-mono text-zinc-700 truncate flex-1 select-all" title={normalizedUrl}>
+              <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                <Globe className="w-4 h-4 text-slate-400 shrink-0" />
+                <span className="font-mono text-slate-700 truncate flex-1 select-all" title={normalizedUrl}>
                   {normalizedUrl}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black border transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1 cursor-pointer shrink-0 ${
                     copied
-                      ? 'bg-emerald-500 text-white border-emerald-600'
-                      : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border-zinc-300'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
                   }`}
                 >
                   {copied ? (
                     <>
                       <Check className="w-3.5 h-3.5" />
-                      <span>คัดลอกแล้ว!</span>
+                      <span>คัดลอกแล้ว</span>
                     </>
                   ) : (
                     <>
@@ -338,10 +339,10 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={handleOpenDirect}
-                  className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-black text-xs sm:text-sm rounded-xl sketch-btn flex items-center justify-center gap-2 shadow-[2px_2px_0px_#000] cursor-pointer"
+                  className="w-full py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <ExternalLink className="w-4 h-4 shrink-0" />
-                  <span>เปิดลิงก์เนื้อหาในแท็บใหม่ (แนะนำ)</span>
+                  <span>เปิดลิงก์เนื้อหาในแท็บใหม่</span>
                 </a>
               )}
 
@@ -349,7 +350,7 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
                 <a
                   href={attachmentData}
                   download={attachmentName || 'เอกสารประกอบการเรียน'}
-                  className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm rounded-xl sketch-btn flex items-center justify-center gap-2 shadow-[2px_2px_0px_#000] cursor-pointer"
+                  className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <Download className="w-4 h-4 shrink-0" />
                   <span>ดาวน์โหลดไฟล์แนบ ({attachmentName || 'ไฟล์'})</span>
@@ -358,38 +359,38 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="w-full py-3 bg-amber-400 hover:bg-amber-500 text-zinc-950 font-black text-xs sm:text-sm rounded-xl sketch-btn flex items-center justify-center gap-2 shadow-[2px_2px_0px_#000] cursor-pointer"
+                  className="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm rounded-xl border border-slate-300 flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <Copy className="w-4 h-4 shrink-0" />
-                  <span>{copied ? 'คัดลอกลิงก์แล้ว ✅' : 'คัดลอกลิงก์ไปเปิดในแอป/เบราว์เซอร์'}</span>
+                  <span>{copied ? 'คัดลอกลิงก์แล้ว' : 'คัดลอกลิงก์'}</span>
                 </button>
               )}
             </div>
           </div>
 
           {/* Embedded Preview / Content Frame */}
-          <div className="border-2 border-zinc-900 rounded-2xl overflow-hidden bg-zinc-100 min-h-[280px] sm:min-h-[360px] flex flex-col">
-            <div className="bg-zinc-800 text-zinc-200 px-3.5 py-2 text-xs font-bold flex items-center justify-between">
+          <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 min-h-[280px] sm:min-h-[360px] flex flex-col">
+            <div className="bg-slate-800 text-slate-200 px-3.5 py-2 text-xs font-semibold flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
-                <span>ตัวอย่างการแสดงผลเนื้อหา (Preview):</span>
+                <Maximize2 className="w-3.5 h-3.5 text-red-400" />
+                <span>ตัวอย่างการแสดงผลเนื้อหา (Preview)</span>
               </span>
-              <span className="text-[11px] text-zinc-400 font-medium">
+              <span className="text-[11px] text-slate-400 font-medium">
                 {platform.canEmbed && !iframeError ? 'แสดงผลตัวอย่างในระบบ' : 'คลิกเปิดดูผ่านลิงก์โดยตรง'}
               </span>
             </div>
 
             {/* Content Display */}
-            <div className="flex-1 flex items-center justify-center p-2 bg-zinc-50 min-h-[250px] sm:min-h-[320px]">
+            <div className="flex-1 flex items-center justify-center p-2 bg-slate-50 min-h-[250px] sm:min-h-[320px]">
               {/* If File is Base64 Image */}
               {(attachmentType === 'image' || (attachmentName && attachmentName.match(/\.(jpg|jpeg|png|webp|gif)$/i))) && attachmentData ? (
                 <div className="w-full h-full flex flex-col items-center justify-center p-2">
                   <img
                     src={attachmentData}
                     alt={attachmentName || 'รูปภาพสื่อการสอน'}
-                    className="max-h-[420px] max-w-full object-contain rounded-lg border border-zinc-300 shadow-sm"
+                    className="max-h-[420px] max-w-full object-contain rounded-lg border border-slate-200 shadow-sm"
                   />
-                  <div className="mt-2 text-xs font-bold text-zinc-600">
+                  <div className="mt-2 text-xs font-semibold text-slate-600">
                     รูปภาพขนาดเต็ม ({attachmentName})
                   </div>
                 </div>
@@ -398,7 +399,7 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
                   <iframe
                     src={platform.embedUrl}
                     title={title || 'Content Viewer'}
-                    className="w-full h-full border-0 rounded-b-xl"
+                    className="w-full h-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     onError={() => setIframeError(true)}
@@ -407,15 +408,15 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
               ) : (
                 /* Fallback Card for Sites that block iframes (Canva, Drive login walls, etc.) */
                 <div className="max-w-md w-full p-6 text-center space-y-3 my-auto">
-                  <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-100 border-2 border-zinc-900 flex items-center justify-center text-3xl shadow-[2px_2px_0px_#000]">
-                    {platform.icon}
+                  <div className="w-16 h-16 mx-auto rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+                    <FormalSymbolIcon symbol={platform.icon} className="w-8 h-8 text-slate-700" />
                   </div>
                   <div>
-                    <h4 className="text-base font-black text-zinc-900">
+                    <h4 className="text-base font-bold text-slate-900">
                       เนื้อหาจาก {platform.name}
                     </h4>
-                    <p className="text-xs font-semibold text-zinc-600 mt-1 leading-relaxed">
-                      เพื่อความปลอดภัยและความคมชัดของสื่อการสอนบนมือถือและคอมพิวเตอร์ ระบบได้จัดเตรียมลิงก์ให้กดเข้าไปดูได้โดยตรง
+                    <p className="text-xs font-medium text-slate-600 mt-1 leading-relaxed">
+                      เพื่อความปลอดภัยและความคมชัดของสื่อการสอนบนมือถือและคอมพิวเตอร์ สามารถกดเปิดดูลิงก์ได้โดยตรง
                     </p>
                   </div>
 
@@ -426,19 +427,19 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={handleOpenDirect}
-                        className="w-full sm:w-auto px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-black text-xs rounded-xl sketch-btn flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#000] cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <ExternalLink className="w-4 h-4" />
-                        <span>กดเพื่อเปิดดูเนื้อหาทันที ↗</span>
+                        <span>เปิดดูเนื้อหาทันที</span>
                       </a>
                     )}
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-zinc-100 text-zinc-900 font-bold text-xs rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl border border-slate-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Copy className="w-3.5 h-3.5" />
-                      <span>{copied ? 'คัดลอกแล้ว ✅' : 'คัดลอกลิงก์'}</span>
+                      <span>{copied ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์'}</span>
                     </button>
                   </div>
                 </div>
@@ -448,14 +449,14 @@ export const ContentLinkViewerModal: React.FC<ContentLinkViewerModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-3 sm:p-4 bg-zinc-50 border-t-2 border-zinc-900 flex items-center justify-between">
-          <span className="text-[11px] font-bold text-zinc-500 flex items-center gap-1">
-            <span>✅ รองรับการเปิดดูทุกแพลตฟอร์ม (Android, iOS, iPadOS, Windows, macOS)</span>
+        <div className="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+          <span className="text-[11px] font-medium text-slate-500">
+            รองรับการเปิดดูทุกแพลตฟอร์ม (Android, iOS, iPadOS, Windows, macOS)
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-zinc-200 hover:bg-zinc-300 text-zinc-900 font-black text-xs rounded-xl border-2 border-zinc-900 shadow-[1px_1px_0px_#000] cursor-pointer"
+            className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl border border-slate-300 cursor-pointer transition-colors"
           >
             ปิดหน้าต่าง
           </button>

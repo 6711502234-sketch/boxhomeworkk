@@ -524,16 +524,16 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
     let levelBadge = 'bg-zinc-100 text-zinc-700 border-zinc-400';
     if (hasAnyActivity) {
       if (overallTriadAvg >= 80) {
-        levelText = 'ระดับดีเยี่ยม (Mastery 🌟)';
+        levelText = 'ระดับดีเยี่ยม (Mastery)';
         levelBadge = 'bg-emerald-100 text-emerald-950 border-emerald-400';
       } else if (overallTriadAvg >= 70) {
-        levelText = 'ระดับดี (Proficient 👍)';
+        levelText = 'ระดับดี (Proficient)';
         levelBadge = 'bg-sky-100 text-sky-950 border-sky-400';
       } else if (overallTriadAvg >= 50) {
-        levelText = 'ระดับพอใช้ (Developing 💡)';
+        levelText = 'ระดับพอใช้ (Developing)';
         levelBadge = 'bg-amber-100 text-amber-950 border-amber-400';
       } else {
-        levelText = 'ควรส่งเสริมเป็นพิเศษ (Needs Support 📌)';
+        levelText = 'ควรส่งเสริมเป็นพิเศษ (Needs Support)';
         levelBadge = 'bg-rose-100 text-rose-950 border-rose-400';
       }
     }
@@ -770,16 +770,16 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
     let interestLevelColor = 'text-zinc-700 bg-zinc-100 border-zinc-300';
     if (totalEvals > 0) {
       if (overallInterestPercent >= 85) {
-        interestLevelText = 'ความสนใจและกระตือรือร้นสูงมาก 🌟';
+        interestLevelText = 'ความสนใจและกระตือรือร้นสูงมาก';
         interestLevelColor = 'text-emerald-800 bg-emerald-100 border-emerald-300';
       } else if (overallInterestPercent >= 70) {
-        interestLevelText = 'ความสนใจในระดับดี 👍';
+        interestLevelText = 'ความสนใจในระดับดี';
         interestLevelColor = 'text-sky-800 bg-sky-100 border-sky-300';
       } else if (overallInterestPercent >= 50) {
-        interestLevelText = 'ความสนใจระดับปานกลาง 💡';
+        interestLevelText = 'ความสนใจระดับปานกลาง';
         interestLevelColor = 'text-amber-800 bg-amber-100 border-amber-300';
       } else {
-        interestLevelText = 'ต้องการกิจกรรมกระตุ้นเพิ่มเติม 🔍';
+        interestLevelText = 'ต้องการกิจกรรมกระตุ้นเพิ่มเติม';
         interestLevelColor = 'text-rose-800 bg-rose-100 border-rose-300';
       }
     }
@@ -832,16 +832,16 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
     let statusColor = 'text-zinc-700 bg-zinc-100 border-zinc-300';
     if (total > 0) {
       if (interestPercent >= 85) {
-        status = 'สนใจการเรียนสูงมาก (กระตือรือร้น 🌟)';
+        status = 'สนใจการเรียนสูงมาก (กระตือรือร้น)';
         statusColor = 'text-emerald-800 bg-emerald-100 border-emerald-300';
       } else if (interestPercent >= 70) {
-        status = 'มีความสนใจระดับดี 👍';
+        status = 'มีความสนใจระดับดี';
         statusColor = 'text-sky-800 bg-sky-100 border-sky-300';
       } else if (interestPercent >= 50) {
-        status = 'สนใจระดับปานกลาง 💡';
+        status = 'สนใจระดับปานกลาง';
         statusColor = 'text-amber-800 bg-amber-100 border-amber-300';
       } else {
-        status = 'ควรส่งเสริมกำลังใจเป็นพิเศษ 📌';
+        status = 'ควรส่งเสริมกำลังใจเป็นพิเศษ';
         statusColor = 'text-rose-800 bg-rose-100 border-rose-300';
       }
     }
@@ -870,7 +870,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
     }
 
     if (onAwardStars && bonusStars > 0) {
-      onAwardStars(bonusStars, `ประเมินผลการเรียนรู้: ${currentStudent.name} (+${bonusStars} ⭐)`);
+      onAwardStars(bonusStars, `ประเมินผลการเรียนรู้: ${currentStudent.name} (+${bonusStars} ดาว)`);
     }
 
     triggerFestiveConfetti();
@@ -882,72 +882,75 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#FFFDF5] sketch-border rounded-[24px_16px_22px_18px] p-5 md:p-6 shadow-[5px_5px_0px_#18181b] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-300 rounded-full border-2 border-zinc-900 text-xs font-black shadow-[2px_2px_0px_#000] mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-red-50 text-red-700 rounded-md border border-red-200 text-xs font-semibold mb-2">
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>แดชบอร์ดและการประเมินผลรายบุคคล</span>
+            <span>3. แดชบอร์ดดูความก้าวหน้า & สมรรถนะของนักเรียน</span>
           </div>
-          <h2 className="text-2xl md:text-3xl font-black text-zinc-900 tracking-tight">
-            📊 กราฟ & บันทึกการประเมินนักเรียนแต่ละคน
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
+            แดชบอร์ดวิเคราะห์สมรรถนะและความก้าวหน้าผู้เรียน
           </h2>
-          <p className="text-xs md:text-sm font-semibold text-zinc-600 mt-1">
-            วิเคราะห์พัฒนาการผ่านเรดาร์ชาร์ท (Radar Chart) คะแนนการบ้าน แบบทดสอบ และบันทึกผลการประเมิน
+          <p className="text-xs md:text-sm text-slate-500 mt-1">
+            JoyJourney Analytics: วิเคราะห์สมรรถนะรายบุคคล (Radar Chart) ความสนใจในการเรียน และความก้าวหน้าแบบองค์รวม
           </p>
         </div>
 
-        {/* Quick Stats Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="bg-white px-3.5 py-2 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] text-center">
-            <div className="text-[10px] font-black text-zinc-500">
+        {/* Quick Stats Cards */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-center">
+            <div className="text-[11px] font-medium text-slate-500">
               นักเรียนใน{classFilter === 'all' ? 'บัญชีครู' : `ห้อง ${classFilter}`}
             </div>
-            <div className="text-lg font-black text-zinc-900">{classStats.totalStudents} คน</div>
+            <div className="text-base font-bold text-slate-900">{classStats.totalStudents} คน</div>
           </div>
-          <div className="bg-amber-100 px-3.5 py-2 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] text-center">
-            <div className="text-[10px] font-black text-amber-800">ชิ้นงานที่ส่งจริง</div>
-            <div className="text-lg font-black text-amber-950">{classStats.totalHwSubmitted} ชิ้น</div>
+          <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-center">
+            <div className="text-[11px] font-medium text-slate-500">ชิ้นงานที่ส่งจริง</div>
+            <div className="text-base font-bold text-slate-900">{classStats.totalHwSubmitted} ชิ้น</div>
           </div>
-          <div className="bg-purple-100 px-3.5 py-2 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] text-center">
-            <div className="text-[10px] font-black text-purple-800">สอบ / สะท้อนคิด</div>
-            <div className="text-lg font-black text-purple-950">
+          <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-center">
+            <div className="text-[11px] font-medium text-slate-500">สอบ / สะท้อนคิด</div>
+            <div className="text-base font-bold text-slate-900">
               {classStats.totalExamsTaken} / {classStats.totalReflections}
             </div>
           </div>
-          <div className="bg-emerald-100 px-3.5 py-2 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] text-center">
-            <div className="text-[10px] font-black text-emerald-800">ดาวสะสมเฉลี่ย</div>
-            <div className="text-lg font-black text-emerald-950">⭐ {classStats.avgStars}</div>
+          <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-center">
+            <div className="text-[11px] font-medium text-slate-500">คะแนนเฉลี่ย</div>
+            <div className="text-base font-bold text-red-700 inline-flex items-center justify-center gap-1 tabular-nums">
+              <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+              <span>{classStats.avgStars}</span>
+            </div>
           </div>
           {onOpenGoogleSheets && (
             <button
               type="button"
               onClick={onOpenGoogleSheets}
-              className="px-3.5 py-2.5 bg-emerald-400 hover:bg-emerald-500 text-zinc-950 font-black text-xs rounded-xl sketch-btn flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_#000] border-2 border-zinc-900 transition-transform active:translate-y-0.5"
+              className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer border border-emerald-200 transition-colors"
               title="เปิดหน้าต่างซิงค์ Google Sheets และดาวน์โหลดรายชื่อผู้สมัคร"
             >
               <GoogleSheetsIcon className="w-4 h-4" />
-              <span>Google Sheets & ผู้สมัคร</span>
+              <span>Google Sheets</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Classroom Selector Bar (เลือกดูกราฟประเมินแยกตามแต่ละห้องในบัญชีคุณครู) */}
-      <div className="bg-white sketch-border rounded-[20px_14px_18px_16px] p-4 shadow-[4px_4px_0px_#18181b] border-2 border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-sky-200 border-2 border-zinc-900 flex items-center justify-center text-base font-black shadow-[1.5px_1.5px_0px_#000] shrink-0">
-            🏫
+          <div className="w-9 h-9 rounded-lg bg-red-50 text-red-700 border border-red-200 flex items-center justify-center shrink-0">
+            <Users className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-xs sm:text-sm font-black text-zinc-900">
+            <div className="text-xs sm:text-sm font-bold text-slate-900">
               เลือกห้องเรียนในบัญชีคุณครูเพื่อดูกราฟประเมินตามข้อมูลนักเรียนที่ใช้งานจริง
             </div>
-            <div className="text-[11px] font-semibold text-zinc-600">
+            <div className="text-[11px] font-medium text-slate-500">
               {classrooms.length === 0
                 ? 'ยังไม่มีข้อมูลห้องเรียนในระบบ — กรุณาเพิ่มนักเรียน หรือมอบหมายงาน/แบบทดสอบ/มุมสะท้อนคิดในห้องเรียนของคุณครู'
                 : `กำลังแสดงข้อมูลจริงของ: ${
                     classFilter === 'all' ? `ทุกห้องในบัญชีครู (${classrooms.length} ห้อง)` : `ชั้นเรียน ${classFilter}`
-                  } • นักเรียนใช้งานจริง ${classStats.activeStudentsCount}/${classStats.totalStudents} คน`}
+                  } · นักเรียนใช้งานจริง ${classStats.activeStudentsCount}/${classStats.totalStudents} คน`}
             </div>
           </div>
         </div>
@@ -956,10 +959,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
           <button
             type="button"
             onClick={() => setClassFilter('all')}
-            className={`px-3 py-1.5 rounded-xl border-2 text-xs font-black cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
               classFilter === 'all'
-                ? 'bg-amber-300 text-zinc-950 border-zinc-900 shadow-[2px_2px_0px_#000]'
-                : 'bg-zinc-50 text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+                ? 'bg-red-700 text-white border-red-700'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
             }`}
           >
             ทุกห้องในบัญชี ({studentRecords.length} คน)
@@ -973,10 +976,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                 key={room}
                 type="button"
                 onClick={() => setClassFilter(room)}
-                className={`px-3 py-1.5 rounded-xl border-2 text-xs font-black cursor-pointer transition-all ${
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                   classFilter === room
-                    ? 'bg-amber-300 text-zinc-950 border-zinc-900 shadow-[2px_2px_0px_#000]'
-                    : 'bg-zinc-50 text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+                    ? 'bg-red-700 text-white border-red-700'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 {room} ({roomCount} คน)
@@ -987,260 +990,256 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
       </div>
 
       {/* ========================================================================= */}
-      {/* 🎯 THE 3 DIMENSIONS OF ASSESSMENT FRAMEWORK (AS, FOR, OF LEARNING) */}
-      {/* การประเมินผลการเรียนรู้ 3 มิติ: Assessment as, for, of Learning */}
+      {/* THE 3 DIMENSIONS OF ASSESSMENT FRAMEWORK (AS, FOR, OF LEARNING) */}
       {/* ========================================================================= */}
-      <div className="bg-white sketch-border rounded-[24px_16px_22px_18px] p-5 md:p-6 shadow-[5px_5px_0px_#18181b] border-2 border-zinc-900 space-y-6">
+      <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-6">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b-2 border-zinc-900 pb-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-purple-300 border-2 border-zinc-900 flex items-center justify-center text-2xl shadow-[2px_2px_0px_#000] shrink-0">
-              🎯
+            <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-lg md:text-xl font-black text-zinc-900">
+                <h3 className="text-base md:text-lg font-bold text-slate-900">
                   การประเมินผลการเรียนรู้ 3 มิติ (The 3 Dimensions of Assessment)
                 </h3>
-                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-zinc-900 shadow-2xs bg-emerald-300 text-zinc-950">
-                  วิชาการ & มาตรฐานการศึกษา
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800">
+                  มาตรฐานวิชาการ
                 </span>
               </div>
-              <p className="text-xs font-semibold text-zinc-600 mt-0.5">
-                ประเมินครบทั้ง 3 มิติ: <strong>Assessment as Learning</strong> (ผู้เรียนประเมินตนเอง/เพื่อนร่วมชั้นเรียนประเมิน), <strong>Assessment for Learning</strong> (ครูทำหน้าที่ให้ Feedback) และ <strong>Assessment of Learning</strong> (ครูประเมินเพื่อตัดสิน)
+              <p className="text-xs text-slate-600 mt-0.5">
+                ประเมินครบทั้ง 3 มิติ: <strong>Assessment as Learning</strong> (ผู้เรียนประเมินตนเอง/เพื่อนร่วมชั้น), <strong>Assessment for Learning</strong> (ครูให้ Feedback พัฒนางาน) และ <strong>Assessment of Learning</strong> (ครูประเมินตัดสินผลสัมฤทธิ์)
               </p>
             </div>
           </div>
 
-          {/* Triad Overall Score Pill */}
-          <div className="flex items-center gap-2.5 bg-[#FFFDF5] px-4 py-2 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] shrink-0">
+          {/* Triad Overall Score Box */}
+          <div className="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 shrink-0">
             <div className="text-right">
-              <div className="text-[10px] font-bold text-zinc-500">
+              <div className="text-[11px] font-medium text-slate-500">
                 คะแนนเฉลี่ย 3 มิติ ({classFilter === 'all' ? 'ทุกห้อง' : classFilter})
               </div>
-              <div className="text-xs font-black text-zinc-900">
+              <div className="text-xs font-bold text-slate-900">
                 {classAssessmentMetrics.totalEvals === 0 &&
                 classAssessmentMetrics.totalHw === 0 &&
                 classAssessmentMetrics.totalExams === 0
                   ? 'รอข้อมูลจากนักเรียนในห้องเรียน'
                   : classAssessmentMetrics.overallTriadAvg >= 80
-                  ? 'ผลการประเมินดีเยี่ยม 🌟'
+                  ? 'ผลการประเมินดีเยี่ยม'
                   : classAssessmentMetrics.overallTriadAvg >= 50
-                  ? 'ผลการประเมินระดับดี 👍'
-                  : 'กำลังสะสมข้อมูลการประเมิน 📊'}
+                  ? 'ผลการประเมินระดับดี'
+                  : 'กำลังสะสมข้อมูลการประเมิน'}
               </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-purple-400 border-2 border-zinc-900 flex flex-col items-center justify-center font-black text-zinc-950 shadow-xs">
-              <span className="text-sm leading-none font-black">{classAssessmentMetrics.overallTriadAvg}%</span>
-              <span className="text-[9px] font-bold text-purple-950">เฉลี่ยรวม</span>
+            <div className="w-12 h-12 rounded-xl bg-red-700 flex flex-col items-center justify-center font-bold text-white shrink-0">
+              <span className="text-sm leading-none tabular-nums">{classAssessmentMetrics.overallTriadAvg}%</span>
+              <span className="text-[9px] font-medium text-red-100 mt-0.5">เฉลี่ยรวม</span>
             </div>
           </div>
         </div>
 
         {/* 3 Pillars Hero Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          
           {/* 1. Assessment AS Learning */}
-          <div className="bg-gradient-to-br from-purple-50 via-white to-purple-50/40 p-4.5 rounded-2xl border-2 border-purple-400 shadow-[3px_3px_0px_#9333ea] flex flex-col justify-between space-y-3">
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
             <div>
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-purple-200 border-2 border-zinc-900 flex items-center justify-center text-lg shadow-xs">
-                    🧠
+              <div className="flex items-start justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
+                    <MessageSquare className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-black uppercase text-purple-700 tracking-wider block">
+                    <span className="text-[10px] font-semibold uppercase text-purple-700 tracking-wider block">
                       มิติที่ 1
                     </span>
-                    <h4 className="text-sm md:text-base font-black text-zinc-900 leading-tight">
+                    <h4 className="text-sm font-bold text-slate-900 leading-tight">
                       Assessment as Learning
                     </h4>
                   </div>
                 </div>
-                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-purple-200 text-purple-950 border border-purple-400">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 tabular-nums">
                   {classAssessmentMetrics.asLearningScore}%
                 </span>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-purple-200 space-y-1 text-xs">
-                <span className="font-black text-purple-950 block">ผู้เรียนประเมินตนเอง / เพื่อนร่วมชั้นเรียนประเมิน</span>
-                <p className="text-[11px] text-zinc-600 leading-relaxed">
-                  ผู้เรียนประเมินตนเองผ่านการสะท้อนคิด (Self-Reflection) ตรวจสอบความเข้าใจ และการประเมินร่วมกันของเพื่อนร่วมชั้นเรียน (Peer Assessment) ผ่านมุมสะท้อน
+              <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1 text-xs">
+                <span className="font-semibold text-slate-900 block">ผู้เรียนประเมินตนเอง / เพื่อนร่วมชั้นเรียนประเมิน</span>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  ผู้เรียนประเมินตนเองผ่านการสะท้อนคิด (Self-Reflection) ตรวจสอบความเข้าใจ และการประเมินร่วมกันของเพื่อนร่วมชั้นเรียนผ่านมุมสะท้อน
                 </p>
               </div>
             </div>
 
-            {/* Progress Bar & Indicators */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-700">
-                <span>ประเมินตนเอง & เพื่อนประเมิน:</span>
-                <span className="font-black text-purple-900">ดีเยี่ยม (Self & Peer Assessment)</span>
+              <div className="flex items-center justify-between text-[11px] font-medium text-slate-600">
+                <span>ประเมินตนเอง & เพื่อนประเมิน</span>
+                <span className="font-semibold text-purple-800">Self & Peer Assessment</span>
               </div>
-              <div className="w-full h-3 bg-zinc-100 rounded-full border border-zinc-300 overflow-hidden p-0.5">
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-purple-500 rounded-full transition-all duration-500"
+                  className="h-full bg-purple-600 rounded-full transition-all duration-500"
                   style={{ width: `${classAssessmentMetrics.asLearningScore}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-semibold pt-0.5">
-                <span>⭐ ประเมินตนเองเฉลี่ย {classAssessmentMetrics.avgSelfRatingStars}/5</span>
-                <span>💬 การมีส่วนร่วม {classAssessmentMetrics.reflectionParticipationRate}%</span>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 tabular-nums">
+                <span>ประเมินตนเองเฉลี่ย {classAssessmentMetrics.avgSelfRatingStars}/5</span>
+                <span>การมีส่วนร่วม {classAssessmentMetrics.reflectionParticipationRate}%</span>
               </div>
             </div>
           </div>
 
           {/* 2. Assessment FOR Learning */}
-          <div className="bg-gradient-to-br from-sky-50 via-white to-sky-50/40 p-4.5 rounded-2xl border-2 border-sky-400 shadow-[3px_3px_0px_#0284c7] flex flex-col justify-between space-y-3">
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
             <div>
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-sky-200 border-2 border-zinc-900 flex items-center justify-center text-lg shadow-xs">
-                    🛠️
+              <div className="flex items-start justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
+                    <FileCheck className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-black uppercase text-sky-700 tracking-wider block">
+                    <span className="text-[10px] font-semibold uppercase text-sky-700 tracking-wider block">
                       มิติที่ 2
                     </span>
-                    <h4 className="text-sm md:text-base font-black text-zinc-900 leading-tight">
+                    <h4 className="text-sm font-bold text-slate-900 leading-tight">
                       Assessment for Learning
                     </h4>
                   </div>
                 </div>
-                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-200 text-sky-950 border border-sky-400">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 tabular-nums">
                   {classAssessmentMetrics.forLearningScore}%
                 </span>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-sky-200 space-y-1 text-xs">
-                <span className="font-black text-sky-950 block">ครูทำหน้าที่ให้ Feedback ชี้แนะเพื่อพัฒนา</span>
-                <p className="text-[11px] text-zinc-600 leading-relaxed">
-                  ครูทำหน้าที่ให้ Feedback ชี้แนะแนวทางพัฒนา ตรวจชิ้นงาน/การบ้านอย่างต่อเนื่อง เพื่อให้นักเรียนนำผลสะท้อนกลับไปปรับปรุงแก้ไขและต่อยอดการเรียนรู้
+              <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1 text-xs">
+                <span className="font-semibold text-slate-900 block">ครูทำหน้าที่ให้ Feedback ชี้แนะเพื่อพัฒนา</span>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  ครูให้ข้อเสนอแนะชี้แนะแนวทางพัฒนาและตรวจชิ้นงานอย่างต่อเนื่อง เพื่อให้นักเรียนนำผลสะท้อนกลับไปปรับปรุงและต่อยอดการเรียนรู้
                 </p>
               </div>
             </div>
 
-            {/* Progress Bar & Indicators */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-700">
-                <span>ผลสะท้อนกลับ & พัฒนาชิ้นงาน:</span>
-                <span className="font-black text-sky-900">ระดับดีมาก (Formative Feedback)</span>
+              <div className="flex items-center justify-between text-[11px] font-medium text-slate-600">
+                <span>ผลสะท้อนกลับ & พัฒนาชิ้นงาน</span>
+                <span className="font-semibold text-sky-800">Formative Feedback</span>
               </div>
-              <div className="w-full h-3 bg-zinc-100 rounded-full border border-zinc-300 overflow-hidden p-0.5">
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-sky-500 rounded-full transition-all duration-500"
+                  className="h-full bg-sky-600 rounded-full transition-all duration-500"
                   style={{ width: `${classAssessmentMetrics.forLearningScore}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-semibold pt-0.5">
-                <span>📦 การบ้านเฉลี่ย {classAssessmentMetrics.hwAvgPercent}%</span>
-                <span>📝 ส่งงานแล้ว {classAssessmentMetrics.totalHw} ชิ้น</span>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 tabular-nums">
+                <span>การบ้านเฉลี่ย {classAssessmentMetrics.hwAvgPercent}%</span>
+                <span>ส่งงานแล้ว {classAssessmentMetrics.totalHw} ชิ้น</span>
               </div>
             </div>
           </div>
 
           {/* 3. Assessment OF Learning */}
-          <div className="bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 p-4.5 rounded-2xl border-2 border-emerald-400 shadow-[3px_3px_0px_#059669] flex flex-col justify-between space-y-3">
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
             <div>
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-200 border-2 border-zinc-900 flex items-center justify-center text-lg shadow-xs">
-                    🎯
+              <div className="flex items-start justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                    <Award className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-black uppercase text-emerald-700 tracking-wider block">
+                    <span className="text-[10px] font-semibold uppercase text-emerald-700 tracking-wider block">
                       มิติที่ 3
                     </span>
-                    <h4 className="text-sm md:text-base font-black text-zinc-900 leading-tight">
+                    <h4 className="text-sm font-bold text-slate-900 leading-tight">
                       Assessment of Learning
                     </h4>
                   </div>
                 </div>
-                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-950 border border-emerald-400">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 tabular-nums">
                   {classAssessmentMetrics.ofLearningScore}%
                 </span>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-emerald-200 space-y-1 text-xs">
-                <span className="font-black text-emerald-950 block">ครูประเมินเพื่อตัดสินผลสัมฤทธิ์ปลายทาง</span>
-                <p className="text-[11px] text-zinc-600 leading-relaxed">
-                  ครูประเมินเพื่อตัดสินผลการเรียนรู้และสรุปผลสัมฤทธิ์ปลายทาง (Summative Assessment) วัดความรอบรู้ตามเกณฑ์ตัวชี้วัดผ่านชุดแบบทดสอบ เพื่อตัดสินผลคะแนน
+              <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1 text-xs">
+                <span className="font-semibold text-slate-900 block">ครูประเมินเพื่อตัดสินผลสัมฤทธิ์ปลายทาง</span>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  ครูประเมินเพื่อตัดสินผลการเรียนรู้และสรุปผลสัมฤทธิ์ปลายทาง (Summative Assessment) วัดความรอบรู้ตามเกณฑ์ตัวชี้วัดผ่านแบบทดสอบ
                 </p>
               </div>
             </div>
 
-            {/* Progress Bar & Indicators */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-700">
-                <span>ผลการตัดสินและการทดสอบ:</span>
-                <span className="font-black text-emerald-900">ผ่านเกณฑ์ยอดเยี่ยม (Summative Mastery)</span>
+              <div className="flex items-center justify-between text-[11px] font-medium text-slate-600">
+                <span>ผลการตัดสินและการทดสอบ</span>
+                <span className="font-semibold text-emerald-800">Summative Mastery</span>
               </div>
-              <div className="w-full h-3 bg-zinc-100 rounded-full border border-zinc-300 overflow-hidden p-0.5">
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                  className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                   style={{ width: `${classAssessmentMetrics.ofLearningScore}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-semibold pt-0.5">
-                <span>🧪 สอบเฉลี่ย {classAssessmentMetrics.examAvgPercent}%</span>
-                <span>🏆 ผ่านเกณฑ์ {classAssessmentMetrics.passingRatePercent}%</span>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 tabular-nums">
+                <span>สอบเฉลี่ย {classAssessmentMetrics.examAvgPercent}%</span>
+                <span>ผ่านเกณฑ์ {classAssessmentMetrics.passingRatePercent}%</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Comparison Chart of the 3 Dimensions */}
-        <div className="bg-[#FFFDF5] p-4.5 rounded-2xl border-2 border-zinc-300 space-y-3">
+        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-600" />
-              <span className="text-xs sm:text-sm font-black text-zinc-900">
-                กราฟเปรียบเทียบสมรรถนะการประเมิน 3 มิติ (Assessment Triad Chart):
+              <Sparkles className="w-4 h-4 text-red-700" />
+              <span className="text-xs sm:text-sm font-bold text-slate-900">
+                กราฟเปรียบเทียบสมรรถนะการประเมิน 3 มิติ (Assessment Triad Chart)
               </span>
             </div>
-            <span className="text-[11px] font-bold text-zinc-500">
+            <span className="text-[11px] font-medium text-slate-500">
               เกณฑ์คะแนนเต็ม 100% (จำแนกตาม As, For, Of Learning)
             </span>
           </div>
 
-          <div className="h-52 w-full">
+          <div className="h-52 w-full bg-white rounded-xl border border-slate-200 p-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={triadBarData} margin={{ top: 15, right: 20, left: -10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 'bold' }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 600, fill: '#334155' }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#64748b' }} />
                 <Tooltip
                   formatter={(val: any, name: any) => [`${val}%`, name]}
                   labelFormatter={(label) => `มิติการประเมิน: ${label}`}
                 />
-                <Bar dataKey="คะแนน" fill="#a855f7" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="คะแนน" fill="#b91c1c" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
+
           {/* Room-by-Room Comparison Chart when teacher has classrooms */}
           {classroomComparisonBarData.length > 0 && (
-            <div className="pt-3 border-t border-zinc-200 space-y-2.5">
+            <div className="pt-3 border-t border-slate-200 space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                <span className="text-xs sm:text-sm font-black text-zinc-900">
-                  🏫 กราฟเปรียบเทียบผลการประเมิน 3 มิติแยกตามห้องเรียนในบัญชีครู:
+                <span className="text-xs sm:text-sm font-bold text-slate-900">
+                  กราฟเปรียบเทียบผลการประเมิน 3 มิติแยกตามห้องเรียนในบัญชีครู
                 </span>
-                <span className="text-[11px] font-bold text-zinc-500">
-                  อิงตามข้อมูลนักเรียนที่ใช้งานจริงของแต่ละห้อง ({classroomComparisonBarData.length} ห้อง)
+                <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                  อิงตามข้อมูลนักเรียนที่ใช้งานจริง ({classroomComparisonBarData.length} ห้อง)
                 </span>
               </div>
-              <div className="h-56 w-full">
+              <div className="h-56 w-full bg-white rounded-xl border border-slate-200 p-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={classroomComparisonBarData}
                     margin={{ top: 10, right: 20, left: -10, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 'bold' }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 600, fill: '#334155' }} />
+                    <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#64748b' }} />
                     <Tooltip formatter={(val: any, name: any) => [`${val}%`, name]} />
-                    <Legend wrapperStyle={{ fontSize: 11, fontWeight: 'bold' }} />
-                    <Bar dataKey="As Learning" fill="#a855f7" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="For Learning" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="Of Learning" fill="#10b981" radius={[6, 6, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
+                    <Bar dataKey="As Learning" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="For Learning" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Of Learning" fill="#059669" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1249,146 +1248,138 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
         </div>
       </div>
 
-      <div className="bg-white sketch-border rounded-[24px_16px_22px_18px] p-5 md:p-6 shadow-[5px_5px_0px_#18181b] border-2 border-zinc-900 space-y-5">
-        {/* Title & Overall Engagement Pill */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b-2 border-zinc-900 pb-3.5">
+      {/* Reflection Analytics Card */}
+      <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-5">
+        {/* Title & Overall Engagement */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-zinc-900 flex items-center justify-center text-2xl shadow-[2px_2px_0px_#000] shrink-0">
-              📈
+            <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+              <TrendingUp className="w-5 h-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-lg md:text-xl font-black text-zinc-900">
+                <h3 className="text-base md:text-lg font-bold text-slate-900">
                   สถิติความก้าวหน้าการเรียน & ระดับความสนใจผ่านมุมสะท้อน
                 </h3>
-                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-zinc-900 shadow-2xs bg-purple-100 text-purple-950">
-                  วิเคราะห์จากมุมสะท้อนคิด ({reflectionAnalytics.totalEvals} รายการ)
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-slate-200 bg-slate-100 text-slate-700 tabular-nums">
+                  {reflectionAnalytics.totalEvals} รายการ
                 </span>
               </div>
-              <p className="text-xs font-semibold text-zinc-600 mt-0.5">
-                ประเมินจากความรู้สึก ข้อเสนอแนะ และการสะท้อนคิดของนักเรียน เพื่อให้ครูเห็นว่านักเรียนมีความสนใจและกระตือรือร้นในการเรียนขนาดไหน
+              <p className="text-xs text-slate-600 mt-0.5">
+                ประเมินจากความรู้สึก ข้อเสนอแนะ และการสะท้อนคิดของนักเรียน เพื่อวัดระดับความสนใจและแรงจูงใจในการเรียนรู้
               </p>
             </div>
           </div>
 
-          {/* Overall Interest Level Pill */}
-          <div className="flex items-center gap-2.5 bg-[#FFFDF5] px-4 py-2 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] shrink-0">
+          {/* Overall Interest Level */}
+          <div className="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 shrink-0">
             <div className="text-right">
-              <div className="text-[10px] font-bold text-zinc-500">ระดับความสนใจเฉลี่ยรวม</div>
-              <div className="text-xs font-black text-zinc-900">{reflectionAnalytics.interestLevelText}</div>
+              <div className="text-[11px] font-medium text-slate-500">ระดับความสนใจเฉลี่ยรวม</div>
+              <div className="text-xs font-bold text-slate-900">{reflectionAnalytics.interestLevelText}</div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-amber-400 border-2 border-zinc-900 flex flex-col items-center justify-center font-black text-zinc-950 shadow-xs">
-              <span className="text-sm leading-none font-black">{reflectionAnalytics.overallInterestPercent}%</span>
-              <span className="text-[9px] font-bold text-zinc-800">ความสนใจ</span>
+            <div className="w-12 h-12 rounded-xl bg-amber-600 flex flex-col items-center justify-center font-bold text-white shrink-0">
+              <span className="text-sm leading-none tabular-nums">{reflectionAnalytics.overallInterestPercent}%</span>
+              <span className="text-[9px] font-medium text-amber-100 mt-0.5">ความสนใจ</span>
             </div>
           </div>
         </div>
 
         {/* 4 Core Dimensions with Percentage Progress Bars */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* 1. Lesson & Concept Understanding */}
-          <div className="bg-[#FFFDF5] p-3.5 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b] space-y-2">
+          <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
-                <span>🧠</span> ความเข้าใจในเนื้อหา
-              </span>
-              <span className="text-sm font-black text-sky-700">{reflectionAnalytics.understandingPercent}%</span>
+              <span className="text-xs font-semibold text-slate-800">ความเข้าใจในเนื้อหา</span>
+              <span className="text-sm font-bold text-sky-700 tabular-nums">{reflectionAnalytics.understandingPercent}%</span>
             </div>
-            {/* Percentage Bar */}
-            <div className="w-full h-3.5 bg-zinc-200 rounded-full border border-zinc-900 overflow-hidden p-0.5">
+            <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-sky-500 rounded-full transition-all duration-500"
+                className="h-full bg-sky-600 rounded-full transition-all duration-500"
                 style={{ width: `${reflectionAnalytics.understandingPercent}%` }}
               />
             </div>
-            <p className="text-[11px] font-semibold text-zinc-500 leading-tight">
+            <p className="text-[11px] text-slate-500 leading-tight">
               ความเข้าใจแนวคิดหลักจากมุมมองที่นักเรียนสะท้อน
             </p>
           </div>
 
           {/* 2. Activity Excitement & Fun */}
-          <div className="bg-[#FFFDF5] p-3.5 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b] space-y-2">
+          <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
-                <span>⚡</span> ความสนุก & กระตือรือร้น
-              </span>
-              <span className="text-sm font-black text-purple-700">{reflectionAnalytics.activityEngagementPercent}%</span>
+              <span className="text-xs font-semibold text-slate-800">ความสนุก & กระตือรือร้น</span>
+              <span className="text-sm font-bold text-purple-700 tabular-nums">{reflectionAnalytics.activityEngagementPercent}%</span>
             </div>
-            <div className="w-full h-3.5 bg-zinc-200 rounded-full border border-zinc-900 overflow-hidden p-0.5">
+            <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-purple-500 rounded-full transition-all duration-500"
+                className="h-full bg-purple-600 rounded-full transition-all duration-500"
                 style={{ width: `${reflectionAnalytics.activityEngagementPercent}%` }}
               />
             </div>
-            <p className="text-[11px] font-semibold text-zinc-500 leading-tight">
+            <p className="text-[11px] text-slate-500 leading-tight">
               ความตื่นเต้นและอยากร่วมกิจกรรมการทดลองในคาบ
             </p>
           </div>
 
           {/* 3. Submission & Task Progress */}
-          <div className="bg-[#FFFDF5] p-3.5 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b] space-y-2">
+          <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
-                <span>📝</span> ความตั้งใจส่งงาน
-              </span>
-              <span className="text-sm font-black text-emerald-700">{reflectionAnalytics.submissionProgressPercent}%</span>
+              <span className="text-xs font-semibold text-slate-800">ความตั้งใจส่งงาน</span>
+              <span className="text-sm font-bold text-emerald-700 tabular-nums">{reflectionAnalytics.submissionProgressPercent}%</span>
             </div>
-            <div className="w-full h-3.5 bg-zinc-200 rounded-full border border-zinc-900 overflow-hidden p-0.5">
+            <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                 style={{ width: `${reflectionAnalytics.submissionProgressPercent}%` }}
               />
             </div>
-            <p className="text-[11px] font-semibold text-zinc-500 leading-tight">
+            <p className="text-[11px] text-slate-500 leading-tight">
               ความรับผิดชอบในการส่งผลงานและการทำแบบทดสอบ
             </p>
           </div>
 
           {/* 4. Reflection Participation Rate */}
-          <div className="bg-[#FFFDF5] p-3.5 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b] space-y-2">
+          <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
-                <span>💬</span> การมีส่วนร่วมสะท้อนคิด
-              </span>
-              <span className="text-sm font-black text-amber-700">{reflectionAnalytics.participationRate}%</span>
+              <span className="text-xs font-semibold text-slate-800">การมีส่วนร่วมสะท้อนคิด</span>
+              <span className="text-sm font-bold text-amber-700 tabular-nums">{reflectionAnalytics.participationRate}%</span>
             </div>
-            <div className="w-full h-3.5 bg-zinc-200 rounded-full border border-zinc-900 overflow-hidden p-0.5">
+            <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
               <div
                 className="h-full bg-amber-500 rounded-full transition-all duration-500"
                 style={{ width: `${reflectionAnalytics.participationRate}%` }}
               />
             </div>
-            <p className="text-[11px] font-semibold text-zinc-500 leading-tight">
+            <p className="text-[11px] text-slate-500 leading-tight">
               สัดส่วนนักเรียนที่ร่วมส่งความคิดเห็นในมุมสะท้อน
             </p>
           </div>
         </div>
 
         {/* Detailed Breakdown Percentage Bars by Rating Stars */}
-        <div className="bg-zinc-50 p-4 rounded-2xl border-2 border-zinc-200 space-y-3">
+        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <span className="text-xs font-black text-zinc-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>แถบเปอร์เซ็นต์ระดับความสนใจจำแนกตามดาวในมุมสะท้อน (ความพึงพอใจ 1 - 5 ดาว):</span>
+            <span className="text-xs font-bold text-slate-900 flex items-center gap-2">
+              <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+              <span>แถบเปอร์เซ็นต์ระดับความสนใจจำแนกตามดาวในมุมสะท้อน (1 - 5 ดาว)</span>
             </span>
-            <span className="text-xs font-bold text-zinc-600">
-              คะแนนความสนใจเฉลี่ย: ⭐ <strong className="text-zinc-900">{reflectionAnalytics.avgStars}</strong> / 5.0
+            <span className="text-xs font-medium text-slate-600 tabular-nums">
+              คะแนนความสนใจเฉลี่ย: <strong className="text-slate-900">{reflectionAnalytics.avgStars}</strong> / 5.0
             </span>
           </div>
 
           <div className="space-y-2.5">
             {/* 5 Stars */}
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-zinc-800">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-700">
                 <span className="flex items-center gap-1.5">
-                  <span className="text-emerald-700 font-black">⭐⭐⭐⭐⭐ สนใจและสนุกมากที่สุด (5 ดาว / 100%)</span>
-                  <span className="text-zinc-500 font-normal">({reflectionAnalytics.count5} ความคิดเห็น)</span>
+                  <span className="text-emerald-700 font-semibold">5 ดาว · สนใจและสนุกมากที่สุด (100%)</span>
+                  <span className="text-slate-500 tabular-nums">({reflectionAnalytics.count5} ความคิดเห็น)</span>
                 </span>
-                <span className="font-black text-emerald-700">{reflectionAnalytics.percent5}%</span>
+                <span className="font-bold text-emerald-700 tabular-nums">{reflectionAnalytics.percent5}%</span>
               </div>
-              <div className="w-full h-3 bg-zinc-200 rounded-full overflow-hidden border border-zinc-300">
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                  className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                   style={{ width: `${reflectionAnalytics.percent5}%` }}
                 />
               </div>
@@ -1396,16 +1387,16 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
 
             {/* 4 Stars */}
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-zinc-800">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-700">
                 <span className="flex items-center gap-1.5">
-                  <span className="text-sky-700 font-black">⭐⭐⭐⭐ สนใจดีมาก / มีความเข้าใจ (4 ดาว / 80%)</span>
-                  <span className="text-zinc-500 font-normal">({reflectionAnalytics.count4} ความคิดเห็น)</span>
+                  <span className="text-sky-700 font-semibold">4 ดาว · สนใจดีมาก / มีความเข้าใจ (80%)</span>
+                  <span className="text-slate-500 tabular-nums">({reflectionAnalytics.count4} ความคิดเห็น)</span>
                 </span>
-                <span className="font-black text-sky-700">{reflectionAnalytics.percent4}%</span>
+                <span className="font-bold text-sky-700 tabular-nums">{reflectionAnalytics.percent4}%</span>
               </div>
-              <div className="w-full h-3 bg-zinc-200 rounded-full overflow-hidden border border-zinc-300">
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-sky-500 rounded-full transition-all duration-500"
+                  className="h-full bg-sky-600 rounded-full transition-all duration-500"
                   style={{ width: `${reflectionAnalytics.percent4}%` }}
                 />
               </div>
@@ -1413,14 +1404,14 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
 
             {/* 3 Stars */}
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-zinc-800">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-700">
                 <span className="flex items-center gap-1.5">
-                  <span className="text-amber-700 font-black">⭐⭐⭐ สนใจปานกลาง / พอเข้าใจ (3 ดาว / 60%)</span>
-                  <span className="text-zinc-500 font-normal">({reflectionAnalytics.count3} ความคิดเห็น)</span>
+                  <span className="text-amber-700 font-semibold">3 ดาว · สนใจปานกลาง / พอเข้าใจ (60%)</span>
+                  <span className="text-slate-500 tabular-nums">({reflectionAnalytics.count3} ความคิดเห็น)</span>
                 </span>
-                <span className="font-black text-amber-700">{reflectionAnalytics.percent3}%</span>
+                <span className="font-bold text-amber-700 tabular-nums">{reflectionAnalytics.percent3}%</span>
               </div>
-              <div className="w-full h-3 bg-zinc-200 rounded-full overflow-hidden border border-zinc-300">
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-amber-500 rounded-full transition-all duration-500"
                   style={{ width: `${reflectionAnalytics.percent3}%` }}
@@ -1431,16 +1422,16 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
             {/* 1-2 Stars */}
             {reflectionAnalytics.countLow > 0 && (
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-xs font-bold text-zinc-800">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-700">
                   <span className="flex items-center gap-1.5">
-                    <span className="text-rose-700 font-black">⭐⭐ ต้องการการสนับสนุน / เนื้อหายาก (1-2 ดาว / &lt;60%)</span>
-                    <span className="text-zinc-500 font-normal">({reflectionAnalytics.countLow} ความคิดเห็น)</span>
+                    <span className="text-red-700 font-semibold">1-2 ดาว · ต้องการการสนับสนุนเพิ่มเติม (&lt;60%)</span>
+                    <span className="text-slate-500 tabular-nums">({reflectionAnalytics.countLow} ความคิดเห็น)</span>
                   </span>
-                  <span className="font-black text-rose-700">{reflectionAnalytics.percentLow}%</span>
+                  <span className="font-bold text-red-700 tabular-nums">{reflectionAnalytics.percentLow}%</span>
                 </div>
-                <div className="w-full h-3 bg-zinc-200 rounded-full overflow-hidden border border-zinc-300">
+                <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-rose-500 rounded-full transition-all duration-500"
+                    className="h-full bg-red-600 rounded-full transition-all duration-500"
                     style={{ width: `${reflectionAnalytics.percentLow}%` }}
                   />
                 </div>
@@ -1453,41 +1444,41 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
       {/* Main Grid: Student Selector + Deep Dive Evaluation */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         
-        {/* Left Column: Student List & Filter (5 cols on lg, 4 cols on xl) */}
+        {/* Left Column: Student List & Filter */}
         <div className="lg:col-span-5 xl:col-span-4 space-y-4">
-          <div className="bg-white sketch-border rounded-[20px_16px_22px_18px] p-4 sm:p-5 shadow-[4px_4px_0px_#18181b] space-y-3.5 border-2 border-zinc-900">
-            <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-black text-zinc-900">
-                <Users className="w-4 h-4 text-sky-600" />
-                <span>รายชื่อนักเรียน ({filteredStudents.length})</span>
+          <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5 border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-900">
+                <Users className="w-4 h-4 text-red-700" />
+                <span className="tabular-nums">รายชื่อนักเรียน ({filteredStudents.length})</span>
               </div>
               {onAddStudent ? (
                 <button
                   type="button"
                   onClick={() => setIsAddStudentOpen((v) => !v)}
-                  className="px-2.5 py-1 bg-amber-300 hover:bg-amber-400 text-zinc-950 text-xs font-black rounded-lg border border-zinc-900 shadow-[1.5px_1.5px_0px_#000] flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-xl flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>เพิ่มนักเรียน</span>
                 </button>
               ) : (
-                <span className="text-xs font-bold text-zinc-500">คลิกเพื่อดูผลประเมิน</span>
+                <span className="text-xs font-medium text-slate-500">คลิกเพื่อดูผลประเมิน</span>
               )}
             </div>
 
             {isAddStudentOpen && (
               <form
                 onSubmit={handleAddStudentSubmit}
-                className="p-3 bg-amber-50/80 rounded-xl border-2 border-zinc-900 space-y-2"
+                className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5"
               >
-                <div className="text-xs font-black text-zinc-900">เพิ่มรายชื่อนักเรียนใหม่</div>
+                <div className="text-xs font-bold text-slate-900">เพิ่มรายชื่อนักเรียนใหม่</div>
                 <input
                   type="text"
                   required
                   value={newStudentName}
                   onChange={(e) => setNewStudentName(e.target.value)}
                   placeholder="ชื่อ-นามสกุลนักเรียน *"
-                  className="w-full px-2.5 py-1.5 bg-white rounded-lg border border-zinc-300 text-xs font-bold"
+                  className="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -1496,7 +1487,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                     value={newStudentClass}
                     onChange={(e) => setNewStudentClass(e.target.value)}
                     placeholder="ชั้นเรียน เช่น ม.2/1 *"
-                    className="w-full px-2.5 py-1.5 bg-white rounded-lg border border-zinc-300 text-xs font-bold"
+                    className="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                   />
                   <input
                     type="text"
@@ -1504,20 +1495,20 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                     value={newStudentNo}
                     onChange={(e) => setNewStudentNo(e.target.value)}
                     placeholder="เลขที่ เช่น 1 *"
-                    className="w-full px-2.5 py-1.5 bg-white rounded-lg border border-zinc-300 text-xs font-bold"
+                    className="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                   />
                 </div>
                 <div className="flex items-center justify-end gap-1.5 pt-1">
                   <button
                     type="button"
                     onClick={() => setIsAddStudentOpen(false)}
-                    className="px-2.5 py-1 bg-white text-zinc-700 text-xs font-bold rounded-lg border border-zinc-300 cursor-pointer"
+                    className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 cursor-pointer"
                   >
                     ยกเลิก
                   </button>
                   <button
                     type="submit"
-                    className="px-3 py-1 bg-emerald-400 hover:bg-emerald-500 text-zinc-950 text-xs font-black rounded-lg border border-zinc-900 cursor-pointer"
+                    className="px-3.5 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-xl cursor-pointer"
                   >
                     บันทึก
                   </button>
@@ -1526,15 +1517,15 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
             )}
 
             {/* Filter by Room & Search */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="relative">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ค้นหาชื่อ, รหัสนักเรียน..."
-                  className="w-full pl-9 pr-3 py-2 bg-zinc-50 rounded-xl border-2 border-zinc-300 focus:border-zinc-900 text-xs sm:text-sm font-bold"
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 rounded-xl border border-slate-300 focus:border-red-600 focus:bg-white focus:outline-none text-xs sm:text-sm font-medium text-slate-900"
                 />
               </div>
 
@@ -1542,10 +1533,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setClassFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg border text-xs font-black shrink-0 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg border text-xs font-semibold shrink-0 cursor-pointer transition-colors whitespace-nowrap ${
                     classFilter === 'all'
-                      ? 'bg-zinc-900 text-white border-zinc-900'
-                      : 'bg-zinc-100 text-zinc-700 border-zinc-300 hover:bg-zinc-200'
+                      ? 'bg-red-700 text-white border-red-700'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                   }`}
                 >
                   ทุกห้อง
@@ -1555,10 +1546,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                     key={c}
                     type="button"
                     onClick={() => setClassFilter(c)}
-                    className={`px-2.5 py-1 rounded-lg border text-xs font-black shrink-0 cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg border text-xs font-semibold shrink-0 cursor-pointer transition-colors whitespace-nowrap ${
                       classFilter === c
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'bg-zinc-100 text-zinc-700 border-zinc-300 hover:bg-zinc-200'
+                        ? 'bg-red-700 text-white border-red-700'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                     }`}
                   >
                     {c}
@@ -1569,17 +1560,17 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
 
             {/* Delete Student Success Notification */}
             {deleteSuccessMsg && (
-              <div className="p-2.5 bg-emerald-50 border-2 border-emerald-300 text-emerald-900 rounded-xl text-xs font-bold flex items-center gap-2 animate-in fade-in">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
+              <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs font-semibold flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{deleteSuccessMsg}</span>
               </div>
             )}
 
             {/* Scrollable Student Cards List */}
-            <div className="max-h-[580px] overflow-y-auto space-y-2.5 pr-1">
+            <div className="max-h-[580px] overflow-y-auto space-y-2 pr-1">
               {filteredStudents.length === 0 ? (
-                <div className="text-center py-8 text-zinc-400 text-xs font-semibold">
-                  ไม่พบลำดับนักเรียนที่ตรงกับคำค้นหา
+                <div className="text-center py-8 text-slate-400 text-xs font-medium">
+                  ไม่พบรายชื่อนักเรียนที่ตรงกับคำค้นหา
                 </div>
               ) : (
                 filteredStudents.map((student) => {
@@ -1587,10 +1578,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                   return (
                     <div
                       key={student.id}
-                      className={`w-full p-3 rounded-2xl border-2 transition-all flex items-center justify-between gap-2.5 text-left ${
+                      className={`w-full p-3 rounded-xl border transition-colors flex items-center justify-between gap-2.5 text-left ${
                         isSelected
-                          ? 'bg-amber-300 border-zinc-900 shadow-[3px_3px_0px_#18181b]'
-                          : 'bg-[#FFFDF5] border-zinc-300 hover:border-zinc-900 hover:bg-zinc-50'
+                          ? 'bg-red-50 border-red-400 ring-1 ring-red-300'
+                          : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                       }`}
                     >
                       <button
@@ -1601,26 +1592,26 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                         }}
                         className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer text-left"
                       >
-                        <div className="w-11 h-11 rounded-xl border-2 border-zinc-900 bg-white flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+                        <div className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 overflow-hidden">
                           <AvatarDisplay avatarId={student.avatar} size="md" />
                         </div>
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-sm font-black text-zinc-900 truncate">
+                            <span className="text-sm font-bold text-slate-900 truncate">
                               {student.name}
                             </span>
-                            <span className="text-xs font-black text-amber-900 bg-amber-100/90 px-2 py-0.5 rounded-lg border border-amber-300 ml-1 shrink-0 inline-flex items-center gap-1">
-                              <DoodleStar className="w-3.5 h-3.5 shrink-0" />
+                            <span className="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 ml-1 shrink-0 inline-flex items-center gap-1 tabular-nums">
+                              <Star className="w-3 h-3 fill-amber-400 text-amber-500 shrink-0" />
                               <span>{student.totalStars}</span>
                             </span>
                           </div>
-                          <div className="text-xs font-bold text-zinc-600 flex items-center gap-1.5 mt-0.5">
+                          <div className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 tabular-nums">
                             <span>เลขที่ {student.studentNo}</span>
-                            <span>•</span>
-                            <span className="bg-stone-100 px-1 rounded border border-stone-200">{student.classRoom}</span>
-                            <span>•</span>
-                            <span className="text-emerald-700">{student.homeworkCount} งาน</span>
+                            <span>·</span>
+                            <span className="font-medium text-slate-700">{student.classRoom}</span>
+                            <span>·</span>
+                            <span className="text-emerald-700 font-medium">{student.homeworkCount} งาน</span>
                           </div>
                         </div>
                       </button>
@@ -1632,7 +1623,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                             e.stopPropagation();
                             setStudentToDelete(student);
                           }}
-                          className="p-2 text-zinc-400 hover:text-rose-600 hover:bg-rose-100 rounded-lg border border-transparent hover:border-rose-300 cursor-pointer transition-colors shrink-0"
+                          className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg cursor-pointer transition-colors shrink-0"
                           title={`ลบ ${student.name} ออกจากระบบ`}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1646,47 +1637,47 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Individual Student Deep-Dive Graphs & Rubrics (7 cols on lg, 8 cols on xl) */}
+        {/* Right Column: Individual Student Deep-Dive Graphs & Rubrics */}
         <div className="lg:col-span-7 xl:col-span-8 space-y-6">
           {currentStudent ? (
             <>
               {/* Selected Student Banner */}
-              <div className="bg-white sketch-border rounded-[24px_16px_22px_18px] p-5 shadow-[4px_4px_0px_#18181b] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-2 border-zinc-900">
+              <div className="bg-white rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-slate-200">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-16 h-16 rounded-2xl border-2 border-zinc-900 bg-amber-200 flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000] overflow-hidden">
+                  <div className="w-14 h-14 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 overflow-hidden">
                     <AvatarDisplay avatarId={currentStudent.avatar} size="lg" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-xl font-bold text-zinc-900">{currentStudent.name}</h3>
-                      <span className="text-xs font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full border border-sky-300">
-                        {currentStudent.classRoom} (เลขที่ {currentStudent.studentNo})
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg sm:text-xl font-bold text-slate-900">{currentStudent.name}</h3>
+                      <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">
+                        {currentStudent.classRoom} · เลขที่ {currentStudent.studentNo}
                       </span>
                     </div>
-                    <div className="text-xs font-medium text-zinc-600 mt-1 flex flex-wrap items-center gap-3">
-                      <span>รหัส: <strong className="text-zinc-800 font-bold">{currentStudent.studentIdCode}</strong></span>
-                      <span>•</span>
-                      <span>ดาวสะสม: <strong className="text-amber-600 font-bold">⭐ {currentStudent.totalStars}</strong></span>
-                      <span>•</span>
-                      <span>ส่งชิ้นงานแล้ว: <strong className="text-emerald-600 font-bold">{studentHomeworks.length} รายการ</strong></span>
+                    <div className="text-xs font-medium text-slate-500 mt-1 flex flex-wrap items-center gap-2.5 tabular-nums">
+                      <span>รหัส: <strong className="text-slate-800">{currentStudent.studentIdCode}</strong></span>
+                      <span>·</span>
+                      <span>ดาวสะสม: <strong className="text-amber-700">{currentStudent.totalStars}</strong></span>
+                      <span>·</span>
+                      <span>ส่งชิ้นงานแล้ว: <strong className="text-emerald-700">{studentHomeworks.length} รายการ</strong></span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-2 bg-zinc-50 p-2 rounded-xl border border-zinc-300">
+                  <div className="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 tabular-nums">
                     <div className="text-center px-2">
-                      <div className="text-[10px] font-bold text-zinc-500">ตรวจแล้ว</div>
+                      <div className="text-[10px] font-medium text-slate-500">ตรวจแล้ว</div>
                       <div className="text-sm font-bold text-emerald-700">{studentMetrics.reviewedCount}</div>
                     </div>
-                    <div className="w-px h-6 bg-zinc-300" />
+                    <div className="w-px h-6 bg-slate-200" />
                     <div className="text-center px-2">
-                      <div className="text-[10px] font-bold text-zinc-500">รอตรวจ</div>
-                      <div className="text-sm font-bold text-amber-600">{studentMetrics.pendingCount}</div>
+                      <div className="text-[10px] font-medium text-slate-500">รอตรวจ</div>
+                      <div className="text-sm font-bold text-amber-700">{studentMetrics.pendingCount}</div>
                     </div>
-                    <div className="w-px h-6 bg-zinc-300" />
+                    <div className="w-px h-6 bg-slate-200" />
                     <div className="text-center px-2">
-                      <div className="text-[10px] font-bold text-zinc-500">ทำแบบทดสอบ</div>
+                      <div className="text-[10px] font-medium text-slate-500">ทำแบบทดสอบ</div>
                       <div className="text-sm font-bold text-purple-700">{studentExams.length} ครั้ง</div>
                     </div>
                   </div>
@@ -1695,10 +1686,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setStudentToDelete(currentStudent)}
-                      className="flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 text-xs font-bold rounded-xl border border-rose-300 cursor-pointer shadow-xs transition-colors shrink-0"
+                      className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-red-50 text-red-700 text-xs font-semibold rounded-xl border border-red-200 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
                       title={`ลบ ${currentStudent.name} ออกจากระบบ`}
                     >
-                      <Trash2 className="w-4 h-4 text-rose-600" />
+                      <Trash2 className="w-3.5 h-3.5" />
                       <span>ลบนักเรียน</span>
                     </button>
                   )}
@@ -1707,86 +1698,86 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
 
               {/* Individual Student Reflection Interest Card with Percentage Bar */}
               {currentStudentReflectionAnalytics && (
-                <div className="bg-[#FFFDF5] sketch-border rounded-[22px_18px_20px_16px] p-5 shadow-[4px_4px_0px_#18181b] border-2 border-zinc-900 space-y-3.5">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b-2 border-zinc-900 pb-3">
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3.5">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-amber-200 border-2 border-zinc-900 flex items-center justify-center text-lg shadow-[1.5px_1.5px_0px_#000] shrink-0">
-                        🌟
+                      <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                        <TrendingUp className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="text-sm sm:text-base font-black text-zinc-900">
+                        <h4 className="text-sm sm:text-base font-bold text-slate-900">
                           ระดับความสนใจในการเรียนของ {currentStudent.name} ผ่านมุมสะท้อน
                         </h4>
-                        <div className="flex items-center gap-2 text-[11px] font-semibold text-zinc-600">
+                        <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 tabular-nums">
                           <span>ส่งข้อความสะท้อนคิดแล้ว <strong>{currentStudentReflectionAnalytics.totalReflections} ครั้ง</strong></span>
-                          <span>•</span>
-                          <span>คะแนนเฉลี่ย <strong>⭐ {currentStudentReflectionAnalytics.avgStars} / 5.0</strong></span>
+                          <span>·</span>
+                          <span>คะแนนเฉลี่ย <strong>{currentStudentReflectionAnalytics.avgStars} / 5.0</strong></span>
                         </div>
                       </div>
                     </div>
 
-                    <span className={`text-xs font-black px-3 py-1 rounded-full border shadow-2xs ${currentStudentReflectionAnalytics.statusColor}`}>
+                    <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${currentStudentReflectionAnalytics.statusColor}`}>
                       {currentStudentReflectionAnalytics.status}
                     </span>
                   </div>
 
                   {/* Percentage Progress Bar for this student */}
-                  <div className="space-y-1.5 bg-white p-3.5 rounded-xl border border-zinc-300">
-                    <div className="flex items-center justify-between text-xs font-black text-zinc-900">
+                  <div className="space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
                       <span className="flex items-center gap-1.5">
                         <TrendingUp className="w-4 h-4 text-amber-600" />
-                        <span>แถบเปอร์เซ็นต์ความสนใจในการเรียน (Learning Interest Bar):</span>
+                        <span>แถบเปอร์เซ็นต์ความสนใจในการเรียน (Learning Interest Bar)</span>
                       </span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-base font-black text-amber-600">
+                      <div className="flex items-center gap-1.5 tabular-nums">
+                        <span className="text-base font-bold text-amber-700">
                           {currentStudentReflectionAnalytics.interestPercent}%
                         </span>
-                        <span className="text-[11px] font-bold text-zinc-500">
+                        <span className="text-[11px] font-medium text-slate-500">
                           (เฉลี่ยทั้งห้อง {reflectionAnalytics.overallInterestPercent}%)
                         </span>
                       </div>
                     </div>
 
-                    <div className="w-full h-4 bg-zinc-100 rounded-full border-2 border-zinc-900 overflow-hidden p-0.5 shadow-inner">
+                    <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500 rounded-full transition-all duration-500 shadow-xs"
+                        className="h-full bg-gradient-to-r from-amber-500 to-emerald-600 rounded-full transition-all duration-500"
                         style={{ width: `${currentStudentReflectionAnalytics.interestPercent}%` }}
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] font-bold text-zinc-500 pt-0.5">
+                    <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 pt-0.5">
                       <span>0% (ไม่สนใจ)</span>
                       <span>50% (ปานกลาง)</span>
                       <span>80% (สนใจดีมาก)</span>
-                      <span>100% (กระตือรือร้นสูงสุด 🌟)</span>
+                      <span>100% (กระตือรือร้นสูงสุด)</span>
                     </div>
                   </div>
 
                   {/* Student's recent reflections & thoughts */}
                   {currentStudentReflectionAnalytics.latestEval ? (
-                    <div className="bg-white p-3 rounded-xl border border-zinc-200 text-xs space-y-1.5">
-                      <div className="flex items-center justify-between font-black text-zinc-900 border-b border-zinc-100 pb-1">
-                        <span className="flex items-center gap-1.5 text-purple-900">
-                          <MessageSquare className="w-3.5 h-3.5 text-purple-600" />
-                          <span>เสียงสะท้อนล่าสุดจากนักเรียนในมุมสะท้อนคิด:</span>
+                    <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between font-semibold text-slate-900 border-b border-slate-200 pb-1.5">
+                        <span className="flex items-center gap-1.5 text-slate-800">
+                          <MessageSquare className="w-3.5 h-3.5 text-red-700" />
+                          <span>เสียงสะท้อนล่าสุดจากนักเรียนในมุมสะท้อนคิด</span>
                         </span>
-                        <span className="text-[10px] font-bold text-zinc-400">
+                        <span className="text-[11px] font-medium text-slate-400">
                           {currentStudentReflectionAnalytics.latestEval.submittedAt}
                         </span>
                       </div>
                       {currentStudentReflectionAnalytics.latestEval.recommendationText && (
-                        <p className="text-zinc-800 font-medium">
-                          <span className="font-bold text-emerald-700">ความประทับใจ:</span> "{currentStudentReflectionAnalytics.latestEval.recommendationText}"
+                        <p className="text-slate-700">
+                          <span className="font-semibold text-emerald-700">ความประทับใจ:</span> "{currentStudentReflectionAnalytics.latestEval.recommendationText}"
                         </p>
                       )}
                       {currentStudentReflectionAnalytics.latestEval.improvementText && (
-                        <p className="text-zinc-600 italic">
-                          <span className="font-bold text-amber-700 not-italic">ข้อเสนอแนะ:</span> "{currentStudentReflectionAnalytics.latestEval.improvementText}"
+                        <p className="text-slate-600">
+                          <span className="font-semibold text-amber-700">ข้อเสนอแนะ:</span> "{currentStudentReflectionAnalytics.latestEval.improvementText}"
                         </p>
                       )}
                     </div>
                   ) : (
-                    <div className="bg-white p-3 rounded-xl border border-zinc-200 text-center text-xs font-semibold text-zinc-500">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center text-xs font-medium text-slate-500">
                       นักเรียนคนนี้ยังไม่ได้ส่งมุมสะท้อนคิดในหัวข้อปัจจุบัน สามารถชวนนักเรียนมาแลกเปลี่ยนความรู้สึกและสะท้อนคิดเพื่อดูความสนใจได้
                     </div>
                   )}
@@ -1795,23 +1786,23 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
 
               {/* Individual Student 3-Pillars Assessment Card (Assessment as, for, of Learning) */}
               {studentAssessmentMetrics && (
-                <div className="bg-white sketch-border rounded-[22px_18px_20px_16px] p-5 shadow-[4px_4px_0px_#18181b] border-2 border-zinc-900 space-y-4">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b-2 border-zinc-900 pb-3">
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-purple-200 border-2 border-zinc-900 flex items-center justify-center text-lg shadow-[1.5px_1.5px_0px_#000] shrink-0">
-                        🎯
+                      <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0">
+                        <Award className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="text-sm sm:text-base font-black text-zinc-900">
-                          ผลการประเมิน 3 มิติ: {currentStudent.name} (The 3 Dimensions of Assessment)
+                        <h4 className="text-sm sm:text-base font-bold text-slate-900">
+                          ผลการประเมิน 3 มิติ: {currentStudent.name}
                         </h4>
-                        <span className="text-[11px] font-semibold text-zinc-600">
-                          คะแนนรวมเฉลี่ย 3 มิติ: <strong className="text-purple-950 font-black">{studentAssessmentMetrics.overallTriadAvg}%</strong>
+                        <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                          คะแนนรวมเฉลี่ย 3 มิติ: <strong className="text-slate-900">{studentAssessmentMetrics.overallTriadAvg}%</strong>
                         </span>
                       </div>
                     </div>
 
-                    <span className={`text-xs font-black px-3 py-1 rounded-full border shadow-2xs ${studentAssessmentMetrics.levelBadge}`}>
+                    <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${studentAssessmentMetrics.levelBadge}`}>
                       {studentAssessmentMetrics.levelText}
                     </span>
                   </div>
@@ -1819,79 +1810,70 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                   {/* 3 Progress Bars: As, For, Of Learning */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {/* Dimension 1: As Learning */}
-                    <div className="bg-purple-50/70 p-3 rounded-xl border border-purple-300 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-black text-purple-950">
-                        <span className="flex items-center gap-1">
-                          <span>🧠</span>
-                          <span>As Learning</span>
-                        </span>
-                        <span className="text-sm font-black text-purple-900">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                        <span>As Learning</span>
+                        <span className="text-sm font-bold text-purple-700 tabular-nums">
                           {studentAssessmentMetrics.asLearningScore}%
                         </span>
                       </div>
-                      <div className="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden border border-purple-300">
+                      <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-purple-500 rounded-full transition-all duration-500"
+                          className="h-full bg-purple-600 rounded-full transition-all duration-500"
                           style={{ width: `${studentAssessmentMetrics.asLearningScore}%` }}
                         />
                       </div>
-                      <span className="text-[10px] font-bold text-zinc-600 block">
+                      <span className="text-[11px] font-medium text-slate-500 block">
                         ผู้เรียนประเมินตนเอง / เพื่อนร่วมชั้นประเมิน
                       </span>
                     </div>
 
                     {/* Dimension 2: For Learning */}
-                    <div className="bg-sky-50/70 p-3 rounded-xl border border-sky-300 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-black text-sky-950">
-                        <span className="flex items-center gap-1">
-                          <span>🛠️</span>
-                          <span>For Learning</span>
-                        </span>
-                        <span className="text-sm font-black text-sky-900">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                        <span>For Learning</span>
+                        <span className="text-sm font-bold text-sky-700 tabular-nums">
                           {studentAssessmentMetrics.forLearningScore}%
                         </span>
                       </div>
-                      <div className="w-full h-2.5 bg-sky-100 rounded-full overflow-hidden border border-sky-300">
+                      <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-sky-500 rounded-full transition-all duration-500"
+                          className="h-full bg-sky-600 rounded-full transition-all duration-500"
                           style={{ width: `${studentAssessmentMetrics.forLearningScore}%` }}
                         />
                       </div>
-                      <span className="text-[10px] font-bold text-zinc-600 block">
+                      <span className="text-[11px] font-medium text-slate-500 block">
                         ครูทำหน้าที่ให้ Feedback พัฒนางาน
                       </span>
                     </div>
 
                     {/* Dimension 3: Of Learning */}
-                    <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-300 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-black text-emerald-950">
-                        <span className="flex items-center gap-1">
-                          <span>🎯</span>
-                          <span>Of Learning</span>
-                        </span>
-                        <span className="text-sm font-black text-emerald-900">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                        <span>Of Learning</span>
+                        <span className="text-sm font-bold text-emerald-700 tabular-nums">
                           {studentAssessmentMetrics.ofLearningScore}%
                         </span>
                       </div>
-                      <div className="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden border border-emerald-300">
+                      <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                          className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                           style={{ width: `${studentAssessmentMetrics.ofLearningScore}%` }}
                         />
                       </div>
-                      <span className="text-[10px] font-bold text-zinc-600 block">
+                      <span className="text-[11px] font-medium text-slate-500 block">
                         ครูประเมินเพื่อตัดสินผลสัมฤทธิ์
                       </span>
                     </div>
                   </div>
 
                   {/* Individual Diagnostic Feedback */}
-                  <div className="bg-[#FFFDF5] p-3 rounded-xl border border-zinc-300 text-xs space-y-1">
-                    <span className="font-black text-zinc-900 flex items-center gap-1">
-                      <span>💡</span>
-                      <span>บทวิเคราะห์ทางวิชาการและแนวทางพัฒนาสำหรับ {currentStudent.name}:</span>
+                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
+                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-red-700" />
+                      <span>บทวิเคราะห์ทางวิชาการและแนวทางพัฒนาสำหรับ {currentStudent.name}</span>
                     </span>
-                    <p className="text-[11px] text-zinc-700 leading-relaxed font-medium">
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
                       {studentAssessmentMetrics.asLearningScore >= 80
                         ? `นักเรียนมีความสามารถในการสะท้อนตนเอง (Assessment as Learning) อยู่ในเกณฑ์ดีเยี่ยม สามารถตรวจสอบความก้าวหน้าในการเรียนรู้ของตนเองได้อย่างมีเป้าหมาย`
                         : `ควรส่งเสริมให้นักเรียนร่วมสะท้อนความรู้สึกและความเข้าใจในมุมสะท้อนคิดอย่างสม่ำเสมอ`}
@@ -1910,72 +1892,72 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 
                 {/* 1. Radar Chart: 5 Competencies */}
-                <div className="bg-white sketch-border rounded-[20px_16px_22px_18px] p-4 shadow-[4px_4px_0px_#18181b] border-2 border-zinc-900">
-                  <div className="flex items-center justify-between border-b pb-2 mb-2">
-                    <div className="flex items-center gap-1.5 text-xs font-black text-zinc-800">
-                      <Sparkles className="w-4 h-4 text-amber-500" />
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                      <Sparkles className="w-4 h-4 text-red-700" />
                       <span>เรดาร์สมรรถนะรายบุคคล (Radar Chart)</span>
                     </div>
-                    <span className="text-[10px] font-bold text-zinc-500">เกณฑ์ 0-100</span>
+                    <span className="text-[11px] font-semibold text-slate-500 tabular-nums">เกณฑ์ 0-100</span>
                   </div>
 
                   <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-                        <PolarGrid stroke="#e4e4e7" />
-                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#27272a', fontSize: 11, fontWeight: 'bold' }} />
-                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 9 }} />
+                        <PolarGrid stroke="#e2e8f0" />
+                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#334155', fontSize: 11, fontWeight: 600 }} />
+                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 9, fill: '#64748b' }} />
                         <Radar
                           name={currentStudent.name}
                           dataKey="score"
-                          stroke="#f59e0b"
-                          fill="#fbbf24"
-                          fillOpacity={0.6}
+                          stroke="#b91c1c"
+                          fill="#dc2626"
+                          fillOpacity={0.25}
                         />
                         <Tooltip />
                       </RadarChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="text-center text-[11px] font-bold text-zinc-500 mt-1">
+                  <div className="text-center text-[11px] font-medium text-slate-500 mt-1">
                     แสดงความสมดุลด้านการส่งงาน คุณภาพชิ้นงาน และการมีส่วนร่วม
                   </div>
                 </div>
 
                 {/* 2. Bar Chart: Homework Scores History */}
-                <div className="bg-white sketch-border rounded-[20px_16px_22px_18px] p-4 shadow-[4px_4px_0px_#18181b] border-2 border-zinc-900">
-                  <div className="flex items-center justify-between border-b pb-2 mb-2">
-                    <div className="flex items-center gap-1.5 text-xs font-black text-zinc-800">
-                      <FileCheck className="w-4 h-4 text-emerald-600" />
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                      <FileCheck className="w-4 h-4 text-emerald-700" />
                       <span>คะแนนชิ้นงานแต่ละรายการ</span>
                     </div>
-                    <span className="text-[10px] font-bold text-zinc-500">คะแนนเต็ม/คะแนนจริง</span>
+                    <span className="text-[11px] font-semibold text-slate-500">คะแนนเต็ม/คะแนนจริง</span>
                   </div>
 
                   <div className="h-64 w-full">
                     {homeworkComparisonData.length === 0 ? (
-                      <div className="h-full flex flex-col items-center justify-center text-center p-4 bg-zinc-50 rounded-xl border border-dashed border-zinc-300">
-                        <span className="text-xs font-bold text-zinc-600">
+                      <div className="h-full flex flex-col items-center justify-center text-center p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                        <span className="text-xs font-semibold text-slate-600">
                           ยังไม่มีข้อมูลคะแนนชิ้นงานหรือแบบทดสอบที่ส่งเข้ามา
                         </span>
-                        <span className="text-[11px] font-medium text-zinc-400 mt-1">
+                        <span className="text-[11px] font-medium text-slate-400 mt-1">
                           เมื่อนักเรียนส่งการบ้านหรือทำแบบทดสอบ กราฟจะแสดงคะแนนจริงทันที
                         </span>
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={homeworkComparisonData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
-                          <XAxis dataKey="name" tick={{ fontSize: 10, fontWeight: 'bold' }} interval={0} angle={-15} textAnchor="end" />
-                          <YAxis tick={{ fontSize: 10 }} domain={[0, 10]} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                          <XAxis dataKey="name" tick={{ fontSize: 10, fontWeight: 600, fill: '#334155' }} interval={0} angle={-15} textAnchor="end" />
+                          <YAxis tick={{ fontSize: 10, fill: '#64748b' }} domain={[0, 10]} />
                           <Tooltip />
-                          <Legend wrapperStyle={{ fontSize: 11, fontWeight: 'bold' }} />
-                          <Bar dataKey="คะแนนที่ได้" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                          <Bar dataKey="คะแนนเต็ม" fill="#e2e8f0" radius={[4, 4, 0, 0]} />
+                          <Legend wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
+                          <Bar dataKey="คะแนนที่ได้" fill="#b91c1c" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="คะแนนเต็ม" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     )}
                   </div>
-                  <div className="text-center text-[11px] font-bold text-zinc-500 mt-1">
+                  <div className="text-center text-[11px] font-medium text-slate-500 mt-1">
                     เปรียบเทียบคะแนนแต่ละการบ้านของนักเรียน
                   </div>
                 </div>
@@ -1983,22 +1965,22 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
               </div>
 
               {/* 3. Teacher Individual Rubrics & Evaluation Form */}
-              <div className="bg-[#FFFDF5] sketch-border rounded-[22px_18px_20px_16px] p-5 shadow-[4px_4px_0px_#18181b] border-2 border-zinc-900 space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-zinc-900 pb-2.5">
+              <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                   <div className="flex items-center gap-2">
-                    <Award className="w-5 h-5 text-amber-500" />
-                    <h4 className="text-base font-black text-zinc-900">
-                      📝 แบบบันทึกและประเมินผลการเรียนรู้: {currentStudent.name}
+                    <Award className="w-5 h-5 text-red-700" />
+                    <h4 className="text-base font-bold text-slate-900">
+                      แบบบันทึกและประเมินผลการเรียนรู้: {currentStudent.name}
                     </h4>
                   </div>
-                  <span className="text-xs font-bold text-zinc-600">บันทึกโดยคุณครู</span>
+                  <span className="text-xs font-semibold text-slate-500">บันทึกโดยคุณครู</span>
                 </div>
 
                 <form onSubmit={handleSaveRubric} className="space-y-4">
                   {/* 3 Rubric Rating Sliders / Stars */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="bg-white p-3 rounded-xl border border-zinc-300 space-y-1.5">
-                      <label className="block text-xs font-black text-zinc-800">
+                    <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                      <label className="block text-xs font-semibold text-slate-800">
                         1. ความรู้ความเข้าใจ (K)
                       </label>
                       <div className="flex items-center justify-between">
@@ -2014,18 +1996,18 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                                 className={`w-4 h-4 ${
                                   st <= rubricKnowledge
                                     ? 'fill-amber-400 text-amber-500'
-                                    : 'text-zinc-300'
+                                    : 'text-slate-300'
                                 }`}
                               />
                             </button>
                           ))}
                         </div>
-                        <span className="text-xs font-black text-zinc-900">{rubricKnowledge}/5</span>
+                        <span className="text-xs font-bold text-slate-900 tabular-nums">{rubricKnowledge}/5</span>
                       </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl border border-zinc-300 space-y-1.5">
-                      <label className="block text-xs font-black text-zinc-800">
+                    <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                      <label className="block text-xs font-semibold text-slate-800">
                         2. ทักษะและกระบวนการ (P)
                       </label>
                       <div className="flex items-center justify-between">
@@ -2041,18 +2023,18 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                                 className={`w-4 h-4 ${
                                   st <= rubricSkills
                                     ? 'fill-amber-400 text-amber-500'
-                                    : 'text-zinc-300'
+                                    : 'text-slate-300'
                                 }`}
                               />
                             </button>
                           ))}
                         </div>
-                        <span className="text-xs font-black text-zinc-900">{rubricSkills}/5</span>
+                        <span className="text-xs font-bold text-slate-900 tabular-nums">{rubricSkills}/5</span>
                       </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl border border-zinc-300 space-y-1.5">
-                      <label className="block text-xs font-black text-zinc-800">
+                    <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                      <label className="block text-xs font-semibold text-slate-800">
                         3. คุณลักษณะและวินัย (A)
                       </label>
                       <div className="flex items-center justify-between">
@@ -2068,13 +2050,13 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                                 className={`w-4 h-4 ${
                                   st <= rubricAttitude
                                     ? 'fill-amber-400 text-amber-500'
-                                    : 'text-zinc-300'
+                                    : 'text-slate-300'
                                 }`}
                               />
                             </button>
                           ))}
                         </div>
-                        <span className="text-xs font-black text-zinc-900">{rubricAttitude}/5</span>
+                        <span className="text-xs font-bold text-slate-900 tabular-nums">{rubricAttitude}/5</span>
                       </div>
                     </div>
                   </div>
@@ -2082,7 +2064,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                   {/* Overall Grade & Bonus Stars */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-black text-zinc-800 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         ผลการประเมินภาพรวม:
                       </label>
                       <div className="grid grid-cols-4 gap-1.5">
@@ -2091,10 +2073,10 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                             key={lvl}
                             type="button"
                             onClick={() => setRubricLevel(lvl)}
-                            className={`py-1.5 px-1 rounded-lg text-xs font-black border transition-all cursor-pointer text-center ${
+                            className={`py-2 px-1 rounded-xl text-xs font-semibold border transition-colors cursor-pointer text-center ${
                               rubricLevel === lvl
-                                ? 'bg-amber-300 border-zinc-900 shadow-xs'
-                                : 'bg-white border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+                                ? 'bg-red-700 text-white border-red-700 shadow-xs'
+                                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                             }`}
                           >
                             {lvl}
@@ -2104,8 +2086,8 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-black text-zinc-800 mb-1">
-                        มอบดาวรางวัลเสริมกำลังใจ (+⭐):
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        มอบดาวรางวัลเสริมกำลังใจ (+คะแนนสะสม):
                       </label>
                       <input
                         type="number"
@@ -2114,14 +2096,14 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                         step="10"
                         value={bonusStars}
                         onChange={(e) => setBonusStars(Number(e.target.value))}
-                        className="w-full bg-white px-3 py-1.5 rounded-lg border-2 border-zinc-900 text-xs font-black text-center"
+                        className="w-full bg-slate-50 px-3 py-2 rounded-xl border border-slate-300 focus:border-red-600 focus:bg-white focus:outline-none text-xs font-bold text-slate-900 text-center tabular-nums"
                       />
                     </div>
                   </div>
 
                   {/* Personal Teacher Note */}
                   <div>
-                    <label className="block text-xs font-black text-zinc-800 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       ข้อเสนอแนะและคำติชมเฉพาะบุคคล (ส่งตรงถึงนักเรียน):
                     </label>
                     <textarea
@@ -2129,23 +2111,23 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
                       value={teacherPersonalNote}
                       onChange={(e) => setTeacherPersonalNote(e.target.value)}
                       placeholder="พิมพ์ข้อความแนะนำ หรือคำชมเชยที่ต้องการให้นักเรียนปรับปรุง..."
-                      className="w-full bg-white p-2.5 rounded-xl border-2 border-zinc-900 text-xs font-semibold focus:outline-none"
+                      className="w-full bg-slate-50 p-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:bg-white focus:outline-none text-xs font-medium text-slate-900"
                     />
                   </div>
 
                   {/* Save Button */}
-                  <div className="flex items-center justify-between pt-1">
-                    <div className="text-xs font-bold text-zinc-600">
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                    <div className="text-xs font-semibold text-slate-600">
                       {isSaved && (
                         <span className="text-emerald-700 flex items-center gap-1">
-                          <Check className="w-4 h-4" /> บันทึกผลการประเมินและมอบดาวเรียบร้อยแล้ว!
+                          <Check className="w-4 h-4" /> บันทึกผลการประเมินและมอบดาวเรียบร้อยแล้ว
                         </span>
                       )}
                     </div>
 
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-amber-400 hover:bg-amber-500 text-zinc-950 font-black text-xs sm:text-sm rounded-xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181b] flex items-center gap-2 cursor-pointer active:translate-y-0.5"
+                      className="px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center gap-2 cursor-pointer shadow-sm transition-colors whitespace-nowrap"
                     >
                       <Save className="w-4 h-4" />
                       <span>บันทึกผลการประเมินนักเรียนคนนี้</span>
@@ -2156,8 +2138,8 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
 
             </>
           ) : (
-            <div className="bg-white sketch-border rounded-2xl p-10 text-center text-zinc-500">
-              กรุณาเลือกนักเรียนจากรายชื่อด้านซ้ายเพื่อดูเรดาร์ชาร์ทและกราฟการประเมิน
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center text-slate-500 text-sm">
+              กรุณาเลือกนักเรียนจากรายชื่อด้านซ้ายเพื่อดูเรดาร์สมรรถนะและกราฟการประเมิน
             </div>
           )}
         </div>
@@ -2165,40 +2147,40 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
       </div>
 
       {/* Bottom Section: Class-wide Comparison Bar Chart */}
-      <div className="bg-white sketch-border rounded-[22px_18px_20px_16px] p-5 shadow-[5px_5px_0px_#18181b] border-2 border-zinc-900">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b pb-3 mb-4">
+      <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-indigo-600" />
-            <h3 className="text-base font-black text-zinc-900">
-              🏆 กราฟเปรียบเทียบดาวสะสมและผลงานรวมของนักเรียน ({classFilter === 'all' ? 'ทุกห้องในบัญชีครู' : `ชั้น ${classFilter}`})
+            <TrendingUp className="w-5 h-5 text-red-700" />
+            <h3 className="text-base font-bold text-slate-900">
+              กราฟเปรียบเทียบดาวสะสมและผลงานรวมของนักเรียน ({classFilter === 'all' ? 'ทุกห้องในบัญชีครู' : `ชั้น ${classFilter}`})
             </h3>
           </div>
-          <span className="text-xs font-bold text-zinc-500">
+          <span className="text-xs font-semibold text-slate-500 tabular-nums">
             อิงตามข้อมูลนักเรียนที่ใช้งานจริง ({cohortStudents.length} คน)
           </span>
         </div>
 
         <div className="h-64 w-full">
           {topStudentsBarData.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-300">
-              <span className="text-sm font-bold text-zinc-600">
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+              <span className="text-sm font-semibold text-slate-600">
                 ยังไม่มีข้อมูลนักเรียนใน{classFilter === 'all' ? 'บัญชีคุณครู' : `ห้อง ${classFilter}`}
               </span>
-              <span className="text-xs font-medium text-zinc-400 mt-1">
+              <span className="text-xs font-medium text-slate-400 mt-1">
                 เมื่อมีนักเรียนเข้าใช้งานส่งงาน ทำแบบทดสอบ หรือคุณครูเพิ่มรายชื่อนักเรียน กราฟจะแสดงข้อมูลจริงโดยอัตโนมัติ
               </span>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topStudentsBarData} margin={{ top: 10, right: 20, left: -10, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 'bold' }} />
-                <YAxis tick={{ fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 600, fill: '#334155' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 11, fontWeight: 'bold' }} />
-                <Bar dataKey="ดาวสะสม" fill="#f59e0b" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="ชิ้นงานที่ส่ง" fill="#10b981" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="คะแนนสอบรวม" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
+                <Bar dataKey="ดาวสะสม" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="ชิ้นงานที่ส่ง" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="คะแนนสอบรวม" fill="#b91c1c" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

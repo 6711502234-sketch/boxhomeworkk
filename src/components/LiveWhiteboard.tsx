@@ -29,7 +29,11 @@ import {
   Edit2,
   Edit3,
   Check,
+  Star,
+  PenTool,
+  ClipboardList,
 } from 'lucide-react';
+import { triggerStarBurst, triggerFestiveConfetti } from '../utils/confetti';
 
 export interface WhiteboardParticipant {
   id: string;
@@ -62,6 +66,7 @@ interface LiveWhiteboardProps {
   onEditMessage?: (messageId: string, updatedText: string) => void;
   availableClasses?: string[];
   onClearAllEndedSessions?: () => void;
+  onAwardStars?: (amount: number, reason: string) => void;
 }
 
 export interface TopicPreset {
@@ -97,38 +102,38 @@ export const TOPIC_PRESETS: TopicPreset[] = [
     defaultPrompt: 'สรุปใจความสำคัญที่ได้จากบทเรียนนี้คืออะไร และนักเรียนสามารถนำความรู้นี้ไปประยุกต์ใช้ในชีวิตประจำวันหรือชิ้นงานได้อย่างไรบ้าง?',
   },
   {
-    category: '💡 คำถามชวนคิดสะท้อนบทเรียน',
-    label: '💡 คำถามชวนคิดสะท้อนบทเรียน',
+    category: 'คำถามชวนคิดสะท้อนบทเรียน',
+    label: 'คำถามชวนคิดสะท้อนบทเรียน',
     defaultTitle: 'คำถามชวนคิดสะท้อนบทเรียน',
     defaultPrompt: 'นักเรียนคิดว่าเนื้อหาในวันนี้ มีความน่าสนใจหรือนำไปปรับใช้ในชีวิตจริงได้อย่างไรบ้าง?',
   },
   {
-    category: '💬 แลกเปลี่ยนความคิดเห็นประจำคาบ',
-    label: '💬 แลกเปลี่ยนความคิดเห็นประจำคาบ',
+    category: 'แลกเปลี่ยนความคิดเห็นประจำคาบ',
+    label: 'แลกเปลี่ยนความคิดเห็นประจำคาบ',
     defaultTitle: 'แลกเปลี่ยนความคิดเห็นประจำคาบ',
     defaultPrompt: 'เพื่อนๆ มีมุมมองหรือแนวคิดในประเด็นนี้อย่างไร มาร่วมพิมพ์แลกเปลี่ยนและแชร์ภาพกันนะ!',
   },
   {
-    category: '🧠 ระดมสมองและไอเดียใหม่ (Brainstorm)',
-    label: '🧠 ระดมสมองและไอเดียใหม่ (Brainstorm)',
+    category: 'ระดมสมองและไอเดียใหม่ (Brainstorm)',
+    label: 'ระดมสมองและไอเดียใหม่ (Brainstorm)',
     defaultTitle: 'ระดมสมองและไอเดียใหม่',
     defaultPrompt: 'ถ้าให้นักเรียนออกแบบหรือคิดวิธีแก้ปัญหานี้ นักเรียนจะมีไอเดียอะไรบ้าง พิมพ์หรือวาดรูปส่งขึ้นมาได้เลย!',
   },
   {
-    category: '📝 ถอดบทเรียนสิ่งที่ได้เรียนรู้',
-    label: '📝 ถอดบทเรียนสิ่งที่ได้เรียนรู้',
+    category: 'ถอดบทเรียนสิ่งที่ได้เรียนรู้',
+    label: 'ถอดบทเรียนสิ่งที่ได้เรียนรู้',
     defaultTitle: 'ถอดบทเรียนสิ่งที่ได้เรียนรู้',
     defaultPrompt: '3 สิ่งที่นักเรียนเข้าใจชัดเจนที่สุด และ 1 สิ่งที่ยังอยากค้นคว้าเพิ่มเติมคืออะไร?',
   },
   {
-    category: '❓ ถาม-ตอบข้อสงสัยสดในห้องเรียน',
-    label: '❓ ถาม-ตอบข้อสงสัยสดในห้องเรียน',
+    category: 'ถาม-ตอบข้อสงสัยสดในห้องเรียน',
+    label: 'ถาม-ตอบข้อสงสัยสดในห้องเรียน',
     defaultTitle: 'ถาม-ตอบข้อสงสัยสดในห้องเรียน',
     defaultPrompt: 'มีข้อสงสัยหรือคำถามตรงจุดไหนเกี่ยวกับบทเรียน พิมพ์ถามคุณครูขึ้นกระดานขาวได้เลยจ้า',
   },
   {
-    category: '🎯 สรุปใจความสำคัญประจำวัน',
-    label: '🎯 สรุปใจความสำคัญประจำวัน',
+    category: 'สรุปใจความสำคัญประจำวัน',
+    label: 'สรุปใจความสำคัญประจำวัน',
     defaultTitle: 'สรุปใจความสำคัญประจำวัน',
     defaultPrompt: 'ร่วมกันสรุปประเด็นหลักของวันนี้ใน 1-2 ประโยค หรือส่งภาพโน้ตสรุปของนักเรียน!',
   },
@@ -139,12 +144,20 @@ export const FORMAT_EXPLANATIONS: Record<string, string> = {
   'Assessment as Learning': 'การประเมินเพื่อพัฒนาการเรียนรู้ด้วยตนเอง — ส่งเสริมให้นักเรียนกำกับ ติดตาม และประเมินตนเองเพื่อตั้งเป้าหมายพัฒนาตนเอง',
   'Assessment for Learning': 'การประเมินเพื่อพัฒนาการเรียนรู้ระหว่างเรียน — สังเกต สำรวจความเข้าใจ และข้อสงสัยเพื่อนำมาปรับกระบวนการเรียนการสอน',
   'Assessment of Learning': 'การประเมินผลสรุปการเรียนรู้ — สรุปองค์ความรู้ที่ได้รับหลังจบบทเรียนและการนำความรู้ไปประยุกต์ใช้',
-  '💡 คำถามชวนคิดสะท้อนบทเรียน': 'สะท้อนคิดเกี่ยวกับประโยชน์และการนำไปปรับใช้ในชีวิตจริง',
-  '💬 แลกเปลี่ยนความคิดเห็นประจำคาบ': 'เปิดเวทีสนทนา แลกเปลี่ยนมุมมอง และส่งภาพความคิดเห็นร่วมกัน',
-  '🧠 ระดมสมองและไอเดียใหม่ (Brainstorm)': 'เปิดรับไอเดียสร้างสรรค์ใหม่ๆ ทั้งข้อความและภาพวาดจากทุกคน',
-  '📝 ถอดบทเรียนสิ่งที่ได้เรียนรู้': 'สรุปสิ่งที่เข้าใจชัดเจน และประเด็นที่ต้องการศึกษาต่อยอด',
-  '❓ ถาม-ตอบข้อสงสัยสดในห้องเรียน': 'ถาม-ตอบข้อสงสัยแบบเรียลไทม์ระหว่างครูและนักเรียน',
-  '🎯 สรุปใจความสำคัญประจำวัน': 'สังเคราะห์ประเด็นหลักของบทเรียนร่วมกัน',
+  'คำถามชวนคิดสะท้อนบทเรียน': 'สะท้อนคิดเกี่ยวกับประโยชน์และการนำไปปรับใช้ในชีวิตจริง',
+  'แลกเปลี่ยนความคิดเห็นประจำคาบ': 'เปิดเวทีสนทนา แลกเปลี่ยนมุมมอง และส่งภาพความคิดเห็นร่วมกัน',
+  'ระดมสมองและไอเดียใหม่ (Brainstorm)': 'เปิดรับไอเดียสร้างสรรค์ใหม่ๆ ทั้งข้อความและภาพวาดจากทุกคน',
+  'ถอดบทเรียนสิ่งที่ได้เรียนรู้': 'สรุปสิ่งที่เข้าใจชัดเจน และประเด็นที่ต้องการศึกษาต่อยอด',
+  'ถาม-ตอบข้อสงสัยสดในห้องเรียน': 'ถาม-ตอบข้อสงสัยแบบเรียลไทม์ระหว่างครูและนักเรียน',
+  'สรุปใจความสำคัญประจำวัน': 'สังเคราะห์ประเด็นหลักของบทเรียนร่วมกัน',
+};
+
+export const RATING_LABELS: Record<number, string> = {
+  1: '1 ดาว (อยากให้ปรับปรุง)',
+  2: '2 ดาว (พอใช้ได้)',
+  3: '3 ดาว (ปานกลาง / ดี)',
+  4: '4 ดาว (ดีมาก / สนุกมาก)',
+  5: '5 ดาว (ยอดเยี่ยมที่สุด / เลิฟมาก!)',
 };
 
 // Presets for Grade Levels
@@ -162,7 +175,7 @@ const GRADE_OPTIONS = [
   { value: 'ป.4', label: 'ประถมศึกษาปีที่ 4 (ป.4)' },
   { value: 'ป.5', label: 'ประถมศึกษาปีที่ 5 (ป.5)' },
   { value: 'ป.6', label: 'ประถมศึกษาปีที่ 6 (ป.6)' },
-  { value: 'custom', label: '✏️ กำหนดระดับชั้นเอง...' },
+  { value: 'custom', label: 'กำหนดระดับชั้นเอง...' },
 ];
 
 // Presets for Rooms
@@ -178,7 +191,7 @@ const ROOM_OPTIONS = [
   { value: '8', label: 'ห้อง 8 (/8)' },
   { value: '9', label: 'ห้อง 9 (/9)' },
   { value: '10', label: 'ห้อง 10 (/10)' },
-  { value: 'custom', label: '✏️ กำหนดห้องเอง...' },
+  { value: 'custom', label: 'กำหนดห้องเอง...' },
 ];
 
 export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
@@ -194,6 +207,7 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
   onEditMessage,
   availableClasses = ['ห้อง 1', 'ห้อง 2', 'ห้อง 3'],
   onClearAllEndedSessions,
+  onAwardStars,
 }) => {
   const isTeacher = currentUser.role === 'teacher' || currentUser.role === 'admin';
 
@@ -291,6 +305,68 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
   // Search & Filter state for History Sessions (For Both Teachers & Students)
   const [historySearchText, setHistorySearchText] = useState('');
   const [historyFormatFilter, setHistoryFormatFilter] = useState('all');
+  const [historyRatingFilter, setHistoryRatingFilter] = useState<'all' | '5' | '4_up' | 'unrated'>('all');
+
+  // Star Rating state & helper for Sessions
+  const [hoveredSessionStars, setHoveredSessionStars] = useState<{ [sessionId: string]: number }>({});
+  const [ratingToast, setRatingToast] = useState<{ sessionId: string; message: string } | null>(null);
+
+  const handleRateSession = (sessionId: string, stars: number) => {
+    const target = sessions.find((s) => s.id === sessionId);
+    if (!target) return;
+
+    const isFirstTimeRating = !target.ratings?.[currentUser.id];
+    const currentRatings = { ...(target.ratings || {}) };
+    currentRatings[currentUser.id] = stars;
+
+    const ratingValues = Object.values(currentRatings);
+    const avg =
+      ratingValues.length > 0
+        ? Number((ratingValues.reduce((a, b) => a + b, 0) / ratingValues.length).toFixed(1))
+        : stars;
+
+    const feedbacks = { ...(target.ratingFeedbacks || {}) };
+    feedbacks[currentUser.id] = {
+      stars,
+      studentName: currentUser.name,
+      ratedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
+    };
+
+    const updatedSession: WhiteboardSession = {
+      ...target,
+      ratings: currentRatings,
+      ratingFeedbacks: feedbacks,
+      averageRating: avg,
+      totalRatings: ratingValues.length,
+      totalRatingsCount: ratingValues.length,
+    };
+
+    if (onUpdateSession) {
+      onUpdateSession(updatedSession);
+    } else {
+      const all = safeGetItem<WhiteboardSession[]>('hw_box_whiteboard_sessions', []);
+      const next = all.map((s) => (s.id === updatedSession.id ? updatedSession : s));
+      safeSetItem('hw_box_whiteboard_sessions', next);
+    }
+
+    if (isFirstTimeRating && onAwardStars && currentUser.role === 'student') {
+      onAwardStars(10, 'ประเมินให้ดาวบทสนทนา (+10 ดาว)');
+      triggerFestiveConfetti();
+    } else {
+      triggerStarBurst();
+    }
+
+    setRatingToast({
+      sessionId,
+      message: `คุณให้คะแนนบทสนทนานี้ ${stars}/5 ดาว เรียบร้อยแล้ว ${
+        isFirstTimeRating && currentUser.role === 'student' ? '(รับโบนัส +10 ดาวสะสม!)' : ''
+      }`,
+    });
+
+    setTimeout(() => {
+      setRatingToast((prev) => (prev?.sessionId === sessionId ? null : prev));
+    }, 3500);
+  };
 
   const historyCategories = useMemo(() => {
     const cats = new Set<string>();
@@ -303,6 +379,17 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
   const filteredEndedSessions = useMemo(() => {
     return endedSessions.filter((s) => {
       if (historyFormatFilter !== 'all' && s.topicCategory !== historyFormatFilter) return false;
+      if (historyRatingFilter === '5') {
+        if (!s.averageRating || s.averageRating < 4.8) return false;
+      } else if (historyRatingFilter === '4_up') {
+        if (!s.averageRating || s.averageRating < 4.0) return false;
+      } else if (historyRatingFilter === 'unrated') {
+        if (currentUser.role === 'student') {
+          if (s.ratings?.[currentUser.id]) return false;
+        } else {
+          if (s.totalRatings && s.totalRatings > 0) return false;
+        }
+      }
       if (historySearchText.trim()) {
         const q = historySearchText.toLowerCase().trim();
         const matchFormat = (s.topicCategory || '').toLowerCase().includes(q);
@@ -316,7 +403,7 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
       }
       return true;
     });
-  }, [endedSessions, historyFormatFilter, historySearchText]);
+  }, [endedSessions, historyFormatFilter, historyRatingFilter, historySearchText, currentUser.id, currentUser.role]);
 
   // ==========================================
   // REQUIREMENT 2: TARGET GROUP (GRADE & ROOM)
@@ -731,19 +818,19 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
         >
-          <div className="bg-white rounded-3xl border-4 border-stone-900 shadow-[8px_8px_0px_#18181b] max-w-lg w-full p-5 sm:p-6 my-6 max-h-[90vh] overflow-y-auto space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-stone-200">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-amber-400 border-2 border-stone-900 flex items-center justify-center text-lg shadow-xs">
-                  ✏️
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-5 sm:p-6 my-6 max-h-[90vh] overflow-y-auto space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-700">
+                  <PenTool className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-stone-900">
+                  <h4 className="text-base font-bold text-slate-900">
                     แก้ไขประวัติบทสนทนา (Edit Discussion)
                   </h4>
-                  <p className="text-[11px] font-bold text-stone-500">
+                  <p className="text-[11px] font-medium text-slate-500">
                     แก้ไขหัวข้อ คำถาม รูปแบบ หรือห้องเรียนเป้าหมาย
                   </p>
                 </div>
@@ -751,17 +838,16 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
               <button
                 type="button"
                 onClick={() => setEditingSession(null)}
-                className="p-1 hover:bg-stone-100 rounded-lg text-stone-500 cursor-pointer"
+                className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveSessionEdit} className="space-y-3.5">
-              {/* Title */}
               <div>
-                <label className="block text-xs font-black text-stone-800 mb-1">
-                  📌 ชื่อหัวข้อบทสนทนา
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  ชื่อหัวข้อบทสนทนา
                 </label>
                 <input
                   type="text"
@@ -769,19 +855,18 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   onChange={(e) => setEditTitle(e.target.value)}
                   required
                   placeholder="เช่น ถอดบทเรียนวิทยาศาสตร์, แลกเปลี่ยนความคิดเห็น..."
-                  className="w-full px-3 py-2 bg-stone-50 border-2 border-stone-300 focus:border-stone-900 rounded-xl text-xs font-bold text-stone-900 outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 focus:border-red-600 rounded-xl text-xs font-medium text-slate-900 outline-none"
                 />
               </div>
 
-              {/* Topic Category / Preset */}
               <div>
-                <label className="block text-xs font-black text-stone-800 mb-1">
-                  🏷️ รูปแบบการสนทนา
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  รูปแบบการสนทนา
                 </label>
                 <select
                   value={editTopicCategory}
                   onChange={(e) => setEditTopicCategory(e.target.value)}
-                  className="w-full px-3 py-2 bg-stone-50 border-2 border-stone-300 focus:border-stone-900 rounded-xl text-xs font-bold text-stone-900 outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 focus:border-red-600 rounded-xl text-xs font-medium text-slate-900 outline-none"
                 >
                   {allTopicPresets.map((p, idx) => (
                     <option key={idx} value={p.category}>
@@ -791,10 +876,9 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                 </select>
               </div>
 
-              {/* Prompt Question */}
               <div>
-                <label className="block text-xs font-black text-stone-800 mb-1">
-                  💬 คำถามชวนคิด / โจทย์ที่ต้องการให้นักเรียนตอบ
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  คำถามชวนคิด / โจทย์ที่ต้องการให้นักเรียนตอบ
                 </label>
                 <textarea
                   value={editPromptQuestion}
@@ -802,44 +886,42 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   rows={3}
                   required
                   placeholder="พิมพ์คำถามชวนคิด..."
-                  className="w-full p-3 bg-stone-50 border-2 border-stone-300 focus:border-stone-900 rounded-xl text-xs font-bold text-stone-900 outline-none leading-relaxed"
+                  className="w-full p-3 bg-slate-50 border border-slate-300 focus:border-red-600 rounded-xl text-xs font-medium text-slate-900 outline-none leading-relaxed"
                 />
               </div>
 
-              {/* Target Class */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-black text-stone-800 mb-1">
-                    🎯 ห้องเรียนเป้าหมาย
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    ห้องเรียนเป้าหมาย
                   </label>
                   <input
                     type="text"
                     value={editTargetClass}
                     onChange={(e) => setEditTargetClass(e.target.value)}
                     placeholder="เช่น ม.2/1, ห้อง 1, ทุกห้อง"
-                    className="w-full px-3 py-2 bg-stone-50 border-2 border-stone-300 focus:border-stone-900 rounded-xl text-xs font-bold text-stone-900 outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 focus:border-red-600 rounded-xl text-xs font-medium text-slate-900 outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-stone-800 mb-1">
-                    ⚡ สถานะบทสนทนา
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    สถานะบทสนทนา
                   </label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as 'active' | 'ended')}
-                    className="w-full px-3 py-2 bg-stone-50 border-2 border-stone-300 focus:border-stone-900 rounded-xl text-xs font-bold text-stone-900 outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 focus:border-red-600 rounded-xl text-xs font-medium text-slate-900 outline-none"
                   >
-                    <option value="ended">🏁 สิ้นสุดการสนทนาแล้ว (เก็บบันทึกประวัติ)</option>
-                    <option value="active">🟢 กำลังสนทนาสด (เปิดรับคำตอบต่อ)</option>
+                    <option value="ended">สิ้นสุดการสนทนาแล้ว (เก็บบันทึกประวัติ)</option>
+                    <option value="active">กำลังสนทนาสด (เปิดรับคำตอบต่อ)</option>
                   </select>
                 </div>
               </div>
 
-              {/* Image attachment */}
               <div>
-                <label className="block text-xs font-black text-stone-800 mb-1">
-                  📷 รูปภาพประกอบคำถาม (ถ้ามี)
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  รูปภาพประกอบคำถาม (ถ้ามี)
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -853,22 +935,22 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                     type="button"
                     onClick={() => editFileInputRef.current?.click()}
                     disabled={isCompressingEditImg}
-                    className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl border border-stone-300 flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl border border-slate-300 flex items-center gap-1.5 cursor-pointer"
                   >
-                    <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
+                    <ImageIcon className="w-3.5 h-3.5 text-red-600" />
                     <span>{editImageUrl ? 'เปลี่ยนรูปภาพ' : 'แนบรูปภาพใหม่'}</span>
                   </button>
                   {editImageUrl && (
                     <button
                       type="button"
                       onClick={() => setEditImageUrl(null)}
-                      className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-300 cursor-pointer"
+                      className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl border border-rose-200 cursor-pointer"
                     >
                       ลบรูปภาพ
                     </button>
                   )}
                   {isCompressingEditImg && (
-                    <span className="text-[11px] text-amber-700 font-bold animate-pulse">
+                    <span className="text-[11px] text-slate-600 font-medium">
                       กำลังประมวลผลรูป...
                     </span>
                   )}
@@ -879,24 +961,23 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                     <img
                       src={editImageUrl}
                       alt="รูปภาพประกอบ"
-                      className="h-24 w-auto rounded-xl border-2 border-stone-300 object-cover"
+                      className="h-24 w-auto rounded-xl border border-slate-200 object-cover"
                     />
                   </div>
                 )}
               </div>
 
-              {/* Action buttons */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t-2 border-stone-200">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setEditingSession(null)}
-                  className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl border border-stone-300 cursor-pointer"
+                  className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 cursor-pointer"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-amber-400 hover:bg-amber-500 text-stone-950 text-xs font-black rounded-xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer transition-transform active:translate-y-0.5"
+                  className="px-5 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>บันทึกการแก้ไข</span>
@@ -907,47 +988,44 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
         </div>
       )}
 
-      {/* ========================================================
-          CONFIRMATION MODAL: DELETE SINGLE SESSION
-         ======================================================== */}
       {sessionToDelete && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-2xl border-4 border-stone-900 shadow-[6px_6px_0px_#18181b] max-w-md w-full p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 border-2 border-rose-400 flex items-center justify-center shrink-0 text-rose-600">
-                <AlertTriangle className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0 text-rose-600">
+                <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-base font-black text-stone-900">
+                <h4 className="text-base font-bold text-slate-900">
                   ยืนยันการลบบทสนทนานี้?
                 </h4>
-                <p className="text-xs text-stone-600 font-semibold leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   คุณต้องการลบบทสนทนา{' '}
-                  <span className="font-black text-stone-900">"{sessionToDelete.title}"</span>{' '}
+                  <span className="font-bold text-slate-900">"{sessionToDelete.title}"</span>{' '}
                   ใช่หรือไม่?
                 </p>
-                <p className="text-[11px] text-rose-700 font-bold">
-                  ⚠️ คำตอบ รูปภาพ และข้อมูลในกระดานนี้จะถูกลบออกจากระบบอย่างถาวร
+                <p className="text-[11px] text-rose-700 font-medium">
+                  คำตอบ รูปภาพ และข้อมูลในกระดานนี้จะถูกลบออกจากระบบอย่างถาวร
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-stone-200">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setSessionToDelete(null)}
-                className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl border border-stone-300 cursor-pointer"
+                className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDeleteSession}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl cursor-pointer flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>ยืนยันลบประวัติบทสนทนา</span>
@@ -957,47 +1035,44 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
         </div>
       )}
 
-      {/* ========================================================
-          CONFIRMATION MODAL: BULK CLEAR ALL ENDED SESSIONS
-         ======================================================== */}
       {isConfirmingClearAll && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-2xl border-4 border-stone-900 shadow-[6px_6px_0px_#18181b] max-w-md w-full p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 border-2 border-rose-400 flex items-center justify-center shrink-0 text-rose-600">
-                <AlertTriangle className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0 text-rose-600">
+                <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-base font-black text-stone-900">
+                <h4 className="text-base font-bold text-slate-900">
                   ยืนยันล้างประวัติกิจกรรมทั้งหมด?
                 </h4>
-                <p className="text-xs text-stone-600 font-semibold leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   คุณต้องการลบประวัติกระดานสนทนาที่ผ่านมาทั้งหมดจำนวน{' '}
-                  <span className="font-black text-rose-700">{endedSessions.length} รายการ</span>{' '}
+                  <span className="font-bold text-rose-700">{endedSessions.length} รายการ</span>{' '}
                   ใช่หรือไม่?
                 </p>
-                <p className="text-[11px] text-stone-500 font-medium">
+                <p className="text-[11px] text-slate-500">
                   ประวัติบทสนทนาและคำตอบในอดีตทั้งหมดจะถูกล้างออกจากระบบอย่างถาวร
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-stone-200">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setIsConfirmingClearAll(false)}
-                className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl border border-stone-300 cursor-pointer"
+                className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="button"
                 onClick={handleConfirmClearAll}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl cursor-pointer flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>ยืนยันล้างทั้งหมด ({endedSessions.length} บทเรียน)</span>
@@ -1007,79 +1082,72 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
         </div>
       )}
 
-      {/* ========================================================
-          PARTICIPANTS DETAIL MODAL (รายชื่อคนที่เข้ามาในกระดาน)
-         ======================================================== */}
       {showParticipantsModal && currentSession && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
         >
-          <div className="bg-white rounded-3xl border-4 border-stone-900 shadow-[6px_6px_0px_#18181b] max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden">
-            {/* Modal Header */}
-            <div className="p-4 bg-gradient-to-r from-amber-100 via-amber-50 to-purple-50 border-b-2 border-stone-900 flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-400 border-2 border-stone-900 flex items-center justify-center text-lg shadow-[1.5px_1.5px_0px_#000]">
-                  👥
+                <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-700">
+                  <Users className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm sm:text-base font-black text-stone-900">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900">
                     ผู้ที่เข้ามาในกระดานสนทนานี้
                   </h4>
-                  <p className="text-[11px] font-bold text-stone-600">
-                    ทั้งหมด {participants.length} คน (นักเรียน {studentParticipants.length} คน)
+                  <p className="text-[11px] font-medium text-slate-500 tabular-nums">
+                    ทั้งหมด {participants.length} คน · นักเรียน {studentParticipants.length} คน
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowParticipantsModal(false)}
-                className="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-800 flex items-center justify-center font-bold text-sm cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center cursor-pointer transition-colors"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Search filter in modal */}
-            <div className="p-3 border-b border-stone-200 bg-stone-50">
+            <div className="p-3 border-b border-slate-200 bg-slate-50">
               <div className="relative">
-                <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={participantSearch}
                   onChange={(e) => setParticipantSearch(e.target.value)}
                   placeholder="ค้นหาชื่อนักเรียน, ห้อง หรือเลขที่..."
-                  className="w-full bg-white pl-9 pr-3 py-1.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-amber-300"
+                  className="w-full bg-white pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 focus:border-red-600 focus:outline-none"
                 />
               </div>
             </div>
 
-            {/* Modal Body - List of Participants */}
             <div className="p-4 overflow-y-auto space-y-4 flex-1">
-              {/* Teachers section */}
               {teacherParticipants.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-[11px] font-black text-stone-500 uppercase tracking-wider block">
-                    🧑‍🏫 คุณครูผู้สร้างกระดาน ({teacherParticipants.length})
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+                    คุณครูผู้สร้างกระดาน ({teacherParticipants.length})
                   </span>
                   {teacherParticipants.map((t) => (
                     <div
                       key={t.id}
-                      className="p-2.5 bg-purple-50 rounded-xl border border-purple-200 flex items-center justify-between gap-3"
+                      className="p-2.5 bg-red-50/50 rounded-xl border border-red-200 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5">
                         <AvatarDisplay avatar={t.avatar} className="w-8 h-8" />
                         <div>
-                          <span className="text-xs font-black text-purple-950 block">
+                          <span className="text-xs font-bold text-slate-900 block">
                             {t.name}
                           </span>
-                          <span className="text-[10px] text-purple-700 font-bold">
+                          <span className="text-[10px] text-red-700 font-medium">
                             คุณครูผู้สอน
                           </span>
                         </div>
                       </div>
-                      <span className="text-[10px] bg-purple-200 text-purple-900 font-black px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-red-100 text-red-800 font-semibold px-2 py-0.5 rounded-md">
                         ผู้ดูแลกระดาน
                       </span>
                     </div>
@@ -1087,34 +1155,33 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                 </div>
               )}
 
-              {/* Students section */}
               <div className="space-y-2">
-                <span className="text-[11px] font-black text-stone-500 uppercase tracking-wider block">
-                  🎒 นักเรียนที่เข้ามาในกระดาน ({studentParticipants.length} คน)
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+                  นักเรียนที่เข้ามาในกระดาน ({studentParticipants.length} คน)
                 </span>
 
                 {studentParticipants.length === 0 ? (
-                  <div className="py-6 text-center bg-stone-50 rounded-xl border-2 border-dashed border-stone-200 text-stone-500 text-xs font-bold">
+                  <div className="py-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-500 text-xs font-medium">
                     ยังไม่มีนักเรียนเข้ามาในกระดานสนทนานี้
                   </div>
                 ) : (
                   studentParticipants.map((s) => (
                     <div
                       key={s.id}
-                      className="p-2.5 bg-white hover:bg-stone-50 rounded-xl border border-stone-200 flex items-center justify-between gap-2.5 transition-colors"
+                      className="p-2.5 bg-white hover:bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2.5 transition-colors"
                     >
                       <div className="flex items-center gap-2.5">
                         <AvatarDisplay avatar={s.avatar} className="w-8 h-8" />
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-black text-stone-900">{s.name}</span>
+                            <span className="text-xs font-semibold text-slate-900">{s.name}</span>
                             {s.studentNo && (
-                              <span className="text-[10px] text-stone-500 font-bold">
+                              <span className="text-[10px] text-slate-500 font-medium">
                                 เลขที่ {s.studentNo}
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-stone-500 font-semibold block">
+                          <span className="text-[10px] text-slate-500 block">
                             ห้อง: {s.classRoom || 'ไม่ระบุ'}
                           </span>
                         </div>
@@ -1122,13 +1189,13 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
 
                       <div className="flex items-center gap-1.5">
                         {s.hasMessaged ? (
-                          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
+                          <span className="text-[10px] bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
                             <CheckCircle className="w-3 h-3 text-emerald-600" />
                             <span>ตอบแล้ว ({s.messageCount || 1})</span>
                           </span>
                         ) : (
-                          <span className="text-[10px] bg-amber-50 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-amber-500" />
+                          <span className="text-[10px] bg-amber-50 text-amber-800 font-semibold px-2 py-0.5 rounded-md border border-amber-200 flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-amber-600" />
                             <span>เข้ามาดูแล้ว</span>
                           </span>
                         )}
@@ -1139,13 +1206,12 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
               </div>
             </div>
 
-            {/* Modal Footer */}
-            <div className="p-3 bg-stone-50 border-t border-stone-200 flex items-center justify-between text-xs text-stone-600 font-bold">
-              <span>🎯 เป้าหมาย: {currentSession.targetClass}</span>
+            <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 font-medium">
+              <span>เป้าหมาย: {currentSession.targetClass}</span>
               <button
                 type="button"
                 onClick={() => setShowParticipantsModal(false)}
-                className="px-4 py-1.5 bg-stone-900 text-white font-black rounded-xl text-xs cursor-pointer hover:bg-stone-800"
+                className="px-4 py-1.5 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-xl text-xs cursor-pointer"
               >
                 ปิดหน้าต่าง
               </button>
@@ -1154,21 +1220,20 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
         </div>
       )}
 
-      {/* Lightbox Modal */}
       {previewImageUrl && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4 backdrop-blur-xs"
           onClick={() => setPreviewImageUrl(null)}
         >
-          <div className="relative max-w-4xl max-h-[90vh] bg-white rounded-2xl p-2 shadow-2xl border-2 border-stone-800">
+          <div className="relative max-w-4xl max-h-[90vh] bg-white rounded-2xl p-2 shadow-2xl border border-slate-200">
             <button
               type="button"
               onClick={() => setPreviewImageUrl(null)}
-              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center font-bold text-lg shadow-md cursor-pointer border border-white"
+              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md cursor-pointer border border-white"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
             <img
               src={previewImageUrl}
@@ -1180,30 +1245,30 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
       )}
 
       {/* Main Live Whiteboard Card */}
-      <div className="bg-white sketch-border-lg rounded-[26px_20px_24px_18px] p-4 sm:p-6 shadow-[5px_5px_0px_#18181b] border-2 border-stone-900 space-y-5">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
         {/* Top Header of the Whiteboard */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-stone-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-400 border-2 border-stone-900 flex items-center justify-center text-2xl shadow-[2px_2px_0px_#000]">
-              📋
+            <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-700">
+              <ClipboardList className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-base sm:text-xl font-black text-stone-900 tracking-tight">
+                <h3 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
                   กระดานขาวสนทนาสด (Live Whiteboard)
                 </h3>
                 {activeSession ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-black bg-rose-500 text-white px-2.5 py-0.5 rounded-full border border-rose-600 shadow-xs animate-pulse">
-                    <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-red-50 text-red-700 px-2.5 py-0.5 rounded-md border border-red-200">
+                    <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
                     <span>กำลังสนทนาสด</span>
                   </span>
                 ) : (
-                  <span className="text-xs font-bold bg-stone-100 text-stone-700 px-2.5 py-0.5 rounded-full border border-stone-300">
+                  <span className="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
                     กระดานร่วมแลกเปลี่ยน
                   </span>
                 )}
               </div>
-              <p className="text-xs font-medium text-stone-600 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 {isTeacher
                   ? 'เลือกรูปแบบการสนทนา ระบุชั้นและห้องเป้าหมาย แล้วกดเริ่มสนทนาสดได้ทันที'
                   : 'กระดานร่วมตอบคำถาม แลกเปลี่ยนความคิดเห็น และส่งรูปภาพกับคุณครูและเพื่อนๆ ในห้องเรียน'}
@@ -1211,26 +1276,23 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
             </div>
           </div>
 
-          {/* Navigation / Action buttons on header */}
           <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-            {/* If viewing a past session, provide Back button */}
             {viewingSessionId && (
               <button
                 type="button"
                 onClick={() => setViewingSessionId(null)}
-                className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs sm:text-sm font-bold rounded-xl border border-stone-400 flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>กลับไปหน้าหลัก</span>
               </button>
             )}
 
-            {/* If Teacher has active session: Stop conversation button */}
             {isTeacher && currentSession && currentSession.status === 'active' && (
               <button
                 type="button"
                 onClick={() => onEndSession(currentSession.id)}
-                className="px-3.5 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-black rounded-xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer transition-all hover:translate-y-[-1px]"
+                className="px-3.5 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="จบการสนทนานี้และเก็บบันทึกบทสนทนาไว้ในระบบ"
               >
                 <Square className="w-3.5 h-3.5 fill-white" />
@@ -1238,14 +1300,13 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
               </button>
             )}
 
-            {/* If Teacher: Delete currently viewed session button (with in-app modal) */}
             {isTeacher && currentSession && (
               <button
                 type="button"
                 onClick={() =>
                   setSessionToDelete({ id: currentSession.id, title: currentSession.title })
                 }
-                className="px-3 py-1.5 bg-stone-100 hover:bg-rose-100 text-rose-700 hover:text-rose-800 text-xs sm:text-sm font-bold rounded-xl border border-stone-300 hover:border-rose-300 flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-3 py-1.5 bg-white hover:bg-rose-50 text-rose-700 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 hover:border-rose-200 flex items-center gap-1 cursor-pointer transition-colors"
                 title="ลบบทสนทนานี้แบบเรียลไทม์"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1255,71 +1316,61 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
           </div>
         </div>
 
-        {/* ========================================================
-            TEACHER SETUP VIEW (WHEN NO ACTIVE SESSION AND NOT VIEWING PAST)
-           ======================================================== */}
+        {/* TEACHER SETUP VIEW */}
         {isTeacher && !activeSession && !viewingSessionId && (
-          <div className="p-5 bg-gradient-to-br from-amber-50/80 via-white to-purple-50/40 rounded-2xl border-2 border-dashed border-amber-300 space-y-4">
-            <div className="flex items-center gap-2 text-stone-900">
-              <span className="text-xl">⚙️</span>
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center gap-2.5 text-slate-900">
               <div>
-                <h4 className="text-sm sm:text-base font-black">
+                <h4 className="text-sm sm:text-base font-bold">
                   ตั้งค่าและเริ่มกระดานขาวสนทนาสดใหม่
                 </h4>
-                <p className="text-xs text-stone-600 font-semibold">
-                  เลือกรูปแบบการสนทนา ระบุระดับชั้นและห้องเรียนเป้าหมาย
-                  ระบบจะใส่หัวข้อและคำถามแนะนำให้อัตโนมัติ
+                <p className="text-xs text-slate-500">
+                  เลือกรูปแบบการสนทนา ระบุระดับชั้นและห้องเรียนเป้าหมาย ระบบจะใส่หัวข้อและคำถามแนะนำให้อัตโนมัติ
                 </p>
               </div>
             </div>
 
             <form onSubmit={handleStart} className="space-y-4">
-              {/* 1. รูปแบบการสนทนา (ค้นหารูปแบบการสนทนาได้ + ตัวกรองหมวดหมู่ + พรีวิวการเลือก) */}
-              <div className="p-3.5 bg-white rounded-2xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] space-y-3">
+              {/* 1. รูปแบบการสนทนา */}
+              <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-base">💬</span>
-                    <label className="text-xs sm:text-sm font-black text-stone-900">
-                      ค้นหาและเลือกรูปแบบการสนทนา <span className="text-rose-500">*</span>
-                    </label>
-                  </div>
-
-                  <span className="text-[11px] text-stone-500 font-bold">
+                  <label className="text-xs sm:text-sm font-bold text-slate-900">
+                    ค้นหาและเลือกรูปแบบการสนทนา <span className="text-rose-600">*</span>
+                  </label>
+                  <span className="text-[11px] text-slate-500 font-medium tabular-nums">
                     พบ {filteredTopicPresets.length} รูปแบบ
                   </span>
                 </div>
 
-                {/* Search Bar for Conversation Formats */}
                 <div className="relative">
-                  <Search className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
                     value={formatSearchText}
                     onChange={(e) => setFormatSearchText(e.target.value)}
-                    placeholder="🔍 ค้นหารูปแบบการสนทนา (พิมพ์ เช่น Assessment as Learning, สะท้อนคิด, ระดมสมอง, ประเมิน...)"
-                    className="w-full bg-stone-50 pl-9 pr-9 py-2 rounded-xl border border-stone-400 text-xs sm:text-sm font-bold text-stone-900 focus:ring-2 focus:ring-amber-300"
+                    placeholder="ค้นหารูปแบบการสนทนา (เช่น Assessment as Learning, สะท้อนคิด, ระดมสมอง...)"
+                    className="w-full bg-slate-50 pl-9 pr-9 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-900 focus:border-red-600 focus:outline-none"
                   />
                   {formatSearchText && (
                     <button
                       type="button"
                       onClick={() => setFormatSearchText('')}
-                      className="absolute right-2.5 top-2.5 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 flex items-center justify-center text-xs font-bold text-stone-600 cursor-pointer"
+                      className="absolute right-2.5 top-2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600 cursor-pointer"
                     >
-                      ✕
+                      <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
 
-                {/* Category Filter Chips for Quick Picking */}
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-bold text-stone-500 mr-0.5">หมวดหมู่:</span>
+                  <span className="text-[11px] font-semibold text-slate-500 mr-0.5">หมวดหมู่:</span>
                   <button
                     type="button"
                     onClick={() => setFormatCategoryFilter('all')}
-                    className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                       formatCategoryFilter === 'all'
-                        ? 'bg-stone-900 text-white border-stone-900 font-black'
-                        : 'bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200'
+                        ? 'bg-red-700 text-white border-red-700'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
                     ทั้งหมด ({allTopicPresets.length})
@@ -1329,10 +1380,10 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                       key={cat}
                       type="button"
                       onClick={() => setFormatCategoryFilter(cat)}
-                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                         formatCategoryFilter === cat
-                          ? 'bg-amber-400 text-stone-950 border-stone-900 font-black shadow-xs'
-                          : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
+                          ? 'bg-red-50 text-red-800 border-red-300'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       {cat}
@@ -1340,29 +1391,27 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   ))}
                 </div>
 
-                {/* Selected Format Summary Bar */}
-                <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-300 flex items-center justify-between gap-2 flex-wrap">
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-amber-950 flex items-center gap-1">
+                    <span className="text-xs font-semibold text-slate-700 flex items-center gap-1">
                       <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       <span>รูปแบบที่เลือกอยู่:</span>
                     </span>
-                    <span className="text-xs font-black bg-amber-200 text-amber-950 px-2 py-0.5 rounded-lg border border-amber-400">
-                      🏷️ {category}
+                    <span className="text-xs font-semibold bg-red-50 text-red-800 px-2 py-0.5 rounded-md border border-red-200">
+                      {category}
                     </span>
                   </div>
 
                   {FORMAT_EXPLANATIONS[category] && (
-                    <span className="text-[11px] text-amber-800 font-medium italic">
-                      💡 {FORMAT_EXPLANATIONS[category]}
+                    <span className="text-[11px] text-slate-600 italic">
+                      {FORMAT_EXPLANATIONS[category]}
                     </span>
                   )}
                 </div>
 
-                {/* Preset Cards Picker Grid */}
                 <div className="max-h-56 overflow-y-auto pr-1 space-y-2 scrollbar-thin">
                   {filteredTopicPresets.length === 0 ? (
-                    <div className="py-5 text-center bg-stone-50 rounded-xl border border-dashed border-stone-300 text-xs text-stone-500 font-bold space-y-1">
+                    <div className="py-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500 font-medium space-y-1">
                       <div>ไม่พบรูปแบบการสนทนาที่ค้นหา "{formatSearchText}"</div>
                       <button
                         type="button"
@@ -1370,7 +1419,7 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                           setFormatSearchText('');
                           setFormatCategoryFilter('all');
                         }}
-                        className="text-purple-700 underline text-xs font-black cursor-pointer"
+                        className="text-red-700 underline text-xs font-semibold cursor-pointer"
                       >
                         ล้างการค้นหาเพื่อดูทั้งหมด
                       </button>
@@ -1382,27 +1431,27 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                         <div
                           key={p.category + p.defaultTitle}
                           onClick={() => handleSelectPreset(p)}
-                          className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                          className={`p-3 rounded-xl border cursor-pointer transition-all ${
                             isSelected
-                              ? 'bg-amber-100/80 border-stone-900 shadow-[2px_2px_0px_#000] scale-[1.01]'
-                              : 'bg-white hover:bg-stone-50 border-stone-200 hover:border-stone-400'
+                              ? 'bg-red-50/70 border-red-300 shadow-xs'
+                              : 'bg-white hover:bg-slate-50 border-slate-200'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
-                            <span className="text-[10px] font-black bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full border border-amber-300">
+                            <span className="text-[10px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200">
                               {p.category}
                             </span>
                             {isSelected && (
-                              <span className="text-[10px] bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <span className="text-[10px] bg-emerald-600 text-white font-semibold px-2 py-0.5 rounded-md flex items-center gap-1">
                                 <CheckCircle className="w-3 h-3" />
                                 <span>เลือกอยู่</span>
                               </span>
                             )}
                           </div>
-                          <div className="text-xs font-black text-stone-900 leading-snug">
+                          <div className="text-xs font-bold text-slate-900 leading-snug">
                             {p.defaultTitle}
                           </div>
-                          <div className="text-[11px] text-stone-600 font-medium line-clamp-1 mt-0.5 italic">
+                          <div className="text-[11px] text-slate-600 line-clamp-1 mt-0.5 italic">
                             "{p.defaultPrompt}"
                           </div>
                         </div>
@@ -1411,13 +1460,12 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   )}
                 </div>
 
-                {/* Dropdown fallback selector */}
-                <div className="pt-2 border-t border-stone-200 flex items-center justify-between gap-2 text-xs flex-wrap">
-                  <span className="text-stone-500 font-bold">หรือเลือกจากรายการด่วน:</span>
+                <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2 text-xs flex-wrap">
+                  <span className="text-slate-600 font-medium">หรือเลือกจากรายการด่วน:</span>
                   <select
                     value={category}
                     onChange={(e) => handleSelectCategory(e.target.value)}
-                    className="bg-stone-50 px-2.5 py-1 rounded-xl border border-stone-300 text-xs font-bold text-stone-900 max-w-xs"
+                    className="bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 max-w-xs focus:border-red-600 focus:outline-none"
                   >
                     {allTopicPresets.map((p) => (
                       <option key={p.category} value={p.category}>
@@ -1428,19 +1476,17 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                 </div>
               </div>
 
-              {/* 2. REQUIREMENT 2: เมนูกลุ่มเป้าหมายปรับให้ครูสามารถระบุระดับชั้นและห้องได้ */}
-              <div className="p-3.5 bg-white rounded-2xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] space-y-3">
+              {/* 2. เมนูกลุ่มเป้าหมาย */}
+              <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-xs font-black text-stone-900 flex items-center gap-1.5">
-                    <span>🎯</span>
-                    <span>เมนูกลุ่มเป้าหมาย (ระบุระดับชั้นและห้องเรียน)</span>
-                    <span className="text-rose-500">*</span>
+                  <span className="text-xs font-bold text-slate-900">
+                    เมนูกลุ่มเป้าหมาย (ระบุระดับชั้นและห้องเรียน) <span className="text-rose-600">*</span>
                   </span>
 
                   <button
                     type="button"
                     onClick={() => setIsManualTargetOverride(!isManualTargetOverride)}
-                    className="text-[11px] font-bold text-purple-700 hover:text-purple-900 underline cursor-pointer"
+                    className="text-[11px] font-semibold text-red-700 hover:text-red-800 underline cursor-pointer"
                   >
                     {isManualTargetOverride ? 'สลับเป็นเลือกชั้นและห้อง' : 'หรือพิมพ์ระบุกลุ่มเป้าหมายเอง'}
                   </button>
@@ -1448,15 +1494,14 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
 
                 {!isManualTargetOverride ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* 2.1 เลือกระดับชั้น */}
                     <div>
-                      <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         1. เลือกระดับชั้น
                       </label>
                       <select
                         value={gradeSelect}
                         onChange={(e) => setGradeSelect(e.target.value)}
-                        className="w-full bg-stone-50 p-2 rounded-xl border border-stone-400 text-xs font-bold text-stone-900"
+                        className="w-full bg-slate-50 p-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 focus:border-red-600 focus:outline-none"
                       >
                         {GRADE_OPTIONS.map((g) => (
                           <option key={g.value} value={g.value}>
@@ -1472,20 +1517,19 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                           value={customGradeInput}
                           onChange={(e) => setCustomGradeInput(e.target.value)}
                           placeholder="พิมพ์ระดับชั้น เช่น ม.2, ป.5..."
-                          className="mt-1.5 w-full bg-white p-2 rounded-xl border border-amber-500 text-xs font-bold text-stone-900"
+                          className="mt-1.5 w-full bg-white p-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                         />
                       )}
                     </div>
 
-                    {/* 2.2 เลือกห้องเรียน */}
                     <div>
-                      <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         2. เลือกห้องเรียน
                       </label>
                       <select
                         value={roomSelect}
                         onChange={(e) => setRoomSelect(e.target.value)}
-                        className="w-full bg-stone-50 p-2 rounded-xl border border-stone-400 text-xs font-bold text-stone-900"
+                        className="w-full bg-slate-50 p-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 focus:border-red-600 focus:outline-none"
                       >
                         {ROOM_OPTIONS.map((r) => (
                           <option key={r.value} value={r.value}>
@@ -1501,14 +1545,14 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                           value={customRoomInput}
                           onChange={(e) => setCustomRoomInput(e.target.value)}
                           placeholder="พิมพ์ห้องเรียน เช่น 1, 2, ห้องพิเศษ..."
-                          className="mt-1.5 w-full bg-white p-2 rounded-xl border border-amber-500 text-xs font-bold text-stone-900"
+                          className="mt-1.5 w-full bg-white p-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                         />
                       )}
                     </div>
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                       ระบุกลุ่มเป้าหมาย (พิมพ์ได้ทั้งชั้นและห้อง เช่น ม.2/1 หรือ ม.2 ห้อง 1 หรือ ทุกห้อง)
                     </label>
                     <input
@@ -1517,26 +1561,24 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                       value={manualTargetText}
                       onChange={(e) => setManualTargetText(e.target.value)}
                       placeholder="เช่น ม.2/1, ม.2/2, ห้อง 1, ทุกห้อง..."
-                      className="w-full bg-white p-2 rounded-xl border border-purple-400 text-xs font-bold text-stone-900"
+                      className="w-full bg-white p-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                     />
                   </div>
                 )}
 
-                {/* Target Preview Tag */}
-                <div className="pt-2 border-t border-stone-200 flex items-center justify-between text-xs flex-wrap gap-2">
-                  <span className="text-stone-600 font-bold">
+                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs flex-wrap gap-2">
+                  <span className="text-slate-600 font-medium">
                     นักเรียนที่จะมองเห็นกระดานนี้:
                   </span>
-                  <span className="px-2.5 py-1 bg-amber-200 text-amber-950 font-black rounded-lg border border-amber-400 text-xs">
-                    🏷️ {computedTargetClass}
+                  <span className="px-2.5 py-1 bg-red-50 text-red-800 font-semibold rounded-md border border-red-200 text-xs">
+                    {computedTargetClass}
                   </span>
                 </div>
               </div>
 
-              {/* 3. ชื่อหัวข้อคำถาม */}
               <div>
-                <label className="block text-xs font-black text-stone-800 mb-1">
-                  หัวข้อ / ประเด็นการสนทนา <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  หัวข้อ / ประเด็นการสนทนา <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -1544,14 +1586,13 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="เช่น คำถามชวนคิดประจำคาบเรียน, สะท้อนคิดและประเมินตนเอง..."
-                  className="w-full bg-white p-2.5 rounded-xl border-2 border-stone-900 text-xs sm:text-sm font-bold text-stone-900 shadow-[2px_2px_0px_#000]"
+                  className="w-full bg-white p-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs sm:text-sm font-medium text-slate-900"
                 />
               </div>
 
-              {/* 4. คำถามหรือโจทย์ที่ครูโพสต์ถามนักเรียน */}
               <div>
-                <label className="block text-xs font-black text-stone-800 mb-1">
-                  คำถาม / โจทย์ชวนคิดที่คุณครูต้องการถามนักเรียน <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  คำถาม / โจทย์ชวนคิดที่คุณครูต้องการถามนักเรียน <span className="text-rose-600">*</span>
                 </label>
                 <textarea
                   required
@@ -1559,11 +1600,10 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   value={promptQuestion}
                   onChange={(e) => setPromptQuestion(e.target.value)}
                   placeholder="พิมพ์คำถาม หรือโจทย์ชวนคิดเพื่อให้นักเรียนทุกคนช่วยกันพิมพ์ตอบและส่งรูปภาพขึ้นกระดานขาว..."
-                  className="w-full bg-white p-3 rounded-xl border-2 border-stone-900 text-xs sm:text-sm font-bold text-stone-900 shadow-[2px_2px_0px_#000] focus:ring-2 focus:ring-amber-300 leading-relaxed"
+                  className="w-full bg-white p-3 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs sm:text-sm font-medium text-slate-900 leading-relaxed"
                 />
               </div>
 
-              {/* 5. แนบรูปภาพประกอบคำถาม & ปุ่มเริ่ม */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                 <div className="flex items-center gap-3">
                   <input
@@ -1577,13 +1617,13 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                     type="button"
                     onClick={() => teacherFileInputRef.current?.click()}
                     disabled={isCompressingTeacherImg}
-                    className="px-3.5 py-2 bg-white hover:bg-stone-50 text-stone-800 text-xs font-bold rounded-xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 flex items-center gap-1.5 cursor-pointer"
                   >
-                    <ImageIcon className="w-4 h-4 text-amber-600" />
-                    <span>{teacherImage ? 'เปลี่ยนรูปภาพประกอบ' : '📷 แนบรูปภาพโจทย์ / ภาพประกอบ'}</span>
+                    <ImageIcon className="w-4 h-4 text-red-600" />
+                    <span>{teacherImage ? 'เปลี่ยนรูปภาพประกอบ' : 'แนบรูปภาพโจทย์ / ภาพประกอบ'}</span>
                   </button>
                   {isCompressingTeacherImg && (
-                    <span className="text-xs text-amber-700 animate-pulse font-bold">
+                    <span className="text-xs text-slate-600 font-medium">
                       กำลังประมวลผลรูป...
                     </span>
                   )}
@@ -1591,16 +1631,15 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-amber-400 hover:bg-amber-500 text-stone-950 text-sm font-black rounded-xl border-2 border-stone-900 shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-all hover:translate-y-[-1px]"
+                  className="px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
-                  <Play className="w-4 h-4 fill-stone-950" />
+                  <Play className="w-4 h-4 fill-white" />
                   <span>เริ่มกระดานสนทนาสด</span>
                 </button>
               </div>
 
-              {/* Preview of Teacher Attached Image */}
               {teacherImage && (
-                <div className="relative inline-block mt-2 p-1.5 bg-white rounded-xl border-2 border-stone-900 shadow-sm">
+                <div className="relative inline-block mt-2 p-1.5 bg-white rounded-xl border border-slate-200 shadow-sm">
                   <img
                     src={teacherImage}
                     alt="รูปภาพประกอบของครู"
@@ -1610,10 +1649,10 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setTeacherImage(null)}
-                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center font-bold text-xs shadow-md cursor-pointer border border-white"
+                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md cursor-pointer border border-white"
                     title="ลบรูปภาพ"
                   >
-                    ✕
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}
@@ -1627,25 +1666,19 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
         {currentSession ? (
           <div className="space-y-4">
             {/* Whiteboard Surface Box */}
-            <div className="relative bg-gradient-to-b from-stone-50 via-white to-amber-50/20 rounded-2xl border-4 border-stone-800 shadow-[inner_0px_2px_6px_rgba(0,0,0,0.06)] p-4 sm:p-6 overflow-hidden">
-              {/* Marker Rail Deco */}
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-stone-300 via-stone-400 to-stone-300 border-b border-stone-400" />
-
-              {/* ====================================================
-                  REQUIREMENT 3: PARTICIPANT ATTENDANCE INFO BAR
-                 ==================================================== */}
-              <div className="mb-3 p-2.5 sm:p-3 bg-gradient-to-r from-amber-100/90 via-amber-50 to-emerald-50/70 rounded-xl border-2 border-stone-800 shadow-[2px_2px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="relative bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-6 overflow-hidden">
+              {/* Attendance Bar */}
+              <div className="mb-3 p-3 bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping shrink-0" />
-                  <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm text-stone-900">
-                    <Users className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                  <div className="flex items-center gap-1.5 font-semibold text-xs sm:text-sm text-slate-800">
+                    <Users className="w-4 h-4 text-red-700 shrink-0" />
                     <span>เข้ามาในกระดานสนทนาแล้ว:</span>
-                    <span className="text-base font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-lg border border-emerald-300">
+                    <span className="text-sm font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 tabular-nums">
                       {participants.length} คน
                     </span>
                   </div>
 
-                  {/* Avatar stack preview of who entered */}
                   <div className="flex items-center -space-x-2 overflow-hidden ml-1">
                     {participants.slice(0, 5).map((p) => (
                       <div
@@ -1657,7 +1690,7 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                       </div>
                     ))}
                     {participants.length > 5 && (
-                      <div className="w-6 h-6 rounded-full bg-stone-800 text-white text-[10px] font-black flex items-center justify-center border-2 border-white">
+                      <div className="w-6 h-6 rounded-full bg-slate-700 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">
                         +{participants.length - 5}
                       </div>
                     )}
@@ -1668,7 +1701,7 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowParticipantsModal(true)}
-                    className="px-3 py-1.5 bg-white hover:bg-stone-50 text-stone-900 text-xs font-black rounded-xl border-2 border-stone-900 shadow-[1.5px_1.5px_0px_#000] flex items-center gap-1 cursor-pointer transition-transform active:translate-y-0.5"
+                    className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
                     <span>ดูรายชื่อผู้เข้าร่วม ({participants.length} คน)</span>
@@ -1677,39 +1710,39 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
               </div>
 
               {/* Whiteboard Prompt Card */}
-              <div className="bg-white rounded-xl border-2 border-stone-900 p-4 shadow-[3px_3px_0px_#18181b] space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-stone-200">
+              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
                   <div className="flex items-center gap-2.5">
                     <AvatarDisplay avatar={currentSession.teacherAvatar} className="w-8 h-8" />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs sm:text-sm font-black text-stone-900">
+                        <span className="text-xs sm:text-sm font-bold text-slate-900">
                           {currentSession.authorTeacher || currentSession.teacherName}
                         </span>
-                        <span className="text-[10px] font-black bg-purple-100 text-purple-900 px-2 py-0.5 rounded-full border border-purple-300">
-                          🧑‍🏫 คุณครูผู้สอน
+                        <span className="text-[10px] font-semibold bg-red-50 text-red-800 px-2 py-0.5 rounded-md border border-red-200">
+                          คุณครูผู้สอน
                         </span>
                       </div>
-                      <span className="text-[11px] text-stone-500 font-bold">
-                        กลุ่มเป้าหมาย: <span className="text-stone-800 font-black">{currentSession.targetClass}</span> • เริ่มเมื่อ: {currentSession.createdAt}
+                      <span className="text-[11px] text-slate-500 font-medium">
+                        กลุ่มเป้าหมาย: <span className="text-slate-800 font-semibold">{currentSession.targetClass}</span> · เริ่มเมื่อ: {currentSession.createdAt}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
                     {currentSession.topicCategory && (
-                      <span className="text-[11px] font-black bg-amber-200 text-amber-950 px-2.5 py-0.5 rounded-full border border-amber-400 shadow-2xs">
-                        🏷️ รูปแบบการสนทนา: {currentSession.topicCategory}
+                      <span className="text-[11px] font-semibold bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-md border border-slate-200">
+                        รูปแบบ: {currentSession.topicCategory}
                       </span>
                     )}
                     {currentSession.status === 'active' ? (
-                      <span className="text-[11px] font-black bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
                         <span>เปิดรับคำตอบสด</span>
                       </span>
                     ) : (
-                      <span className="text-[11px] font-bold bg-stone-200 text-stone-800 px-2.5 py-0.5 rounded-full border border-stone-300">
-                        🏁 จบการสนทนาแล้ว (เก็บบันทึกไว้)
+                      <span className="text-[11px] font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-md border border-slate-200">
+                        จบการสนทนาแล้ว
                       </span>
                     )}
 
@@ -1717,46 +1750,43 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                       <button
                         type="button"
                         onClick={() => openEditSessionModal(currentSession)}
-                        className="text-[11px] font-black bg-white hover:bg-amber-100 text-stone-900 px-2.5 py-0.5 rounded-full border border-stone-800 shadow-2xs flex items-center gap-1 cursor-pointer transition-transform active:translate-y-0.5"
+                        className="text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-300 flex items-center gap-1 cursor-pointer transition-colors"
                         title="แก้ไขหัวข้อ คำถาม หรือข้อมูลกระดานนี้"
                       >
-                        <Edit2 className="w-3 h-3 text-amber-700" />
+                        <Edit2 className="w-3 h-3 text-red-700" />
                         <span>แก้ไขข้อมูลกระดาน</span>
                       </button>
                     )}
                   </div>
                 </div>
 
-                {/* Question Title & Prompt */}
                 <div>
-                  <h4 className="text-sm sm:text-base font-black text-stone-900 mb-1">
-                    📌 {currentSession.title}
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 mb-1.5">
+                    {currentSession.title}
                   </h4>
-                  <div className="p-3 bg-amber-50/60 rounded-xl border border-amber-200 text-xs sm:text-sm font-bold text-stone-800 leading-relaxed">
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">
                     "{currentSession.promptQuestion}"
                   </div>
 
                   {currentSession.topicCategory && FORMAT_EXPLANATIONS[currentSession.topicCategory] && (
-                    <div className="mt-2 text-[11px] text-stone-600 font-medium italic bg-amber-50/80 px-2.5 py-1 rounded-lg border border-amber-200 flex items-center gap-1.5">
-                      <span>💡</span>
-                      <span>แนวทางรูปแบบการสนทนานี้: {FORMAT_EXPLANATIONS[currentSession.topicCategory]}</span>
+                    <div className="mt-2 text-[11px] text-slate-600 italic bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                      แนวทางรูปแบบการสนทนา: {FORMAT_EXPLANATIONS[currentSession.topicCategory]}
                     </div>
                   )}
 
-                  {/* Attached Teacher Image (if any) */}
                   {currentSession.imageUrl && (
                     <div className="mt-3">
                       <div className="relative inline-block group">
                         <img
                           src={currentSession.imageUrl}
                           alt="ภาพประกอบคำถาม"
-                          className="max-h-56 max-w-full sm:max-w-md rounded-xl border-2 border-stone-800 object-cover cursor-pointer shadow-sm hover:opacity-95 transition-opacity"
+                          className="max-h-56 max-w-full sm:max-w-md rounded-xl border border-slate-200 object-cover cursor-pointer shadow-sm hover:opacity-95 transition-opacity"
                           onClick={() => setPreviewImageUrl(currentSession.imageUrl || null)}
                         />
                         <button
                           type="button"
                           onClick={() => setPreviewImageUrl(currentSession.imageUrl || null)}
-                          className="absolute bottom-2 right-2 px-2 py-1 bg-black/70 hover:bg-black text-white text-[10px] font-bold rounded-lg flex items-center gap-1 cursor-pointer"
+                          className="absolute bottom-2 right-2 px-2 py-1 bg-slate-900/75 hover:bg-slate-900 text-white text-[10px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
                         >
                           <Maximize2 className="w-3 h-3" />
                           <span>ขยายภาพ</span>
@@ -1770,15 +1800,17 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
               {/* Real-time Messages Stream */}
               <div className="mt-4 space-y-3 min-h-[160px] max-h-[460px] overflow-y-auto p-2 pr-3 scrollbar-thin">
                 {currentMessages.length === 0 ? (
-                  <div className="py-8 text-center bg-white/70 rounded-xl border-2 border-dashed border-stone-300 space-y-2">
-                    <span className="text-3xl block">💬</span>
-                    <p className="text-xs sm:text-sm font-bold text-stone-700">
+                  <div className="py-8 text-center bg-white rounded-xl border border-dashed border-slate-300 space-y-2">
+                    <div className="w-11 h-11 mx-auto rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-700">
+                      <MessageSquare className="w-5 h-5" />
+                    </div>
+                    <p className="text-xs sm:text-sm font-semibold text-slate-700">
                       ยังไม่มีคำตอบบนกระดานขาว
                     </p>
-                    <p className="text-[11px] text-stone-500 font-medium">
+                    <p className="text-[11px] text-slate-500">
                       {isTeacher
                         ? 'รอคำตอบและรูปภาพจากนักเรียน...'
-                        : 'พิมพ์คำตอบ หรือถ่ายรูปผลงานส่งขึ้นกระดานขาวได้เลย!'}
+                        : 'พิมพ์คำตอบ หรือถ่ายรูปผลงานส่งขึ้นกระดานขาวได้เลย'}
                     </p>
                   </div>
                 ) : (
@@ -1799,36 +1831,34 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                         )}
 
                         <div
-                          className={`max-w-[85%] sm:max-w-[70%] rounded-2xl p-3 border-2 shadow-[2px_2px_0px_#000] space-y-1.5 ${
+                          className={`max-w-[85%] sm:max-w-[70%] rounded-2xl p-3.5 border shadow-2xs space-y-1.5 ${
                             isMsgTeacher
-                              ? 'bg-purple-50 border-purple-900 text-purple-950'
+                              ? 'bg-red-50/70 border-red-200 text-slate-900'
                               : isMe
-                              ? 'bg-amber-100 border-stone-900 text-stone-900'
-                              : 'bg-white border-stone-900 text-stone-900'
+                              ? 'bg-slate-800 border-slate-800 text-white'
+                              : 'bg-white border-slate-200 text-slate-900'
                           }`}
                         >
-                          {/* Sender Info Bar */}
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-bold pb-1 border-b border-black/10">
+                          <div className={`flex items-center justify-between gap-2 text-[11px] pb-1 border-b ${isMe && !isMsgTeacher ? 'border-slate-700' : 'border-slate-100'}`}>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-black truncate max-w-[150px]">
+                              <span className="font-bold truncate max-w-[150px]">
                                 {msg.senderName}
                               </span>
                               {isMsgTeacher ? (
-                                <span className="text-[9px] bg-purple-200 text-purple-900 px-1.5 py-0.2 rounded font-black">
+                                <span className="text-[9px] bg-red-100 text-red-800 px-1.5 py-0.5 rounded font-semibold">
                                   ครูผู้สอน
                                 </span>
                               ) : (
                                 msg.senderClass && (
-                                  <span className="text-[9px] bg-stone-100 text-stone-700 px-1.5 py-0.2 rounded font-bold">
+                                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${isMe ? 'bg-slate-700 text-slate-200' : 'bg-slate-100 text-slate-600'}`}>
                                     {msg.senderClass} {msg.senderNo ? `เลขที่ ${msg.senderNo}` : ''}
                                   </span>
                                 )
                               )}
                             </div>
 
-                            <div className="flex items-center gap-1.5 text-stone-400">
+                            <div className={`flex items-center gap-1.5 ${isMe && !isMsgTeacher ? 'text-slate-300' : 'text-slate-400'}`}>
                               <span className="text-[10px]">{msg.createdAt}</span>
-                              {/* Edit button: Teacher or author can edit message */}
                               {(isTeacher || isMe) && (
                                 <button
                                   type="button"
@@ -1836,18 +1866,17 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                                     setEditingMessageId(msg.id);
                                     setEditingMessageText(msg.text || '');
                                   }}
-                                  className="text-stone-400 hover:text-amber-600 cursor-pointer transition-colors p-0.5"
+                                  className="hover:text-amber-500 cursor-pointer transition-colors p-0.5"
                                   title="แก้ไขข้อความนี้"
                                 >
                                   <Edit3 className="w-3 h-3" />
                                 </button>
                               )}
-                              {/* Real-time delete button: Teacher can delete any, Student can delete own */}
                               {(isTeacher || isMe) && (
                                 <button
                                   type="button"
                                   onClick={() => onDeleteMessage(msg.id)}
-                                  className="text-stone-400 hover:text-rose-600 cursor-pointer transition-colors p-0.5"
+                                  className="hover:text-rose-500 cursor-pointer transition-colors p-0.5"
                                   title="ลบข้อความนี้"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -1856,13 +1885,12 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                             </div>
                           </div>
 
-                          {/* Message Text or Inline Edit */}
                           {editingMessageId === msg.id ? (
                             <div className="pt-1 space-y-1.5">
                               <textarea
                                 value={editingMessageText}
                                 onChange={(e) => setEditingMessageText(e.target.value)}
-                                className="w-full p-2 bg-white rounded-xl border-2 border-amber-400 text-xs font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                className="w-full p-2 bg-white rounded-xl border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:border-red-600"
                                 rows={2}
                                 autoFocus
                               />
@@ -1873,14 +1901,14 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                                     setEditingMessageId(null);
                                     setEditingMessageText('');
                                   }}
-                                  className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-[10px] font-bold cursor-pointer"
+                                  className="px-2 py-1 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-[10px] font-semibold border border-slate-300 cursor-pointer"
                                 >
                                   ยกเลิก
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleSaveEditedMessage(msg.id)}
-                                  className="px-2.5 py-1 bg-amber-400 hover:bg-amber-500 text-stone-950 font-black rounded-lg text-[10px] border border-stone-900 cursor-pointer flex items-center gap-1"
+                                  className="px-2.5 py-1 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg text-[10px] cursor-pointer flex items-center gap-1"
                                 >
                                   <Check className="w-3 h-3" />
                                   <span>บันทึก</span>
@@ -1889,24 +1917,23 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                             </div>
                           ) : msg.text ? (
                             <div>
-                              <p className="text-xs sm:text-sm font-semibold whitespace-pre-wrap leading-relaxed">
+                              <p className="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
                                 {msg.text}
                               </p>
                               {msg.isEdited && (
-                                <span className="text-[9px] text-stone-400 italic font-normal">
+                                <span className={`text-[9px] italic ${isMe && !isMsgTeacher ? 'text-slate-300' : 'text-slate-400'}`}>
                                   (แก้ไขแล้ว {msg.editedAt || ''})
                                 </span>
                               )}
                             </div>
                           ) : null}
 
-                          {/* Message Image */}
                           {msg.imageUrl && (
                             <div className="pt-1">
                               <img
                                 src={msg.imageUrl}
                                 alt="รูปภาพที่ส่ง"
-                                className="max-h-48 max-w-full rounded-xl border border-stone-400 object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                                className="max-h-48 max-w-full rounded-xl border border-slate-300 object-cover cursor-pointer hover:opacity-90 transition-opacity"
                                 onClick={() => setPreviewImageUrl(msg.imageUrl || null)}
                               />
                             </div>
@@ -1926,27 +1953,19 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                 <div ref={messageEndRef} />
               </div>
 
-              {/* Whiteboard Bottom Rail */}
-              <div className="mt-3 pt-2 border-t-2 border-stone-300 flex items-center justify-between text-xs text-stone-500 font-bold px-1">
-                <span className="flex items-center gap-1.5">
-                  <span>🖊️ กระดานสนทนาสด</span>
-                  <span className="text-[11px] font-normal">
-                    (ข้อความและรูปภาพจะแสดงแบบเรียลไทม์)
-                  </span>
-                </span>
-                <span>{currentMessages.length} ข้อความ</span>
+              <div className="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-medium px-1">
+                <span>กระดานสนทนาสด (ข้อความและรูปภาพจะแสดงแบบเรียลไทม์)</span>
+                <span className="tabular-nums">{currentMessages.length} ข้อความ</span>
               </div>
             </div>
 
-            {/* MESSAGE INPUT AREA (ONLY WHEN ACTIVE) */}
             {currentSession.status === 'active' ? (
               <form
                 onSubmit={handleSendMessage}
-                className="bg-stone-50 p-3 sm:p-4 rounded-2xl border-2 border-stone-900 shadow-[3px_3px_0px_#000] space-y-2.5"
+                className="bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200 space-y-2.5"
               >
-                {/* Image Preview before send */}
                 {chatImage && (
-                  <div className="relative inline-block p-1 bg-white rounded-xl border border-stone-400 shadow-xs">
+                  <div className="relative inline-block p-1 bg-white rounded-xl border border-slate-200 shadow-xs">
                     <img
                       src={chatImage}
                       alt="รูปที่แนบ"
@@ -1955,10 +1974,10 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setChatImage(null)}
-                      className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center font-bold text-xs cursor-pointer shadow-xs"
+                      className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center cursor-pointer shadow-xs"
                       title="ลบรูปภาพ"
                     >
-                      ✕
+                      <X className="w-3 h-3" />
                     </button>
                   </div>
                 )}
@@ -1972,18 +1991,16 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                     onChange={handleChatImageSelect}
                   />
 
-                  {/* Attachment button */}
                   <button
                     type="button"
                     onClick={() => chatFileInputRef.current?.click()}
                     disabled={isCompressingChatImg}
-                    className="p-2.5 bg-white hover:bg-stone-100 text-stone-700 rounded-xl border-2 border-stone-900 shadow-[1.5px_1.5px_0px_#000] cursor-pointer shrink-0 transition-transform active:translate-y-0.5"
+                    className="p-2.5 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-300 cursor-pointer shrink-0 transition-colors"
                     title="แนบรูปภาพหรือถ่ายภาพคำตอบ"
                   >
-                    <ImageIcon className="w-5 h-5 text-amber-600" />
+                    <ImageIcon className="w-5 h-5 text-red-600" />
                   </button>
 
-                  {/* Text input */}
                   <input
                     type="text"
                     value={inputText}
@@ -1993,19 +2010,16 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                         ? 'ครูพิมพ์ข้อความสนทนาสด หรือแนะนำนักเรียน...'
                         : 'พิมพ์คำตอบของคุณส่งถึงคุณครูและเพื่อนๆ...'
                     }
-                    className="flex-1 bg-white p-2.5 rounded-xl border-2 border-stone-900 text-xs sm:text-sm font-bold text-stone-900 shadow-[1.5px_1.5px_0px_#000] focus:ring-2 focus:ring-amber-300"
+                    className="flex-1 bg-white p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-900 focus:border-red-600 focus:outline-none"
                   />
 
-                  {/* Send Button (Pure discussion - No score) */}
                   <button
                     type="submit"
                     disabled={(!inputText.trim() && !chatImage) || isSending}
-                    className={`px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-black rounded-xl border-2 border-stone-900 shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer shrink-0 transition-all ${
+                    className={`px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
                       (!inputText.trim() && !chatImage) || isSending
-                        ? 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none border-stone-300'
-                        : isTeacher
-                        ? 'bg-purple-500 hover:bg-purple-600 text-white'
-                        : 'bg-amber-400 hover:bg-amber-500 text-stone-950'
+                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                        : 'bg-red-700 hover:bg-red-800 text-white'
                     }`}
                   >
                     <Send className="w-4 h-4" />
@@ -2017,35 +2031,116 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                 </div>
 
                 {isCompressingChatImg && (
-                  <p className="text-[11px] text-amber-700 font-bold animate-pulse">
+                  <p className="text-[11px] text-slate-600 font-medium">
                     กำลังประมวลผลรูปภาพ...
                   </p>
                 )}
               </form>
             ) : (
-              <div className="p-4 bg-stone-100 rounded-2xl border-2 border-stone-300 text-center space-y-1">
-                <span className="text-xl">🏁</span>
-                <p className="text-xs sm:text-sm font-bold text-stone-700">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-center space-y-3">
+                <p className="text-xs sm:text-sm font-bold text-slate-800">
                   บทสนทนานี้สิ้นสุดแล้ว (เก็บบันทึกไว้ในระบบ)
                 </p>
-                <p className="text-[11px] text-stone-500 font-medium">
+                <p className="text-[11px] text-slate-500">
                   {isTeacher
                     ? 'คุณครูสามารถเก็บข้อความและรูปภาพนี้ไว้ดูย้อนหลัง หรือกดปุ่ม "ลบบทสนทนานี้" ด้านบนหากไม่ต้องการเก็บไว้'
                     : 'คุณสามารถอ่านคำตอบและดูรูปภาพย้อนหลังบนกระดานขาวได้ตามปกติ'}
                 </p>
+
+                {/* 5-Star Rating Widget inside viewed ended session */}
+                <div className="mt-2 p-3.5 bg-white rounded-xl border border-slate-200 shadow-2xs text-left max-w-md mx-auto space-y-2">
+                  <div className="flex items-center justify-between gap-1 flex-wrap">
+                    <span className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+                      <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+                      {currentSession.ratings?.[currentUser.id] ? (
+                        <span>
+                          คุณให้: <span className="text-amber-700 font-bold">{currentSession.ratings[currentUser.id]}/5 ดาว</span>
+                        </span>
+                      ) : (
+                        <span>
+                          ให้ดาวบทสนทนานี้ <span className="text-slate-500 font-medium">(คะแนนเต็ม 5 ดาว)</span>:
+                        </span>
+                      )}
+                    </span>
+
+                    {currentSession.averageRating ? (
+                      <span className="text-[10px] bg-amber-50 text-amber-900 font-semibold px-2 py-0.5 rounded-md border border-amber-200 tabular-nums">
+                        เฉลี่ย {currentSession.averageRating} / 5 ({currentSession.totalRatings || 1} คน)
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-slate-400">ยังไม่มีคะแนน</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">
+                      {[1, 2, 3, 4, 5].map((starVal) => {
+                        const myRating = currentSession.ratings?.[currentUser.id] || 0;
+                        const hovered = hoveredSessionStars[currentSession.id] || 0;
+                        const isFilled = (hovered || myRating) >= starVal;
+                        return (
+                          <button
+                            key={starVal}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRateSession(currentSession.id, starVal);
+                            }}
+                            onMouseEnter={() =>
+                              setHoveredSessionStars((prev) => ({ ...prev, [currentSession.id]: starVal }))
+                            }
+                            onMouseLeave={() =>
+                              setHoveredSessionStars((prev) => ({ ...prev, [currentSession.id]: 0 }))
+                            }
+                            className="p-1 hover:scale-110 active:scale-95 transition-transform cursor-pointer focus:outline-none"
+                            title={`${starVal}/5 ดาว: ${RATING_LABELS[starVal] || ''}`}
+                          >
+                            <Star
+                              className={`w-4 h-4 transition-colors ${
+                                isFilled
+                                  ? 'text-amber-500 fill-amber-400'
+                                  : 'text-slate-300 fill-transparent hover:text-amber-400'
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <span className="text-[10px] font-medium text-slate-600">
+                      {hoveredSessionStars[currentSession.id]
+                        ? RATING_LABELS[hoveredSessionStars[currentSession.id]]
+                        : currentSession.ratings?.[currentUser.id]
+                        ? RATING_LABELS[currentSession.ratings[currentUser.id]]
+                        : 'คลิกเลือกดาวเพื่อประเมิน 1-5 ดาว'}
+                    </span>
+                  </div>
+
+                  {!currentSession.ratings?.[currentUser.id] && currentUser.role === 'student' && (
+                    <div className="text-[10px] text-emerald-800 font-semibold flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
+                      <Sparkles className="w-3 h-3 text-emerald-600" />
+                      <span>ประเมินให้ดาวครั้งแรก รับทันที +10 คะแนนสะสม</span>
+                    </div>
+                  )}
+
+                  {ratingToast?.sessionId === currentSession.id && (
+                    <div className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-1.5 flex items-center justify-center gap-1">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{ratingToast.message}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
         ) : (
-          /* Student sees this when no session is active or being viewed */
           !isTeacher && endedSessions.length === 0 && (
-            <div className="p-8 text-center bg-stone-50 rounded-2xl border-2 border-dashed border-stone-300 space-y-2">
-              <span className="text-3xl block">⏳</span>
-              <p className="text-base font-bold text-stone-800">
+            <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2">
+              <p className="text-base font-bold text-slate-800">
                 ยังไม่มีกระดานสนทนาสดที่เปิดอยู่ในห้องเรียนของคุณ
               </p>
-              <p className="text-xs text-stone-500 font-medium max-w-sm mx-auto">
-                เมื่อคุณครูเริ่มกระดานขาวสนทนาสด จะมีแจ้งเตือนสีแดง "🔴 สนทนาสด!" ที่เมนูด้านบนทันที
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                เมื่อคุณครูเริ่มกระดานขาวสนทนาสด จะมีแจ้งเตือนแสดงขึ้นในระบบทันที
               </p>
             </div>
           )
@@ -2055,11 +2150,11 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
             REQUIREMENT 1: PAST SESSIONS LIST (เก็บบันทึก หรือ เลือกลบได้)
            ======================================================== */}
         {endedSessions.length > 0 && !viewingSessionId && (
-          <div className="pt-4 border-t-2 border-stone-200 space-y-3">
+          <div className="pt-5 border-t border-slate-200 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-amber-600" />
-                <h4 className="text-sm sm:text-base font-black text-stone-900">
+                <BookOpen className="w-5 h-5 text-red-700" />
+                <h4 className="text-sm sm:text-base font-bold text-slate-900 tabular-nums">
                   {isTeacher
                     ? `ประวัติบทสนทนาที่เคยสนทนาไปแล้ว (${endedSessions.length} บทเรียน)`
                     : `ประวัติกระดานสนทนาที่ผ่านมา (${endedSessions.length} บทเรียน)`}
@@ -2071,50 +2166,50 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsConfirmingClearAll(true)}
-                  className="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-xl border border-red-200 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                   title="ล้างประวัติบทสนทนาที่ผ่านมาทั้งหมด"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>ล้างประวัติทั้งหมด ({endedSessions.length})</span>
+                  <span className="tabular-nums">ล้างประวัติทั้งหมด ({endedSessions.length})</span>
                 </button>
               )}
             </div>
 
-            <p className="text-xs font-semibold text-stone-500">
+            <p className="text-xs text-slate-500">
               {isTeacher
                 ? 'คุณครูสามารถค้นหาตามรูปแบบการสนทนา เปิดดูบทสนทนาที่เก็บบันทึกไว้ หรือกดปุ่ม "ลบประวัติ" หากต้องการลบออกจากระบบ'
                 : 'ค้นหาตามรูปแบบการสนทนา หรือคลิกเพื่อเปิดดูกระดานคำถามและคำตอบย้อนหลัง'}
             </p>
 
             {/* Search & Filter Bar for Conversation Formats in History */}
-            <div className="p-3 bg-stone-100 rounded-xl border border-stone-300 space-y-2">
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
               <div className="flex flex-col sm:flex-row items-center gap-2">
                 <div className="relative flex-1 w-full">
-                  <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
                     value={historySearchText}
                     onChange={(e) => setHistorySearchText(e.target.value)}
-                    placeholder="🔍 ค้นหารูปแบบการสนทนา (เช่น Assessment as Learning, สะท้อนคิด...) หรือหัวข้อ..."
-                    className="w-full bg-white pl-9 pr-8 py-1.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-amber-300"
+                    placeholder="ค้นหารูปแบบการสนทนา (เช่น Assessment as Learning, สะท้อนคิด...) หรือหัวข้อ..."
+                    className="w-full bg-white pl-9 pr-8 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 focus:border-red-600 focus:outline-none"
                   />
                   {historySearchText && (
                     <button
                       type="button"
                       onClick={() => setHistorySearchText('')}
-                      className="absolute right-2 top-2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 flex items-center justify-center text-xs font-bold text-stone-600 cursor-pointer"
+                      className="absolute right-2 top-2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600 cursor-pointer"
                     >
-                      ✕
+                      <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
 
                 <div className="flex items-center gap-1.5 w-full sm:w-auto">
-                  <span className="text-[11px] font-bold text-stone-500 whitespace-nowrap">รูปแบบ:</span>
+                  <span className="text-[11px] font-semibold text-slate-600 whitespace-nowrap">รูปแบบ:</span>
                   <select
                     value={historyFormatFilter}
                     onChange={(e) => setHistoryFormatFilter(e.target.value)}
-                    className="w-full sm:w-auto bg-white px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-900"
+                    className="w-full sm:w-auto bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:border-red-600 focus:outline-none"
                   >
                     <option value="all">ทุกรูปแบบ ({endedSessions.length})</option>
                     {historyCategories.map((cat) => (
@@ -2124,21 +2219,36 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                     ))}
                   </select>
                 </div>
+
+                <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                  <span className="text-[11px] font-semibold text-slate-600 whitespace-nowrap">ให้ดาว:</span>
+                  <select
+                    value={historyRatingFilter}
+                    onChange={(e) => setHistoryRatingFilter(e.target.value as any)}
+                    className="w-full sm:w-auto bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:border-red-600 focus:outline-none"
+                  >
+                    <option value="all">ทุกระดับดาว ({endedSessions.length})</option>
+                    <option value="5">5 ดาว</option>
+                    <option value="4_up">4 ดาวขึ้นไป</option>
+                    <option value="unrated">ยังไม่ได้ให้ดาว</option>
+                  </select>
+                </div>
               </div>
 
               {/* Status and count of matched results */}
-              <div className="flex items-center justify-between text-[11px] font-bold text-stone-600 px-1">
-                <span>
+              <div className="flex items-center justify-between text-[11px] font-medium text-slate-600 px-1">
+                <span className="tabular-nums">
                   แสดง {filteredEndedSessions.length} จาก {endedSessions.length} บทเรียนที่เคยสนทนา
                 </span>
-                {(historySearchText || historyFormatFilter !== 'all') && (
+                {(historySearchText || historyFormatFilter !== 'all' || historyRatingFilter !== 'all') && (
                   <button
                     type="button"
                     onClick={() => {
                       setHistorySearchText('');
                       setHistoryFormatFilter('all');
+                      setHistoryRatingFilter('all');
                     }}
-                    className="text-purple-700 hover:text-purple-900 underline cursor-pointer"
+                    className="text-red-700 hover:text-red-900 underline cursor-pointer font-semibold"
                   >
                     ล้างตัวกรองทั้งหมด
                   </button>
@@ -2147,9 +2257,9 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
             </div>
 
             {filteredEndedSessions.length === 0 ? (
-              <div className="py-8 text-center bg-stone-50 rounded-2xl border-2 border-dashed border-stone-300 space-y-2">
-                <span className="text-2xl block">🔍</span>
-                <p className="text-xs sm:text-sm font-bold text-stone-700">
+              <div className="py-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2.5">
+                <Search className="w-6 h-6 text-slate-400 mx-auto" />
+                <p className="text-xs sm:text-sm font-semibold text-slate-700">
                   ไม่พบบทสนทนาที่ตรงกับรูปแบบการสนทนาที่ค้นหา
                 </p>
                 <button
@@ -2157,8 +2267,9 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   onClick={() => {
                     setHistorySearchText('');
                     setHistoryFormatFilter('all');
+                    setHistoryRatingFilter('all');
                   }}
-                  className="px-3 py-1 bg-amber-400 hover:bg-amber-500 text-stone-950 text-xs font-black rounded-lg border border-stone-900 cursor-pointer shadow-xs"
+                  className="px-3.5 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-xl cursor-pointer transition-colors"
                 >
                   แสดงบทสนทนาทั้งหมด
                 </button>
@@ -2171,65 +2282,146 @@ export const LiveWhiteboard: React.FC<LiveWhiteboardProps> = ({
                   return (
                     <div
                       key={session.id}
-                      className="p-4 bg-stone-50/80 hover:bg-white rounded-2xl border-2 border-stone-300 shadow-[2px_2px_0px_#000] flex flex-col justify-between gap-3 transition-colors"
+                      className="p-4 bg-white hover:bg-slate-50/70 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between gap-3 transition-colors"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                          <span className="text-[10px] font-black bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full border border-amber-300 shadow-2xs">
-                            🏷️ {session.topicCategory || 'คำถามชวนคิด'}
+                          <span className="text-[11px] font-semibold bg-red-50 text-red-800 px-2.5 py-0.5 rounded-md border border-red-200">
+                            {session.topicCategory || 'คำถามชวนคิด'}
                           </span>
-                          <span className="text-[10px] font-bold text-purple-900 bg-purple-100 px-2 py-0.5 rounded-full border border-purple-200">
-                            เป้าหมาย: {session.targetClass}
-                          </span>
-                          <span className="text-[10px] text-stone-500 font-semibold">
-                            {session.createdAt}
-                          </span>
+                          <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+                            <span>เป้าหมาย: {session.targetClass}</span>
+                            <span>·</span>
+                            <span className="tabular-nums">{session.createdAt}</span>
+                          </div>
                         </div>
 
-                        <h5 className="text-sm font-black text-stone-900 leading-snug line-clamp-1 mb-1">
-                          📌 {session.title}
+                        <h5 className="text-sm font-bold text-slate-900 leading-snug line-clamp-1 mb-1">
+                          {session.title}
                         </h5>
 
-                        <p className="text-xs text-stone-600 font-medium line-clamp-2 italic">
+                        <p className="text-xs text-slate-600 line-clamp-2 italic">
                           "{session.promptQuestion}"
                         </p>
 
                         {session.topicCategory && FORMAT_EXPLANATIONS[session.topicCategory] && (
-                          <div className="mt-1.5 text-[10px] text-stone-500 font-medium line-clamp-1">
-                            💡 {FORMAT_EXPLANATIONS[session.topicCategory]}
+                          <div className="mt-1.5 text-[11px] text-slate-500 line-clamp-1">
+                            {FORMAT_EXPLANATIONS[session.topicCategory]}
                           </div>
                         )}
                       </div>
 
-                      <div className="pt-2 border-t border-stone-200 flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-stone-500 flex items-center gap-1">
-                          <MessageSquare className="w-3.5 h-3.5 text-stone-400" />
+                      {/* 5-Star Rating Widget on each history session card */}
+                      <div className="my-1 p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1 flex-wrap">
+                          <span className="text-[11px] font-semibold text-slate-800 flex items-center gap-1">
+                            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+                            {session.ratings?.[currentUser.id] ? (
+                              <span>
+                                คุณให้: <span className="text-amber-700 font-bold tabular-nums">{session.ratings[currentUser.id]}/5 ดาว</span>
+                              </span>
+                            ) : (
+                              <span>
+                                ให้ดาวบทสนทนานี้ <span className="text-slate-500">(เต็ม 5 ดาว)</span>:
+                              </span>
+                            )}
+                          </span>
+
+                          {session.averageRating ? (
+                            <span className="text-[11px] bg-amber-50 text-amber-900 font-semibold px-2 py-0.5 rounded-md border border-amber-200 tabular-nums">
+                              เฉลี่ย {session.averageRating} / 5 ({session.totalRatings || 1} คน)
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-slate-400 font-medium">ยังไม่มีคะแนน</span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-200">
+                            {[1, 2, 3, 4, 5].map((starVal) => {
+                              const myRating = session.ratings?.[currentUser.id] || 0;
+                              const hovered = hoveredSessionStars[session.id] || 0;
+                              const isFilled = (hovered || myRating) >= starVal;
+                              return (
+                                <button
+                                  key={starVal}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRateSession(session.id, starVal);
+                                  }}
+                                  onMouseEnter={() =>
+                                    setHoveredSessionStars((prev) => ({ ...prev, [session.id]: starVal }))
+                                  }
+                                  onMouseLeave={() =>
+                                    setHoveredSessionStars((prev) => ({ ...prev, [session.id]: 0 }))
+                                  }
+                                  className="p-0.5 hover:scale-115 active:scale-95 transition-transform cursor-pointer focus:outline-none"
+                                  title={`${starVal}/5 ดาว: ${RATING_LABELS[starVal] || ''}`}
+                                >
+                                  <Star
+                                    className={`w-4 h-4 transition-colors ${
+                                      isFilled
+                                        ? 'text-amber-500 fill-amber-400'
+                                        : 'text-slate-300 fill-transparent hover:text-amber-400'
+                                    }`}
+                                  />
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <span className="text-[11px] font-medium text-slate-600">
+                            {hoveredSessionStars[session.id]
+                              ? RATING_LABELS[hoveredSessionStars[session.id]]
+                              : session.ratings?.[currentUser.id]
+                              ? RATING_LABELS[session.ratings[currentUser.id]]
+                              : 'คลิกเลือกดาวเพื่อประเมิน 1-5 ดาว'}
+                          </span>
+                        </div>
+
+                        {!session.ratings?.[currentUser.id] && currentUser.role === 'student' && (
+                          <div className="text-[11px] text-emerald-800 font-medium flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                            <Sparkles className="w-3 h-3 text-emerald-600" />
+                            <span>ประเมินให้ดาวครั้งแรก รับทันที +10 คะแนนสะสม</span>
+                          </div>
+                        )}
+
+                        {ratingToast?.sessionId === session.id && (
+                          <div className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-1.5 flex items-center justify-center gap-1">
+                            <Check className="w-3.5 h-3.5" />
+                            <span>{ratingToast.message}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5 tabular-nums">
+                          <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
                           <span>{sessionMsgCount} ข้อความ</span>
                         </span>
 
                         <div className="flex items-center gap-1.5">
-                          {/* Open and keep / view session */}
                           <button
                             type="button"
                             onClick={() => setViewingSessionId(session.id)}
-                            className="px-3 py-1 bg-amber-400 hover:bg-amber-500 text-stone-950 text-xs font-black rounded-lg border border-stone-900 shadow-[1px_1px_0px_#000] flex items-center gap-1 cursor-pointer transition-transform active:translate-y-0.5"
+                            className="px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-xl flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                             title="เปิดดูกระดานสนทนานี้ที่เก็บบันทึกไว้"
                           >
-                            <Eye className="w-3 h-3" />
+                            <Eye className="w-3.5 h-3.5" />
                             <span>เปิดดู</span>
                           </button>
 
-                          {/* Teacher delete past session (Opens safe in-app confirmation modal) */}
                           {isTeacher && (
                             <button
                               type="button"
                               onClick={() =>
                                 setSessionToDelete({ id: session.id, title: session.title })
                               }
-                              className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg border border-rose-300 flex items-center gap-1 cursor-pointer transition-colors"
+                              className="px-2.5 py-1.5 bg-white hover:bg-red-50 text-red-700 text-xs font-semibold rounded-xl border border-red-200 flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                               title="ลบประวัติบทสนทนานี้ออกจากระบบ"
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 className="w-3.5 h-3.5" />
                               <span>ลบประวัติ</span>
                             </button>
                           )}

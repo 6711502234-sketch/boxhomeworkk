@@ -2,84 +2,162 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "User profile for teachers and students",
+      "description": "Authenticated user profile for teachers and students",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
         "role": { "type": "string", "enum": ["student", "teacher"] },
-        "classRoom": { "type": "string" },
-        "studentNo": { "type": "string" },
-        "avatar": { "type": "string" },
+        "onboardingCompleted": { "type": "boolean" },
+        "classRoom": { "type": "string", "maxLength": 100 },
+        "gradeLevel": { "type": "string", "maxLength": 50 },
+        "room": { "type": "string", "maxLength": 50 },
+        "studentNo": { "type": "string", "maxLength": 30 },
+        "studentIdCode": { "type": "string", "maxLength": 64 },
+        "teacherIdCode": { "type": "string", "maxLength": 64 },
+        "subjectDepartment": { "type": "string", "maxLength": 150 },
+        "teachingSubject": { "type": "string", "maxLength": 150 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "avatar": { "type": "string", "maxLength": 1000 },
         "totalStars": { "type": "number" },
-        "studentIdCode": { "type": "string" },
-        "teacherIdCode": { "type": "string" },
-        "googleEmail": { "type": "string" },
-        "usernameOrEmail": { "type": "string" }
+        "googleEmail": { "type": "string", "maxLength": 200 },
+        "usernameOrEmail": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 80 }
       },
       "required": ["id", "name", "role"]
     },
-    "AssignmentTask": {
-      "title": "AssignmentTask",
-      "description": "Classroom assignment posted by teachers",
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Classroom created by a teacher with a unique 6-character join code",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "subject": { "type": "string" },
-        "description": { "type": "string" },
-        "targetClass": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 16, "pattern": "^[A-Z0-9]{4,12}$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "gradeLevel": { "type": "string", "maxLength": 80 },
+        "academicTerm": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 200 },
+        "teacherEmail": { "type": "string", "maxLength": 200 },
+        "defaultTemplate": {
+          "type": "string",
+          "enum": ["formal_document", "padlet_board", "river_tracker", "rubric_project"]
+        },
+        "createdAt": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "code", "name", "subject", "teacherId", "teacherName"]
+    },
+    "ClassroomCodeLookup": {
+      "title": "ClassroomCodeLookup",
+      "description": "Maps 6-character classroom code to classroomId for direct get() join lookups",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 16 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "classroomName": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["code", "classroomId", "teacherId"]
+    },
+    "ClassroomMember": {
+      "title": "ClassroomMember",
+      "description": "Student enrollment record linking a student to a classroom",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "classroomCode": { "type": "string", "maxLength": 16 },
+        "classroomName": { "type": "string", "maxLength": 200 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 200 },
+        "studentEmail": { "type": "string", "maxLength": 200 },
+        "studentNo": { "type": "string", "maxLength": 30 },
+        "studentIdCode": { "type": "string", "maxLength": 64 },
+        "classRoom": { "type": "string", "maxLength": 100 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "joinedAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "classroomId", "studentId", "studentName", "teacherId"]
+    },
+    "AssignmentTask": {
+      "title": "AssignmentTask",
+      "description": "Classroom assignment with teacher-selected submission template and rubric",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "classroomCode": { "type": "string", "maxLength": 16 },
+        "title": { "type": "string", "maxLength": 500 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "targetClass": { "type": "string", "maxLength": 200 },
+        "submissionTemplate": {
+          "type": "string",
+          "enum": ["formal_document", "padlet_board", "river_tracker", "rubric_project"]
+        },
         "maxScore": { "type": "number" },
-        "dueDate": { "type": "string" },
-        "createdAt": { "type": "string" },
-        "authorTeacher": { "type": "string" },
-        "attachmentName": { "type": "string" },
-        "attachmentLink": { "type": "string" },
+        "dueDate": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "maxLength": 80 },
+        "authorTeacher": { "type": "string", "maxLength": 200 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "attachmentName": { "type": "string", "maxLength": 300 },
+        "attachmentLink": { "type": "string", "maxLength": 2000 },
         "rewardStars": { "type": "number" }
       },
       "required": ["id", "title", "subject"]
     },
     "Homework": {
       "title": "Homework",
-      "description": "Student homework submission",
+      "description": "Student assignment submission",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "taskId": { "type": "string" },
-        "title": { "type": "string" },
-        "subject": { "type": "string" },
-        "description": { "type": "string" },
-        "link": { "type": "string" },
-        "attachedFileName": { "type": "string" },
-        "submittedAt": { "type": "string" },
-        "updatedAt": { "type": "string" },
-        "studentId": { "type": "string" },
-        "studentName": { "type": "string" },
-        "studentClass": { "type": "string" },
-        "studentAvatar": { "type": "string" },
-        "status": { "type": "string", "enum": ["pending", "reviewed", "needs_fix"] },
+        "id": { "type": "string", "maxLength": 128 },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 500 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "link": { "type": "string", "maxLength": 2000 },
+        "attachedFileName": { "type": "string", "maxLength": 300 },
+        "submittedAt": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 80 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 200 },
+        "studentClass": { "type": "string", "maxLength": 100 },
+        "studentNo": { "type": "string", "maxLength": 30 },
+        "studentAvatar": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "needs_fix", "graded"] },
         "teacherScore": { "type": "number" },
         "maxScore": { "type": "number" },
-        "teacherComment": { "type": "string" },
+        "teacherComment": { "type": "string", "maxLength": 2000 },
         "earnedStars": { "type": "number" }
       },
       "required": ["id", "title", "studentId", "status"]
     },
     "TeacherEvaluation": {
       "title": "TeacherEvaluation",
-      "description": "Student evaluation and feedback for teacher",
+      "description": "Student reflection response and evaluation",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "topicId": { "type": "string" },
-        "topicTitle": { "type": "string" },
-        "studentId": { "type": "string" },
-        "studentName": { "type": "string" },
-        "studentClass": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "topicTitle": { "type": "string", "maxLength": 300 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 200 },
+        "studentClass": { "type": "string", "maxLength": 100 },
         "ratingStars": { "type": "number" },
-        "improvementText": { "type": "string" },
-        "recommendationText": { "type": "string" },
-        "submittedAt": { "type": "string" },
+        "improvementText": { "type": "string", "maxLength": 3000 },
+        "recommendationText": { "type": "string", "maxLength": 3000 },
+        "submittedAt": { "type": "string", "maxLength": 80 },
         "isAnonymous": { "type": "boolean" }
       },
       "required": ["id", "studentId", "ratingStars"]
@@ -89,17 +167,18 @@
       "description": "Reflection topic created by teachers",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
         "assessmentType": {
           "type": "string",
-          "enum": ["Assessment as Learning", "Assessment for Learning", "Assessment of Learning"]
+          "enum": ["คำถามชวนคิดทั่วไป", "Assessment as Learning", "Assessment for Learning", "Assessment of Learning"]
         },
-        "title": { "type": "string" },
-        "promptQuestion": { "type": "string" },
-        "targetClass": { "type": "string" },
-        "authorTeacher": { "type": "string" },
-        "teacherId": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "title": { "type": "string", "maxLength": 500 },
+        "promptQuestion": { "type": "string", "maxLength": 2000 },
+        "targetClass": { "type": "string", "maxLength": 200 },
+        "authorTeacher": { "type": "string", "maxLength": 200 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 80 }
       },
       "required": ["id", "title"]
     },
@@ -108,13 +187,14 @@
       "description": "Student roster and progress record per classroom",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "teacherId": { "type": "string" },
-        "name": { "type": "string" },
-        "studentIdCode": { "type": "string" },
-        "classRoom": { "type": "string" },
-        "studentNo": { "type": "string" },
-        "avatar": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "studentIdCode": { "type": "string", "maxLength": 64 },
+        "classRoom": { "type": "string", "maxLength": 200 },
+        "studentNo": { "type": "string", "maxLength": 30 },
+        "avatar": { "type": "string", "maxLength": 1000 },
         "totalStars": { "type": "number" },
         "homeworkCount": { "type": "number" }
       },
@@ -125,17 +205,18 @@
       "description": "Student quiz or exam score submission",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "teacherId": { "type": "string" },
-        "studentId": { "type": "string" },
-        "studentName": { "type": "string" },
-        "studentClass": { "type": "string" },
-        "studentNo": { "type": "string" },
-        "lessonId": { "type": "string" },
-        "lessonTitle": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 200 },
+        "studentClass": { "type": "string", "maxLength": 100 },
+        "studentNo": { "type": "string", "maxLength": 30 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "lessonTitle": { "type": "string", "maxLength": 300 },
         "score": { "type": "number" },
         "maxScore": { "type": "number" },
-        "submittedAt": { "type": "string" }
+        "submittedAt": { "type": "string", "maxLength": 80 }
       },
       "required": ["id", "studentId", "lessonId", "score"]
     },
@@ -144,22 +225,70 @@
       "description": "Quiz lesson posted by teachers",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "subtitle": { "type": "string" },
-        "subject": { "type": "string" },
-        "targetClass": { "type": "string" },
-        "authorTeacher": { "type": "string" },
-        "teacherId": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 500 },
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "targetClass": { "type": "string", "maxLength": 200 },
+        "authorTeacher": { "type": "string", "maxLength": 200 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 80 }
       },
       "required": ["id", "title"]
+    },
+    "WhiteboardSession": {
+      "title": "WhiteboardSession",
+      "description": "Live reflection discussion session created by teacher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "classroomId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 300 },
+        "promptQuestion": { "type": "string", "maxLength": 2000 },
+        "topicCategory": { "type": "string", "maxLength": 200 },
+        "targetClass": { "type": "string", "maxLength": 200 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "createdAt": { "type": "string", "maxLength": 80 },
+        "averageRating": { "type": "number" },
+        "totalRatings": { "type": "number" }
+      },
+      "required": ["id", "title", "promptQuestion", "status"]
+    },
+    "WhiteboardMessage": {
+      "title": "WhiteboardMessage",
+      "description": "Message or attachment posted on reflection board",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 200 },
+        "text": { "type": "string", "maxLength": 3000 },
+        "imageUrl": { "type": "string", "maxLength": 100000 },
+        "ratingStars": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "sessionId", "senderId"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": "UserProfile",
-      "description": "Stores user profiles"
+      "description": "Stores authenticated user profiles"
+    },
+    "/classrooms/{classroomId}": {
+      "schema": "Classroom",
+      "description": "Classrooms created by teachers with unique join codes"
+    },
+    "/classroomCodes/{code}": {
+      "schema": "ClassroomCodeLookup",
+      "description": "Lookup table mapping 6-char join codes to classroom IDs"
+    },
+    "/classroomMembers/{memberId}": {
+      "schema": "ClassroomMember",
+      "description": "Student enrollments in classrooms"
     },
     "/assignmentTasks/{taskId}": {
       "schema": "AssignmentTask",
@@ -171,7 +300,7 @@
     },
     "/evaluations/{evaluationId}": {
       "schema": "TeacherEvaluation",
-      "description": "Evaluations submitted by students"
+      "description": "Evaluations and reflections submitted by students"
     },
     "/reflectionTopics/{topicId}": {
       "schema": "TeacherReflectionTopic",
@@ -188,6 +317,14 @@
     "/quizLessons/{lessonId}": {
       "schema": "QuizLesson",
       "description": "Quiz lessons created by teachers"
+    },
+    "/whiteboardSessions/{sessionId}": {
+      "schema": "WhiteboardSession",
+      "description": "Reflection discussion sessions"
+    },
+    "/whiteboardMessages/{messageId}": {
+      "schema": "WhiteboardMessage",
+      "description": "Reflection discussion messages"
     }
   }
 }

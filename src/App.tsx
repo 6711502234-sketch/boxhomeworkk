@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, lazy } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -43,14 +43,53 @@ import { HomeworkView } from './components/HomeworkView';
 import { QuizView } from './components/QuizView';
 import { ScorebookView } from './components/ScorebookView';
 import { TeacherEvaluationView } from './components/TeacherEvaluationView';
-import { TeacherDashboardView } from './components/TeacherDashboardView';
-import { AdminView } from './components/AdminView';
 import { LoginView } from './components/LoginView';
-import { CelebrationModal } from './components/CelebrationModal';
-import { GoogleSheetsModal } from './components/GoogleSheetsModal';
-import { ProfilePictureModal } from './components/ProfilePictureModal';
-import { AdminProfileModal } from './components/AdminProfileModal';
-import { CloudDeployModal } from './components/CloudDeployModal';
+
+// Code-split heavy views and modals for instant loading on mobile & desktop
+const AdminView = lazy(() =>
+  import('./components/AdminView').then((m) => ({ default: m.AdminView }))
+);
+const TeacherDashboardView = lazy(() =>
+  import('./components/TeacherDashboardView').then((m) => ({ default: m.TeacherDashboardView }))
+);
+const RandomizerView = lazy(() =>
+  import('./components/RandomizerView').then((m) => ({ default: m.RandomizerView }))
+);
+const HomeworkCalendarView = lazy(() =>
+  import('./components/HomeworkCalendarView').then((m) => ({ default: m.HomeworkCalendarView }))
+);
+const GoogleSheetsModal = lazy(() =>
+  import('./components/GoogleSheetsModal').then((m) => ({ default: m.GoogleSheetsModal }))
+);
+const CloudDeployModal = lazy(() =>
+  import('./components/CloudDeployModal').then((m) => ({ default: m.CloudDeployModal }))
+);
+const CelebrationModal = lazy(() =>
+  import('./components/CelebrationModal').then((m) => ({ default: m.CelebrationModal }))
+);
+const ProfilePictureModal = lazy(() =>
+  import('./components/ProfilePictureModal').then((m) => ({ default: m.ProfilePictureModal }))
+);
+const AdminProfileModal = lazy(() =>
+  import('./components/AdminProfileModal').then((m) => ({ default: m.AdminProfileModal }))
+);
+
+function isSameByIdAndCount<T extends { id: string }>(prev: T[], next: T[]): boolean {
+  if (prev === next) return true;
+  if (!Array.isArray(prev) || !Array.isArray(next)) return false;
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    if (prev[i]?.id !== next[i]?.id) return false;
+  }
+  return true;
+}
+
+const ViewLoadingSkeleton: React.FC = () => (
+  <div className="w-full py-16 flex flex-col items-center justify-center space-y-3">
+    <div className="w-9 h-9 border-3 border-amber-400 border-t-amber-600 rounded-full animate-spin" />
+    <span className="text-xs font-bold text-stone-500">กำลังเปิดหน้าข้อมูล...</span>
+  </div>
+);
 import {
   getGoogleSheetsConfig,
   saveGoogleSheetsConfig,
@@ -116,7 +155,7 @@ export default function App() {
       role: 'student',
       classRoom: 'ห้อง 1',
       studentNo: '12',
-      avatar: '🧑‍🎓',
+      avatar: 'student-boy-glasses',
       totalStars: 100,
       unlockedStickers: ['first-step'],
       studentIdCode: 'STD-30112',
@@ -189,6 +228,7 @@ export default function App() {
     if (u?.role === 'admin') return 'admin_dashboard';
     return 'homework';
   });
+  const [preselectedTaskForSubmit, setPreselectedTaskForSubmit] = useState<AssignmentTask | null>(null);
   const [celebration, setCelebration] = useState<{
     isOpen: boolean;
     title: string;
@@ -204,11 +244,11 @@ export default function App() {
         setActiveTab('admin_dashboard');
       }
     } else if (user.role === 'teacher') {
-      if (activeTab.startsWith('admin_') || activeTab === 'admin') {
+      if (activeTab.startsWith('admin_') || activeTab === 'admin' || activeTab === 'calendar') {
         setActiveTab('homework');
       }
     } else if (user.role === 'student') {
-      if (activeTab.startsWith('admin_') || activeTab === 'admin' || activeTab === 'dashboard') {
+      if (activeTab !== 'homework' && activeTab !== 'calendar') {
         setActiveTab('homework');
       }
     }
@@ -321,7 +361,20 @@ export default function App() {
           prev.forEach((u) => {
             if (!map.has(u.id)) map.set(u.id, u);
           });
-          return Array.from(map.values());
+          const merged = Array.from(map.values());
+          if (
+            merged.length === prev.length &&
+            merged.every(
+              (item, idx) =>
+                item.id === prev[idx]?.id &&
+                item.role === prev[idx]?.role &&
+                item.name === prev[idx]?.name &&
+                item.avatar === prev[idx]?.avatar
+            )
+          ) {
+            return prev;
+          }
+          return merged;
         });
       }
     });
@@ -386,7 +439,19 @@ export default function App() {
           const map = new Map<string, TeacherReflectionTopic>();
           firestoreTopics.forEach((t) => map.set(t.id, t));
           prev.forEach((t) => { if (!map.has(t.id)) map.set(t.id, t); });
-          return Array.from(map.values());
+          const merged = Array.from(map.values());
+          if (
+            merged.length === prev.length &&
+            merged.every(
+              (item, idx) =>
+                item.id === prev[idx]?.id &&
+                item.title === prev[idx]?.title &&
+                item.promptQuestion === prev[idx]?.promptQuestion
+            )
+          ) {
+            return prev;
+          }
+          return merged;
         });
       }
     });
@@ -397,7 +462,20 @@ export default function App() {
           const map = new Map<string, StudentRecord>();
           firestoreRecords.forEach((s) => map.set(s.id, s));
           prev.forEach((s) => { if (!map.has(s.id)) map.set(s.id, s); });
-          return Array.from(map.values());
+          const merged = Array.from(map.values());
+          if (
+            merged.length === prev.length &&
+            merged.every(
+              (item, idx) =>
+                item.id === prev[idx]?.id &&
+                item.totalStars === prev[idx]?.totalStars &&
+                item.homeworkCount === prev[idx]?.homeworkCount &&
+                item.totalHomeworkScore === prev[idx]?.totalHomeworkScore
+            )
+          ) {
+            return prev;
+          }
+          return merged;
         });
       }
     });
@@ -408,7 +486,19 @@ export default function App() {
           const map = new Map<string, StudentExamScore>();
           firestoreScores.forEach((s) => map.set(s.id, s));
           prev.forEach((s) => { if (!map.has(s.id)) map.set(s.id, s); });
-          return Array.from(map.values());
+          const merged = Array.from(map.values());
+          if (
+            merged.length === prev.length &&
+            merged.every(
+              (item, idx) =>
+                item.id === prev[idx]?.id &&
+                item.score === prev[idx]?.score &&
+                item.maxScore === prev[idx]?.maxScore
+            )
+          ) {
+            return prev;
+          }
+          return merged;
         });
       }
     });
@@ -422,42 +512,72 @@ export default function App() {
               map.set(l.id, l);
             }
           });
-          const result = Array.from(map.values());
-          safeSetItem('hw_box_lessons_single', result);
-          safeSetItem('hw_box_lessons', result);
-          return result;
+          const merged = Array.from(map.values());
+          if (
+            merged.length === prev.length &&
+            merged.every(
+              (item, idx) =>
+                item.id === prev[idx]?.id &&
+                item.title === prev[idx]?.title &&
+                item.questions?.length === prev[idx]?.questions?.length
+            )
+          ) {
+            return prev;
+          }
+          return merged;
         });
       }
     });
 
     const unsubWhiteboardSessions = subscribeToWhiteboardSessionsFromFirestore((sessions) => {
       if (Array.isArray(sessions)) {
-        setWhiteboardSessions(sessions);
-        safeSetItem('hw_box_whiteboard_sessions', sessions);
+        setWhiteboardSessions((prev) => {
+          if (
+            prev.length === sessions.length &&
+            sessions.every(
+              (s, idx) =>
+                s.id === prev[idx]?.id &&
+                s.status === prev[idx]?.status &&
+                s.averageRating === prev[idx]?.averageRating &&
+                s.totalRatings === prev[idx]?.totalRatings &&
+                s.title === prev[idx]?.title
+            )
+          ) {
+            return prev;
+          }
+          return sessions;
+        });
       }
     });
 
     const unsubWhiteboardMessages = subscribeToWhiteboardMessagesFromFirestore((messages) => {
       if (Array.isArray(messages)) {
-        setWhiteboardMessages(messages);
-        safeSetItem('hw_box_whiteboard_messages', messages);
+        setWhiteboardMessages((prev) => {
+          if (isSameByIdAndCount(prev, messages)) return prev;
+          return messages;
+        });
       }
     });
 
     const unsubBroadcast = subscribeToBroadcastRealtime((type, payload) => {
-      if (type === 'NEW_TASK' || type === 'UPDATE_TASKS') setAssignmentTasks(payload);
-      else if (type === 'NEW_HOMEWORK' || type === 'UPDATE_HOMEWORKS') setHomeworkList(payload);
-      else if (type === 'NEW_EVALUATION' || type === 'UPDATE_EVALUATIONS') setEvaluations(payload);
-      else if (type === 'UPDATE_STUDENT_RECORDS') setStudentRecords(payload);
-      else if (type === 'UPDATE_REFLECTIONS') setReflectionTopics(payload);
-      else if (type === 'UPDATE_EXAM_SCORES') setExamScores(payload);
-      else if (type === 'UPDATE_LESSONS') setLessons(payload);
-      else if (type === 'UPDATE_WHITEBOARD_SESSIONS') {
-        setWhiteboardSessions(payload);
-        safeSetItem('hw_box_whiteboard_sessions', payload);
+      if (type === 'NEW_TASK' || type === 'UPDATE_TASKS') {
+        setAssignmentTasks((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
+      } else if (type === 'NEW_HOMEWORK' || type === 'UPDATE_HOMEWORKS') {
+        setHomeworkList((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
+      } else if (type === 'NEW_EVALUATION' || type === 'UPDATE_EVALUATIONS') {
+        setEvaluations((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
+      } else if (type === 'UPDATE_STUDENT_RECORDS') {
+        setStudentRecords((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
+      } else if (type === 'UPDATE_REFLECTIONS') {
+        setReflectionTopics((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
+      } else if (type === 'UPDATE_EXAM_SCORES') {
+        setExamScores((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
+      } else if (type === 'UPDATE_LESSONS') {
+        setLessons((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
+      } else if (type === 'UPDATE_WHITEBOARD_SESSIONS') {
+        setWhiteboardSessions((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
       } else if (type === 'UPDATE_WHITEBOARD_MESSAGES') {
-        setWhiteboardMessages(payload);
-        safeSetItem('hw_box_whiteboard_messages', payload);
+        setWhiteboardMessages((prev) => (isSameByIdAndCount(prev, payload) ? prev : payload));
       }
     });
 
@@ -806,7 +926,7 @@ export default function App() {
           triggerFestiveConfetti();
           setCelebration({
             isOpen: true,
-            title: `ปลดล็อกสติกเกอร์: ${target.thaiTitle}! 🎖️`,
+            title: `ปลดล็อกเหรียญเกียรติยศ: ${target.thaiTitle}`,
             message: `ยินดีด้วย! คุณได้รับสติกเกอร์ความสำเร็จ "${target.name}" เข้าสู่สมุดคะแนนเรียบร้อยแล้ว`,
             icon: target.icon,
           });
@@ -870,7 +990,7 @@ export default function App() {
         studentIdCode: newUser.studentIdCode || 'STD-' + Math.floor(1000 + Math.random() * 9000),
         classRoom: newUser.classRoom || 'ห้อง 1',
         studentNo: newUser.studentNo || '01',
-        avatar: newUser.avatar || '🧑‍🎓',
+        avatar: newUser.avatar || 'student-boy-glasses',
         totalStars: newUser.totalStars || 100,
         unlockedStickers: newUser.unlockedStickers || ['first-step'],
         awardedBadges: [],
@@ -930,10 +1050,10 @@ export default function App() {
     triggerStarBurst();
     setCelebration({
       isOpen: true,
-      title: `ได้รับดาวเพิ่ม +${amount} ⭐`,
+      title: `ได้รับดาวสะสมเพิ่ม +${amount} ดวง`,
       message: reason,
       starAmount: amount,
-      icon: '⭐',
+      icon: 'star',
     });
   };
 
@@ -1295,7 +1415,7 @@ export default function App() {
         studentIdCode: newUser.studentIdCode || `STD-${Math.floor(1000 + Math.random() * 9000)}`,
         classRoom: newUser.classRoom || 'ห้อง 1',
         studentNo: newUser.studentNo || '01',
-        avatar: newUser.avatar || '🧑‍🎓',
+        avatar: newUser.avatar || 'student-boy-glasses',
         totalStars: newUser.totalStars || 100,
         unlockedStickers: newUser.unlockedStickers || ['first-step'],
         awardedBadges: [],
@@ -1564,8 +1684,25 @@ export default function App() {
             (h.taskId && teacherTaskIds.has(h.taskId)) ||
             matchesTeacherClassroom(h.studentClass)
         )
-      : homeworkList.filter((h) => h.studentId === user.id);
-  }, [isAdminRole, isTeacherRole, homeworkList, user.id, teacherTaskIds, matchesTeacherClassroom]);
+      : homeworkList.filter(
+          (h) =>
+            h.studentId === user.id ||
+            isClassMatching(user.classRoom, h.studentClass) ||
+            (h.taskId &&
+              visibleAssignmentTasks.some(
+                (t) => t.id === h.taskId && isClassMatching(user.classRoom, t.targetClass)
+              ))
+        );
+  }, [
+    isAdminRole,
+    isTeacherRole,
+    homeworkList,
+    user.id,
+    user.classRoom,
+    teacherTaskIds,
+    matchesTeacherClassroom,
+    visibleAssignmentTasks,
+  ]);
 
   const visibleExamScores = useMemo(() => {
     if (isAdminRole) return examScores;
@@ -1770,6 +1907,19 @@ export default function App() {
     return false;
   }, [user.role, user.classRoom, user.id, whiteboardSessions]);
 
+  const studentCalendarTasks = useMemo(() => {
+    if (user.role !== 'student') return [] as AssignmentTask[];
+    return visibleAssignmentTasks.filter((t) => isClassMatching(user.classRoom, t.targetClass));
+  }, [user.role, user.classRoom, visibleAssignmentTasks]);
+
+  const studentPendingTasksCount = useMemo(() => {
+    if (user.role !== 'student') return 0;
+    const mySubTaskIds = new Set(
+      homeworkList.filter((h) => h.studentId === user.id && h.taskId).map((h) => h.taskId as string)
+    );
+    return studentCalendarTasks.filter((t) => !mySubTaskIds.has(t.id)).length;
+  }, [user.role, user.id, homeworkList, studentCalendarTasks]);
+
   const adminSubTab = useMemo<
     | 'dashboard'
     | 'profile'
@@ -1819,7 +1969,7 @@ export default function App() {
   /* ---------- Render ---------- */
   if (!authReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FFFDF5] text-stone-600">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600 font-['Sarabun','TH_Sarabun_New','Kanit',sans-serif]">
         กำลังตรวจสอบการเข้าสู่ระบบ...
       </div>
     );
@@ -1836,7 +1986,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFDF5] notebook-grid p-3 sm:p-5 md:p-6 flex flex-col justify-between font-['JaoTomato_Thin','JaoTomato','เจ้ามะเขือเทศ','Mali',sans-serif]">
+    <div className="min-h-screen bg-slate-50 notebook-grid p-3 sm:p-5 md:p-6 flex flex-col justify-between font-['Sarabun','TH_Sarabun_New','Kanit',sans-serif]">
       <div className="max-w-6xl w-full mx-auto">
         <Header
           user={user}
@@ -1859,6 +2009,8 @@ export default function App() {
           userRole={user.role}
           pendingHomeworkCount={visibleHomeworkList.filter((h) => h.status === 'pending').length}
           hasActiveReflectionLive={hasActiveReflectionLive}
+          calendarTaskCount={studentCalendarTasks.length}
+          calendarPendingCount={studentPendingTasksCount}
         />
 
         <main className="mb-10">
@@ -1868,6 +2020,8 @@ export default function App() {
               homeworkList={visibleHomeworkList}
               assignmentTasks={visibleAssignmentTasks}
               studentRecords={visibleStudentRecords}
+              preselectedTask={preselectedTaskForSubmit}
+              onClearPreselectedTask={() => setPreselectedTaskForSubmit(null)}
               onSubmitHomework={handleSubmitHomework}
               onUpdateHomework={handleUpdateHomework}
               onDeleteHomework={handleDeleteHomework}
@@ -1878,7 +2032,21 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'quiz' && (
+          {activeTab === 'calendar' && user.role === 'student' && (
+            <Suspense fallback={<ViewLoadingSkeleton />}>
+              <HomeworkCalendarView
+                currentUser={user}
+                assignmentTasks={visibleAssignmentTasks}
+                homeworkList={visibleHomeworkList}
+                onGoToSubmitTask={(task) => {
+                  setPreselectedTaskForSubmit(task);
+                  setActiveTab('homework');
+                }}
+              />
+            </Suspense>
+          )}
+
+          {user.role !== 'student' && activeTab === 'quiz' && (
             <QuizView
               currentUser={user}
               lessons={visibleLessons}
@@ -1891,7 +2059,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'scorebook' && (
+          {user.role !== 'student' && activeTab === 'scorebook' && (
             <ScorebookView
               currentUser={user}
               stickers={stickers}
@@ -1905,7 +2073,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'reflection' && (
+          {user.role !== 'student' && activeTab === 'reflection' && (
             <TeacherEvaluationView
               currentUser={user}
               evaluations={visibleEvaluations}
@@ -1931,141 +2099,176 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'dashboard' && user.role === 'teacher' && (
-            <TeacherDashboardView
-              currentUser={user}
-              studentRecords={visibleStudentRecords}
-              homeworkList={visibleHomeworkList}
-              assignmentTasks={visibleAssignmentTasks}
-              quizLessons={visibleLessons}
-              examScores={visibleExamScores}
-              evaluations={visibleEvaluations}
-              reflectionTopics={visibleReflectionTopics}
-              onUpdateStudentRecord={handleUpdateStudentRecord}
-              onAddStudent={handleAddStudentRecord}
-              onAwardStars={handleAwardStars}
-              onOpenGoogleSheets={() => setIsGoogleSheetsModalOpen(true)}
-              onDeleteStudent={handleDeleteStudentRecord}
-            />
+          {user.role !== 'student' && activeTab === 'random' && (
+            <Suspense fallback={<ViewLoadingSkeleton />}>
+              <RandomizerView
+                currentUser={user}
+                studentRecords={visibleStudentRecords}
+                onAwardStars={handleAwardStars}
+              />
+            </Suspense>
+          )}
+
+          {user.role !== 'student' && activeTab === 'dashboard' && (
+            <Suspense fallback={<ViewLoadingSkeleton />}>
+              <TeacherDashboardView
+                currentUser={user}
+                studentRecords={visibleStudentRecords}
+                homeworkList={visibleHomeworkList}
+                assignmentTasks={visibleAssignmentTasks}
+                quizLessons={visibleLessons}
+                examScores={visibleExamScores}
+                evaluations={visibleEvaluations}
+                reflectionTopics={visibleReflectionTopics}
+                onUpdateStudentRecord={handleUpdateStudentRecord}
+                onAddStudent={handleAddStudentRecord}
+                onAwardStars={handleAwardStars}
+                onOpenGoogleSheets={() => setIsGoogleSheetsModalOpen(true)}
+                onDeleteStudent={handleDeleteStudentRecord}
+              />
+            </Suspense>
           )}
 
           {user.role === 'admin' && (
-            <AdminView
-              currentUser={user}
-              currentSubTab={adminSubTab}
-              onSelectSubTab={(tab) => setActiveTab(('admin_' + tab) as ActiveTab)}
-              studentRecords={studentRecords}
-              registeredUsers={registeredUsers}
-              whiteboardSessions={whiteboardSessions}
-              whiteboardMessages={whiteboardMessages}
-              assignmentTasks={assignmentTasks}
-              homeworkList={homeworkList}
-              quizLessons={lessons}
-              examScores={examScores}
-              evaluations={evaluations}
-              reflectionTopics={reflectionTopics}
-              onUpdateUserProfile={handleUpdateUserProfile}
-              onAddHomework={handleAddHomework}
-              onUpdateHomework={handleUpdateHomework}
-              onDeleteHomework={handleDeleteHomework}
-              onAddUser={handleAddUser}
-              onUpdateUser={handleUpdateUser}
-              onDeleteUser={handleDeleteUser}
-              onUpdateUserRole={handleUpdateUserRole}
-              onAddTask={handleCreateAssignmentTask}
-              onUpdateTask={handleUpdateAssignmentTask}
-              onDeleteTask={handleDeleteAssignmentTask}
-              onAddLesson={handleCreateLesson}
-              onUpdateLesson={handleUpdateLesson}
-              onDeleteLesson={handleDeleteLesson}
-              onAddExamScore={handleAddExamScore}
-              onUpdateExamScore={handleUpdateExamScore}
-              onDeleteExamScore={handleDeleteExamScore}
-              onAddStudentRecord={handleAddStudentRecord}
-              onUpdateStudentRecord={handleUpdateStudentRecord}
-              onDeleteStudentRecord={handleDeleteStudentRecord}
-              onAddEvaluation={handleSubmitEvaluation}
-              onUpdateEvaluation={handleUpdateEvaluation}
-              onDeleteEvaluation={handleDeleteEvaluation}
-              onAddReflectionTopic={handleCreateReflectionTopic}
-              onUpdateReflectionTopic={handleUpdateReflectionTopic}
-              onDeleteReflectionTopic={handleDeleteReflectionTopic}
-              onAwardStars={handleAwardStars}
-              onDeleteWhiteboardSession={handleDeleteWhiteboardSession}
-              onEndWhiteboardSession={handleEndWhiteboardSession}
-              onSwitchUser={(targetUser) => {
-                setUser(targetUser);
-                safeSetItem('hw_box_user', targetUser);
-                triggerFestiveConfetti();
-              }}
-            />
+            <Suspense fallback={<ViewLoadingSkeleton />}>
+              <AdminView
+                currentUser={user}
+                currentSubTab={adminSubTab}
+                onSelectSubTab={(tab) => setActiveTab(('admin_' + tab) as ActiveTab)}
+                studentRecords={studentRecords}
+                registeredUsers={registeredUsers}
+                whiteboardSessions={whiteboardSessions}
+                whiteboardMessages={whiteboardMessages}
+                assignmentTasks={assignmentTasks}
+                homeworkList={homeworkList}
+                quizLessons={lessons}
+                examScores={examScores}
+                evaluations={evaluations}
+                reflectionTopics={reflectionTopics}
+                onUpdateUserProfile={handleUpdateUserProfile}
+                onAddHomework={handleAddHomework}
+                onUpdateHomework={handleUpdateHomework}
+                onDeleteHomework={handleDeleteHomework}
+                onAddUser={handleAddUser}
+                onUpdateUser={handleUpdateUser}
+                onDeleteUser={handleDeleteUser}
+                onUpdateUserRole={handleUpdateUserRole}
+                onAddTask={handleCreateAssignmentTask}
+                onUpdateTask={handleUpdateAssignmentTask}
+                onDeleteTask={handleDeleteAssignmentTask}
+                onAddLesson={handleCreateLesson}
+                onUpdateLesson={handleUpdateLesson}
+                onDeleteLesson={handleDeleteLesson}
+                onAddExamScore={handleAddExamScore}
+                onUpdateExamScore={handleUpdateExamScore}
+                onDeleteExamScore={handleDeleteExamScore}
+                onAddStudentRecord={handleAddStudentRecord}
+                onUpdateStudentRecord={handleUpdateStudentRecord}
+                onDeleteStudentRecord={handleDeleteStudentRecord}
+                onAddEvaluation={handleSubmitEvaluation}
+                onUpdateEvaluation={handleUpdateEvaluation}
+                onDeleteEvaluation={handleDeleteEvaluation}
+                onAddReflectionTopic={handleCreateReflectionTopic}
+                onUpdateReflectionTopic={handleUpdateReflectionTopic}
+                onDeleteReflectionTopic={handleDeleteReflectionTopic}
+                onAwardStars={handleAwardStars}
+                onDeleteWhiteboardSession={handleDeleteWhiteboardSession}
+                onEndWhiteboardSession={handleEndWhiteboardSession}
+                onSwitchUser={(targetUser) => {
+                  setUser(targetUser);
+                  safeSetItem('hw_box_user', targetUser);
+                  triggerFestiveConfetti();
+                }}
+              />
+            </Suspense>
           )}
         </main>
       </div>
 
-      <footer className="max-w-6xl w-full mx-auto pt-6 border-t border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-normal text-stone-600 pb-4">
+      <footer className="max-w-6xl w-full mx-auto pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-normal text-slate-500 pb-4">
         <div className="flex items-center gap-2">
-          <span className="text-stone-900 font-medium">TaskHub</span>
-          <span>• ระบบสารสนเทศการเรียนรู้</span>
+          <span className="text-red-700 font-bold">JoyJourney</span>
+          <span>·</span>
+          <span>ระบบส่งงานและประเมินผลการเรียนรู้ผู้เรียน (3 บทบาท: Admin, ครูผู้สอน, นักเรียน)</span>
         </div>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={downloadStandaloneHtml}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-stone-900 rounded-lg cursor-pointer font-normal border border-amber-500 shadow-xs transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-lg cursor-pointer font-semibold border border-slate-200 shadow-2xs transition-colors"
             title="ดาวน์โหลดไฟล์ Single File HTML สำหรับรันแบบ Offline"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 text-red-700" />
             <span>ส่งออก Single File HTML</span>
           </button>
         </div>
       </footer>
 
-      <GoogleSheetsModal
-        isOpen={isGoogleSheetsModalOpen}
-        onClose={() => setIsGoogleSheetsModalOpen(false)}
-        studentRecords={visibleStudentRecords}
-        homeworkList={visibleHomeworkList}
-        examScores={visibleExamScores}
-        evaluations={visibleEvaluations}
-      />
+      {isGoogleSheetsModalOpen && (
+        <Suspense fallback={null}>
+          <GoogleSheetsModal
+            isOpen={isGoogleSheetsModalOpen}
+            onClose={() => setIsGoogleSheetsModalOpen(false)}
+            studentRecords={visibleStudentRecords}
+            homeworkList={visibleHomeworkList}
+            examScores={visibleExamScores}
+            evaluations={visibleEvaluations}
+          />
+        </Suspense>
+      )}
 
-      <CelebrationModal
-        isOpen={celebration.isOpen}
-        onClose={() => setCelebration((prev) => ({ ...prev, isOpen: false }))}
-        title={celebration.title}
-        message={celebration.message}
-        starAmount={celebration.starAmount}
-        icon={celebration.icon}
-      />
+      {celebration.isOpen && (
+        <Suspense fallback={null}>
+          <CelebrationModal
+            isOpen={celebration.isOpen}
+            onClose={() => setCelebration((prev) => ({ ...prev, isOpen: false }))}
+            title={celebration.title}
+            message={celebration.message}
+            starAmount={celebration.starAmount}
+            icon={celebration.icon}
+          />
+        </Suspense>
+      )}
 
-      <ProfilePictureModal
-        isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
-        user={user}
-        onUpdateUser={handleUpdateUserProfile}
-      />
+      {isProfileModalOpen && (
+        <Suspense fallback={null}>
+          <ProfilePictureModal
+            isOpen={isProfileModalOpen}
+            onClose={() => setIsProfileModalOpen(false)}
+            user={user}
+            onUpdateUser={handleUpdateUserProfile}
+          />
+        </Suspense>
+      )}
 
-      <AdminProfileModal
-        isOpen={isAdminProfileModalOpen}
-        onClose={() => setIsAdminProfileModalOpen(false)}
-        user={user}
-        onUpdateUser={handleUpdateUserProfile}
-      />
+      {isAdminProfileModalOpen && (
+        <Suspense fallback={null}>
+          <AdminProfileModal
+            isOpen={isAdminProfileModalOpen}
+            onClose={() => setIsAdminProfileModalOpen(false)}
+            user={user}
+            onUpdateUser={handleUpdateUserProfile}
+          />
+        </Suspense>
+      )}
 
-      <CloudDeployModal
-        isOpen={isCloudModalOpen}
-        onClose={() => setIsCloudModalOpen(false)}
-        counts={{
-          tasks: visibleAssignmentTasks.length,
-          homeworks: visibleHomeworkList.length,
-          evaluations: visibleEvaluations.length,
-          reflections: visibleReflectionTopics.length,
-          students: visibleStudentRecords.length,
-          exams: visibleExamScores.length,
-          lessons: visibleLessons.length,
-        }}
-      />
+      {isCloudModalOpen && (
+        <Suspense fallback={null}>
+          <CloudDeployModal
+            isOpen={isCloudModalOpen}
+            onClose={() => setIsCloudModalOpen(false)}
+            counts={{
+              tasks: visibleAssignmentTasks.length,
+              homeworks: visibleHomeworkList.length,
+              evaluations: visibleEvaluations.length,
+              reflections: visibleReflectionTopics.length,
+              students: visibleStudentRecords.length,
+              exams: visibleExamScores.length,
+              lessons: visibleLessons.length,
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

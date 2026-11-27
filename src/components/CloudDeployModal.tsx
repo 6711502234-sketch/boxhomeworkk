@@ -99,25 +99,25 @@ VITE_GOOGLE_OAUTH_CLIENT_ID="${appletConfig.oAuthClientId}"`;
 
   const gitCommands = `git init
 git add .
-git commit -m "Initial commit: TaskHub with Firebase Firestore"
+git commit -m "Initial commit: JoyJourney with Firebase Firestore"
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/taskhub-classroom.git
+git remote add origin https://github.com/YOUR_USERNAME/joyjourney-classroom.git
 git push -u origin main`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-stone-950/60 backdrop-blur-xs overflow-y-auto">
-      <div className="w-full max-w-2xl bg-[#FFFDF5] border-3 border-stone-900 rounded-3xl shadow-[8px_8px_0px_#18181b] overflow-hidden my-auto max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+      <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-amber-300 border-b-3 border-stone-900 flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white border-2 border-stone-900 shadow-[2px_2px_0px_#18181b] flex items-center justify-center shrink-0">
-              <DoodleCloud className="w-7 h-7" />
+            <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+              <DoodleCloud className="w-6 h-6 text-red-700" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-stone-950">
-                ศูนย์เชื่อมต่อใช้งานจริง (Firebase &amp; GitHub)
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                ศูนย์เชื่อมต่อระบบคลาวด์ (Firebase &amp; GitHub)
               </h2>
-              <p className="text-xs font-bold text-stone-800">
+              <p className="text-xs font-medium text-slate-500">
                 จัดการฐานข้อมูล Cloud Firestore • ตั้งค่า Google OAuth • ซิงก์โค้ดขึ้น GitHub
               </p>
             </div>
@@ -126,22 +126,22 @@ git push -u origin main`;
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-white hover:bg-rose-100 border-2 border-stone-900 flex items-center justify-center shadow-[2px_2px_0px_#18181b] cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 cursor-pointer transition-colors"
             title="ปิดหน้าต่าง"
           >
-            <DoodleClose className="w-5 h-5" />
+            <DoodleClose className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-3 gap-2 p-3 bg-stone-100 border-b-2 border-stone-900">
+        <div className="grid grid-cols-3 gap-2 p-3 bg-slate-100/70 border-b border-slate-200">
           <button
             type="button"
             onClick={() => setActiveTab('firebase')}
-            className={`py-2.5 px-3 rounded-xl border-2 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+            className={`py-2 px-3 rounded-xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
               activeTab === 'firebase'
-                ? 'bg-amber-400 text-stone-950 border-stone-900 shadow-[2px_2px_0px_#18181b]'
-                : 'bg-white text-stone-700 border-stone-300 hover:border-stone-700'
+                ? 'bg-red-700 text-white border-red-700 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
             <Database className="w-4 h-4 shrink-0" />
@@ -151,10 +151,10 @@ git push -u origin main`;
           <button
             type="button"
             onClick={() => setActiveTab('oauth')}
-            className={`py-2.5 px-3 rounded-xl border-2 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+            className={`py-2 px-3 rounded-xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
               activeTab === 'oauth'
-                ? 'bg-amber-400 text-stone-950 border-stone-900 shadow-[2px_2px_0px_#18181b]'
-                : 'bg-white text-stone-700 border-stone-300 hover:border-stone-700'
+                ? 'bg-red-700 text-white border-red-700 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
             <KeyRound className="w-4 h-4 shrink-0" />
@@ -164,10 +164,10 @@ git push -u origin main`;
           <button
             type="button"
             onClick={() => setActiveTab('github')}
-            className={`py-2.5 px-3 rounded-xl border-2 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+            className={`py-2 px-3 rounded-xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
               activeTab === 'github'
-                ? 'bg-amber-400 text-stone-950 border-stone-900 shadow-[2px_2px_0px_#18181b]'
-                : 'bg-white text-stone-700 border-stone-300 hover:border-stone-700'
+                ? 'bg-red-700 text-white border-red-700 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
             <GitBranch className="w-4 h-4 shrink-0" />
@@ -179,36 +179,36 @@ git push -u origin main`;
         <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
           {activeTab === 'firebase' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-stone-900 shadow-[3px_3px_0px_#18181b] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-400 border-2 border-stone-900 flex items-center justify-center shrink-0">
-                    <DoodleCheck className="w-6 h-6" />
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
+                    <DoodleCheck className="w-5 h-5 text-emerald-700" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-black text-stone-950">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-bold text-slate-900">
                         สถานะ Cloud Firestore:
                       </span>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-black border border-stone-900 ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                           isConnected === false
-                            ? 'bg-amber-200 text-amber-950'
-                            : 'bg-emerald-300 text-emerald-950'
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-emerald-100 text-emerald-800 border-emerald-200'
                         }`}
                       >
                         {isConnected === null
                           ? 'กำลังตรวจสอบ...'
                           : isConnected
-                          ? 'เชื่อมต่อออนไลน์พร้อมใช้งานจริง'
+                          ? 'เชื่อมต่อออนไลน์พร้อมใช้งาน'
                           : 'โหมดออฟไลน์สำรอง'}
                       </span>
                     </div>
-                    <p className="text-xs font-bold text-stone-700 mt-1">
-                      Project ID: <code className="font-mono bg-white px-1.5 py-0.5 rounded border">{appletConfig.projectId}</code>
+                    <p className="text-xs font-medium text-slate-600 mt-1">
+                      Project ID: <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">{appletConfig.projectId}</code>
                     </p>
-                    <p className="text-xs font-bold text-stone-700 mt-0.5">
+                    <p className="text-xs font-medium text-slate-600 mt-0.5">
                       Database ID:{' '}
-                      <code className="font-mono bg-white px-1.5 py-0.5 rounded border">
+                      <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">
                         {firestoreDatabaseId || appletConfig.firestoreDatabaseId}
                       </code>
                     </p>
@@ -219,7 +219,7 @@ git push -u origin main`;
                   type="button"
                   onClick={handleSyncNow}
                   disabled={isSyncing}
-                  className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 border-2 border-stone-900 font-black text-xs sm:text-sm text-stone-950 shadow-[2px_2px_0px_#18181b] flex items-center justify-center gap-2 cursor-pointer shrink-0 disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0 disabled:opacity-60 transition-colors whitespace-nowrap"
                 >
                   <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
                   <span>{isSyncing ? 'กำลังซิงก์ข้อมูล...' : 'ซิงก์ข้อมูลขึ้น Cloud ตอนนี้'}</span>
@@ -227,36 +227,36 @@ git push -u origin main`;
               </div>
 
               {syncSuccessMsg && (
-                <div className="p-3 rounded-xl bg-emerald-100 border-2 border-emerald-700 text-emerald-950 text-xs sm:text-sm font-black flex items-center gap-2">
-                  <DoodleSparkles className="w-5 h-5 shrink-0" />
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                  <DoodleSparkles className="w-4 h-4 shrink-0" />
                   <span>{syncSuccessMsg}</span>
                 </div>
               )}
 
               {counts && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div className="p-3 bg-white rounded-xl border-2 border-stone-900 text-center">
-                    <div className="text-xs font-bold text-stone-500">งานที่มอบหมาย</div>
-                    <div className="text-xl font-black text-stone-900">{counts.tasks}</div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                    <div className="text-xs font-medium text-slate-500">งานที่มอบหมาย</div>
+                    <div className="text-xl font-bold text-slate-900 tabular-nums">{counts.tasks}</div>
                   </div>
-                  <div className="p-3 bg-white rounded-xl border-2 border-stone-900 text-center">
-                    <div className="text-xs font-bold text-stone-500">การบ้านที่ส่ง</div>
-                    <div className="text-xl font-black text-stone-900">{counts.homeworks}</div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                    <div className="text-xs font-medium text-slate-500">การบ้านที่ส่ง</div>
+                    <div className="text-xl font-bold text-slate-900 tabular-nums">{counts.homeworks}</div>
                   </div>
-                  <div className="p-3 bg-white rounded-xl border-2 border-stone-900 text-center">
-                    <div className="text-xs font-bold text-stone-500">รายชื่อนักเรียน</div>
-                    <div className="text-xl font-black text-stone-900">{counts.students}</div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                    <div className="text-xs font-medium text-slate-500">รายชื่อนักเรียน</div>
+                    <div className="text-xl font-bold text-slate-900 tabular-nums">{counts.students}</div>
                   </div>
-                  <div className="p-3 bg-white rounded-xl border-2 border-stone-900 text-center">
-                    <div className="text-xs font-bold text-stone-500">ผลสะท้อนคิด</div>
-                    <div className="text-xl font-black text-stone-900">{counts.evaluations}</div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                    <div className="text-xs font-medium text-slate-500">ผลสะท้อนคิด</div>
+                    <div className="text-xl font-bold text-slate-900 tabular-nums">{counts.evaluations}</div>
                   </div>
                 </div>
               )}
 
-              <div className="p-4 rounded-2xl bg-white border-2 border-stone-900 space-y-2.5">
-                <h3 className="text-sm font-black text-stone-900 flex items-center gap-2">
-                  <DoodleShield className="w-5 h-5" />
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <DoodleShield className="w-4 h-4 text-red-700" />
                   <span>ลิงก์จัดการฐานข้อมูล Firebase Console โดยตรง</span>
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -264,7 +264,7 @@ git push -u origin main`;
                     href={`https://console.firebase.google.com/project/${appletConfig.projectId}/firestore/databases/${firestoreDatabaseId || appletConfig.firestoreDatabaseId}/data`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-black hover:bg-stone-800"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
                   >
                     <span>เปิดดูตารางข้อมูล Firestore</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -273,7 +273,7 @@ git push -u origin main`;
                     href={`https://console.firebase.google.com/project/${appletConfig.projectId}/authentication/users`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 border-2 border-stone-900 text-stone-950 text-xs font-black hover:bg-amber-400"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors"
                   >
                     <span>จัดการผู้ใช้ Firebase Auth</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -285,31 +285,30 @@ git push -u origin main`;
 
           {activeTab === 'oauth' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-amber-50 border-2 border-stone-900 space-y-2">
-                <h3 className="text-sm sm:text-base font-black text-stone-950">
-                  วิธีแก้ไขแจ้งเตือน &quot;โปรดลงทะเบียน JavaScript origin ใน Google Cloud Console&quot;
+              <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                <h3 className="text-sm font-bold text-slate-900">
+                  วิธีตั้งค่า JavaScript Origin ใน Google Cloud Console
                 </h3>
-                <p className="text-xs font-bold text-stone-700 leading-relaxed">
-                  คุณสามารถเข้าใช้งานระบบได้ทันทีผ่าน <strong>ฟอร์มกรอกชื่อ</strong> หรือ{' '}
-                  <strong>แผงใส่อีเมล Google บนหน้าล็อกอิน</strong> (ซิงก์ลง Cloud Firestore เหมือนกัน 100%)
-                  และหากต้องการให้ป๊อปอัป Google OAuth เปิดได้บนโดเมนของคุณ ให้เพิ่มโดเมนตาม 2 ขั้นตอนด้านล่างนี้:
+                <p className="text-xs font-medium text-slate-700 leading-relaxed">
+                  ระบบใช้การยืนยันตัวตนผ่าน <strong>บัญชี Google (Google Sign-In)</strong> เท่านั้น
+                  หากต้องการให้ป๊อปอัป Google OAuth เปิดได้บนโดเมนของคุณ ให้เพิ่มโดเมนตาม 2 ขั้นตอนด้านล่างนี้:
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border-2 border-stone-900 space-y-3">
-                <div className="font-black text-xs sm:text-sm text-stone-900">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="font-bold text-xs sm:text-sm text-slate-900">
                   ขั้นตอนที่ 1: เพิ่มโดเมนใน Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains
                 </div>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 px-3 py-2 bg-stone-100 border-2 border-stone-300 rounded-xl font-mono text-xs break-all">
+                  <code className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono text-xs text-slate-800 break-all">
                     {currentHostname}
                   </code>
                   <button
                     type="button"
                     onClick={() => handleCopy(currentHostname, 'auth-domain')}
-                    className="px-3 py-2 bg-amber-300 hover:bg-amber-400 border-2 border-stone-900 rounded-xl font-black text-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-xl font-semibold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                   >
-                    {copiedId === 'auth-domain' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copiedId === 'auth-domain' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedId === 'auth-domain' ? 'คัดลอกแล้ว' : 'คัดลอกโดเมน'}</span>
                   </button>
                 </div>
@@ -317,27 +316,27 @@ git push -u origin main`;
                   href={`https://console.firebase.google.com/project/${appletConfig.projectId}/authentication/settings`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-900 text-white text-xs font-black hover:bg-stone-800"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
                 >
                   <span>ไปที่หน้า Firebase Authorized Domains</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border-2 border-stone-900 space-y-3">
-                <div className="font-black text-xs sm:text-sm text-stone-900">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="font-bold text-xs sm:text-sm text-slate-900">
                   ขั้นตอนที่ 2: เพิ่ม URL ใน Google Cloud Console &rarr; Credentials &rarr; OAuth 2.0 Client IDs &rarr; Authorized JavaScript origins
                 </div>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 px-3 py-2 bg-stone-100 border-2 border-stone-300 rounded-xl font-mono text-xs break-all">
+                  <code className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono text-xs text-slate-800 break-all">
                     {currentOrigin}
                   </code>
                   <button
                     type="button"
                     onClick={() => handleCopy(currentOrigin, 'js-origin')}
-                    className="px-3 py-2 bg-amber-300 hover:bg-amber-400 border-2 border-stone-900 rounded-xl font-black text-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-xl font-semibold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                   >
-                    {copiedId === 'js-origin' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copiedId === 'js-origin' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedId === 'js-origin' ? 'คัดลอกแล้ว' : 'คัดลอก Origin'}</span>
                   </button>
                 </div>
@@ -345,7 +344,7 @@ git push -u origin main`;
                   href={`https://console.cloud.google.com/apis/credentials?project=${appletConfig.projectId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-black hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800 transition-colors"
                 >
                   <span>ไปที่หน้า Google Cloud Console Credentials</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -356,59 +355,59 @@ git push -u origin main`;
 
           {activeTab === 'github' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-sky-50 border-2 border-stone-900 space-y-2">
-                <h3 className="text-sm sm:text-base font-black text-stone-950 flex items-center gap-2">
-                  <DoodleRocket className="w-5 h-5" />
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <DoodleRocket className="w-4 h-4 text-red-700" />
                   <span>วิธีซิงก์โค้ดขึ้น GitHub และนำไป Deploy ใช้งานจริง (Vercel / Netlify)</span>
                 </h3>
-                <ol className="list-decimal list-inside text-xs font-bold text-stone-700 space-y-1.5">
+                <ol className="list-decimal list-inside text-xs font-medium text-slate-700 space-y-1.5">
                   <li>
-                    กดปุ่มไอคอน <strong>GitHub / Export to GitHub</strong> ที่แถบเมนูด้านบนของหน้าต่าง AI Studio (หรือดาวน์โหลด ZIP แล้วรันคำสั่ง Git ด้านล่าง)
+                    เลือกเมนู <strong>Export to GitHub</strong> หรือดาวน์โหลดไฟล์โปรเจกต์เพื่อรันคำสั่ง Git ด้านล่าง
                   </li>
                   <li>
-                    นำ Repository บน GitHub ไปเชื่อมต่อกับ <strong>Vercel.com</strong> หรือ <strong>Netlify.com</strong>
+                    นำ Repository บน GitHub ไปเชื่อมต่อกับ <strong>Vercel</strong> หรือ <strong>Netlify</strong>
                   </li>
                   <li>
-                    คัดลอกค่า <strong>Environment Variables (.env)</strong> ด้านล่างไปวางในหน้าตั้งค่าโปรเจกต์ของ Vercel แล้วกด Deploy ได้ทันที!
+                    คัดลอกค่า <strong>Environment Variables (.env)</strong> ด้านล่างไปวางในหน้าตั้งค่าโปรเจกต์แล้วกด Deploy
                   </li>
                 </ol>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border-2 border-stone-900 space-y-2.5">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs sm:text-sm font-black text-stone-900 flex items-center gap-1.5">
-                    <DoodleLink className="w-4 h-4" />
-                    <span>ค่า Environment Variables (.env) สำหรับ Vercel / GitHub</span>
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <DoodleLink className="w-4 h-4 text-slate-600" />
+                    <span>ค่า Environment Variables (.env)</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(envBlock, 'env-block')}
-                    className="px-3 py-1.5 bg-amber-300 hover:bg-amber-400 border-2 border-stone-900 rounded-xl font-black text-xs flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg font-semibold text-xs flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    {copiedId === 'env-block' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedId === 'env-block' ? 'คัดลอกแล้ว' : 'คัดลอก .env ทั้งหมด'}</span>
+                    {copiedId === 'env-block' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedId === 'env-block' ? 'คัดลอกแล้ว' : 'คัดลอก .env'}</span>
                   </button>
                 </div>
-                <pre className="p-3 bg-stone-900 text-amber-200 rounded-xl font-mono text-[11px] overflow-x-auto leading-relaxed">
+                <pre className="p-3 bg-slate-900 text-slate-100 rounded-xl font-mono text-[11px] overflow-x-auto leading-relaxed">
                   {envBlock}
                 </pre>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border-2 border-stone-900 space-y-2.5">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs sm:text-sm font-black text-stone-900">
-                    คำสั่ง Git สำหรับอัปโหลดขึ้น GitHub Repository ของคุณ
+                  <span className="text-xs sm:text-sm font-bold text-slate-900">
+                    คำสั่ง Git สำหรับอัปโหลดขึ้น GitHub Repository
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(gitCommands, 'git-cmd')}
-                    className="px-3 py-1.5 bg-stone-200 hover:bg-stone-300 border-2 border-stone-900 rounded-xl font-black text-xs flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg font-semibold text-xs flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    {copiedId === 'git-cmd' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedId === 'git-cmd' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedId === 'git-cmd' ? 'คัดลอกแล้ว' : 'คัดลอกคำสั่ง Git'}</span>
                   </button>
                 </div>
-                <pre className="p-3 bg-stone-100 border border-stone-300 text-stone-900 rounded-xl font-mono text-[11px] overflow-x-auto leading-relaxed">
+                <pre className="p-3 bg-white border border-slate-200 text-slate-800 rounded-xl font-mono text-[11px] overflow-x-auto leading-relaxed">
                   {gitCommands}
                 </pre>
               </div>
@@ -417,14 +416,14 @@ git push -u origin main`;
         </div>
 
         {/* Footer */}
-        <div className="p-3.5 sm:p-4 bg-stone-100 border-t-2 border-stone-900 flex items-center justify-between">
-          <span className="text-xs font-bold text-stone-600">
-            ข้อมูลทุกอย่างถูกบันทึกและซิงก์แบบ Real-time กับ Cloud Firestore
+        <div className="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+          <span className="text-xs font-medium text-slate-500">
+            ข้อมูลถูกบันทึกและซิงก์แบบ Real-time กับ Cloud Firestore
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-black text-xs sm:text-sm cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
           >
             เสร็จสิ้น
           </button>

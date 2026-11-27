@@ -1,11 +1,10 @@
 import React from 'react';
 import { UserProfile, UserRole } from '../types';
 import { AvatarDisplay } from './DoodleAvatars';
-import { DoodleStar, DoodleGradCap, DoodleSchool, DoodleCloud } from './DoodleIcons';
 import { GoogleIcon } from './GoogleIcon';
 import { GoogleSheetsIcon } from './GoogleSheetsModal';
 import { getGoogleSheetsConfig } from '../services/googleSheetsService';
-import { LogOut, Camera } from 'lucide-react';
+import { LogOut, Camera, Star, GraduationCap, Building2, Cloud, ShieldCheck } from 'lucide-react';
 
 interface HeaderProps {
   user: UserProfile;
@@ -25,104 +24,114 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCloudModal,
 }) => {
   return (
-    <header className="w-full bg-white border-2 border-amber-300 rounded-2xl p-4 md:p-5 mb-6 shadow-sm relative overflow-hidden">
+    <header className="w-full bg-white border border-slate-200 rounded-2xl p-4 md:p-5 mb-6 shadow-sm relative overflow-hidden">
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 relative z-10">
-        {/* Brand - TaskHub (Large, No box icon, Warm Yellow Highlight on Hub) */}
+        {/* Brand - JoyJourney (Modern Red Highlight) */}
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight flex items-center">
-              <span className="text-stone-900">Task</span>
-              <span className="text-stone-900 bg-amber-400 px-3 py-0.5 rounded-xl ml-1.5 shadow-xs font-semibold">
-                Hub
-              </span>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight flex items-center">
+              <span className="text-slate-900">Joy</span>
+              <span className="text-red-700 ml-1">Journey</span>
             </h1>
           </div>
+          <p className="text-xs text-slate-500 font-medium mt-0.5">
+            ระบบส่งงานและประเมินผลการเรียนรู้ผู้เรียน • สำหรับองค์กรและสถานศึกษา
+          </p>
         </div>
 
         {/* User Info & Role Actions */}
         <div className="flex flex-wrap items-center justify-center md:justify-end gap-2.5 w-full md:w-auto">
-          {/* Star Balance Pill - Doodle Style (Hidden for Admin) */}
+          {/* Star Balance - Red Accented (Hidden for Admin) */}
           {user.role !== 'admin' && (
-            <div className="flex items-center gap-2.5 bg-[#FFFDF5] px-3.5 py-2 rounded-xl border border-amber-300 shadow-xs">
-              <div className="w-8 h-8 rounded-lg bg-amber-100 border border-amber-300 flex items-center justify-center shadow-xs">
-                <DoodleStar className="w-6 h-6" />
+            <div className="flex items-center gap-2.5 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs">
+              <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
+                <Star className="w-4 h-4 fill-red-600/15" />
               </div>
               <div>
-                <div className="text-xs font-bold text-amber-950 uppercase tracking-wider">
-                  ดาวสะสม
+                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                  คะแนนสะสม
                 </div>
-                <div className="text-xl md:text-2xl font-bold text-stone-900 leading-none">
+                <div className="text-base sm:text-lg font-bold text-slate-900 leading-none tabular-nums">
                   {user.totalStars}{' '}
-                  <span className="text-xs font-normal text-amber-700">ดวง</span>
+                  <span className="text-xs font-normal text-slate-500">แต้ม</span>
                 </div>
               </div>
             </div>
           )}
 
-          {/* User Profile Badge with Edit Avatar Action - Flat Icon Style */}
-          <div className="flex items-center gap-2.5 bg-white pl-3 pr-3.5 py-2 rounded-xl border border-amber-300 text-left shadow-xs">
+          {/* User Profile Badge with Edit Avatar Action */}
+          <div className="flex items-center gap-2.5 bg-white pl-3 pr-3.5 py-2 rounded-xl border border-slate-200 text-left shadow-xs">
             <button
               type="button"
               onClick={user.role === 'admin' ? (onOpenAdminProfile || onOpenProfileModal) : onOpenProfileModal}
               className="relative shrink-0 cursor-pointer group/avatar transition-transform hover:scale-105 active:scale-95"
-              title={user.role === 'admin' ? 'คลิกเพื่อแก้ไขข้อมูลส่วนตัว Admin' : 'คลิกเพื่อจัดการ Profile'}
+              title={user.role === 'admin' ? 'คลิกเพื่อแก้ไขข้อมูลส่วนตัว Admin' : 'คลิกเพื่อตั้งค่าข้อมูลส่วนตัว'}
             >
-              <AvatarDisplay avatar={user.avatar} className="w-10 h-10" />
-              <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-amber-400 text-stone-900 rounded-full border border-white flex items-center justify-center text-[9px] shadow-xs group-hover/avatar:bg-amber-500">
+              <AvatarDisplay avatar={user.avatar} className="w-9 h-9" />
+              <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full border border-white flex items-center justify-center text-[9px] shadow-xs group-hover/avatar:bg-red-700">
                 <Camera className="w-2.5 h-2.5" />
               </span>
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-bold text-stone-900 truncate max-w-[170px] sm:max-w-[220px]">
+                <span className="text-sm font-bold text-slate-900 truncate max-w-[150px] sm:max-w-[190px]">
                   {user.name}
                 </span>
                 <span
-                  className={`text-xs font-bold px-2 py-0.5 rounded ${
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-md inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     user.role === 'admin'
-                      ? 'bg-stone-900 text-amber-300 font-black border border-stone-800'
+                      ? 'bg-slate-900 text-white'
                       : user.role === 'teacher'
-                      ? 'bg-amber-400 text-stone-900 font-bold'
-                      : 'bg-amber-100 text-amber-950 border border-amber-300 font-bold'
+                      ? 'bg-red-700 text-white'
+                      : 'bg-slate-100 text-slate-700 border border-slate-200'
                   }`}
                 >
-                  {user.role === 'admin' ? '🛡️ Admin' : user.role === 'teacher' ? 'คุณครู' : user.classRoom}
+                  {user.role === 'admin' ? (
+                    <>
+                      <ShieldCheck className="w-3 h-3" />
+                      <span>Admin</span>
+                    </>
+                  ) : user.role === 'teacher' ? (
+                    'คุณครู'
+                  ) : (
+                    user.classRoom
+                  )}
                 </span>
 
                 {user.role === 'admin' ? (
                   <button
                     type="button"
                     onClick={onOpenAdminProfile || onOpenProfileModal}
-                    className="text-xs font-bold text-amber-950 hover:text-stone-950 bg-amber-200 hover:bg-amber-300 px-2 py-0.5 rounded-lg border border-amber-400 cursor-pointer ml-1 shrink-0 shadow-2xs transition-colors flex items-center gap-1"
+                    className="text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 px-2 py-0.5 rounded-md border border-red-200 cursor-pointer ml-1 shrink-0 transition-colors whitespace-nowrap"
                     title="แก้ไขข้อมูลส่วนตัว Admin"
                   >
-                    <span>ข้อมูลส่วนตัว Admin</span>
+                    <span>ตั้งค่าส่วนตัว</span>
                   </button>
                 ) : onOpenProfileModal ? (
                   <button
                     type="button"
                     onClick={onOpenProfileModal}
-                    className="text-xs font-normal text-amber-800 hover:text-stone-900 underline decoration-amber-300 cursor-pointer ml-0.5 shrink-0"
-                    title="แก้ไขรูปภาพประจำตัว"
+                    className="text-xs font-semibold text-slate-700 hover:text-red-700 bg-slate-50 hover:bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer ml-1 shrink-0 transition-colors whitespace-nowrap"
+                    title="ตั้งค่าข้อมูลส่วนตัว"
                   >
-                    เปลี่ยนรูป
+                    ตั้งค่าส่วนตัว
                   </button>
                 ) : null}
               </div>
-              <div className="text-xs font-medium text-stone-600 flex items-center gap-1.5 mt-0.5">
+              <div className="text-xs font-medium text-slate-500 flex items-center gap-1.5 mt-0.5">
                 {user.googleEmail ? (
-                  <span className="flex items-center gap-1 text-xs text-stone-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 max-w-[200px] truncate" title={`เข้าสู่ระบบด้วย Google: ${user.googleEmail}`}>
+                  <span className="flex items-center gap-1 text-xs text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 max-w-[180px] truncate" title={`Google: ${user.googleEmail}`}>
                     <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{user.googleEmail}</span>
                   </span>
                 ) : user.role === 'teacher' ? (
                   <>
-                    <DoodleGradCap className="w-4 h-4 shrink-0" />
-                    <span>{user.teacherIdCode ? `รหัส: ${user.teacherIdCode}` : 'คุณครู'}</span>
+                    <GraduationCap className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                    <span>{user.teacherIdCode ? `รหัส: ${user.teacherIdCode}` : 'ครูผู้สอน'}</span>
                   </>
                 ) : (
                   <>
-                    <DoodleSchool className="w-4 h-4 shrink-0" />
+                    <Building2 className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                     <span>{user.studentIdCode ? `รหัส: ${user.studentIdCode}` : `เลขที่ ${user.studentNo}`}</span>
                   </>
                 )}
@@ -134,38 +143,34 @@ export const Header: React.FC<HeaderProps> = ({
           {onOpenCloudModal && (
             <button
               onClick={onOpenCloudModal}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-sky-50 hover:bg-sky-100 text-stone-900 text-base font-bold rounded-xl border border-sky-300 cursor-pointer shadow-xs relative transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 cursor-pointer shadow-xs transition-colors whitespace-nowrap"
               title="ศูนย์เชื่อมต่อใช้งานจริง Firebase & GitHub"
             >
-              <DoodleCloud className="w-5 h-5" />
-              <span className="hidden sm:inline font-bold">Cloud &amp; GitHub</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white absolute -top-1 -right-1" title="เชื่อมต่อ Cloud Firestore พร้อมใช้งาน" />
+              <Cloud className="w-4 h-4 text-slate-500" />
+              <span className="hidden sm:inline">Cloud &amp; Sync</span>
             </button>
           )}
 
-          {/* Google Sheets Sync Hub Button (Teachers Only) - Flat Style */}
+          {/* Google Sheets Sync Hub Button (Teachers Only) */}
           {user.role === 'teacher' && onOpenGoogleSheets && (
             <button
               onClick={onOpenGoogleSheets}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-950 text-base font-bold rounded-xl border border-amber-300 cursor-pointer shadow-xs relative transition-colors"
-              title="เชื่อมต่อและซิงค์ข้อมูลกับ Google Sheets (เฉพาะคุณครู)"
+              className="flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-xl border border-emerald-200 cursor-pointer shadow-xs transition-colors"
+              title="เชื่อมต่อและซิงค์ข้อมูลกับ Google Sheets"
             >
-              <GoogleSheetsIcon className="w-4 h-4" />
-              <span className="hidden sm:inline font-bold">Google Sheets</span>
-              {getGoogleSheetsConfig().webAppUrl ? (
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white absolute -top-1 -right-1" title="เชื่อมต่อ Google Sheets เรียบร้อยแล้ว" />
-              ) : null}
+              <GoogleSheetsIcon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Google Sheets</span>
             </button>
           )}
 
           {/* Logout Button */}
           <button
             onClick={onLogout}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-amber-50 text-stone-800 text-base font-bold rounded-xl border border-amber-300 cursor-pointer transition-colors shadow-xs"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 cursor-pointer transition-colors shadow-xs"
             title="ออกจากระบบ"
           >
-            <LogOut className="w-4 h-4 text-stone-600" />
-            <span className="font-bold">ออก</span>
+            <LogOut className="w-3.5 h-3.5 text-slate-500" />
+            <span>ออกจากระบบ</span>
           </button>
         </div>
       </div>

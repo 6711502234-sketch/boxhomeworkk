@@ -39,6 +39,8 @@ import {
   X,
   HelpCircle,
   Smile,
+  MessageSquare,
+  EyeOff,
 } from 'lucide-react';
 
 interface TeacherEvaluationViewProps {
@@ -75,31 +77,31 @@ const RATING_DESCRIPTIONS: Record<number, { title: string; subtitle: string; emo
   1: {
     title: '1/5 ดาว (อยากให้ปรับปรุง)',
     subtitle: 'กิจกรรมยังยากเกินไป หรือยังไม่ค่อยเข้าใจเนื้อหา',
-    emoji: '🥺',
+    emoji: '1',
     color: 'bg-rose-100 border-rose-400 text-rose-800',
   },
   2: {
     title: '2/5 ดาว (พอใช้ได้)',
     subtitle: 'อยากให้มีกิจกรรมหลากหลายและเพิ่มเวลาอธิบายเพิ่มเติม',
-    emoji: '😐',
+    emoji: '2',
     color: 'bg-orange-100 border-orange-400 text-orange-800',
   },
   3: {
     title: '3/5 ดาว (ปานกลาง / สนุกดี)',
     subtitle: 'กิจกรรมสนุกดี แต่ยังอยากได้ลูกเล่นและการทดลองเพิ่ม',
-    emoji: '🙂',
+    emoji: '3',
     color: 'bg-yellow-100 border-yellow-400 text-yellow-800',
   },
   4: {
     title: '4/5 ดาว (สนุกมาก)',
     subtitle: 'เข้าใจง่าย กิจกรรมน่าสนใจและได้ร่วมสนุกกับเพื่อนๆ',
-    emoji: '😄',
+    emoji: '4',
     color: 'bg-lime-100 border-lime-400 text-lime-800',
   },
   5: {
     title: '5/5 ดาว (สนุกมากที่สุด!)',
     subtitle: 'เลิฟคาบนี้มาก! ครูสอนเข้าใจง่าย กิจกรรมสุดยอด อยากเรียนอีก',
-    emoji: '🥳',
+    emoji: '5',
     color: 'bg-emerald-100 border-emerald-500 text-emerald-900',
   },
 };
@@ -187,6 +189,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
   const [recommendationText, setRecommendationText] = useState<string>('');
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
   const [showSuccessCard, setShowSuccessCard] = useState<boolean>(false);
+  const [formError, setFormError] = useState<string>('');
   const [revealAnonymousForTeacher, setRevealAnonymousForTeacher] = useState<boolean>(true);
   const [studentViewMode, setStudentViewMode] = useState<'form' | 'community'>('form');
 
@@ -337,9 +340,10 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
   const handleInlineSubmit = (topic: TeacherReflectionTopic) => {
     const trimmed = inlineAnswerText.trim();
     if (!trimmed) {
-      alert('กรุณาพิมพ์คำตอบของคุณก่อนกดส่งนะจ๊ะ');
+      setFormError('กรุณาพิมพ์คำตอบของคุณก่อนกดส่ง');
       return;
     }
+    setFormError('');
 
     const prev = evaluations.find(
       (e) => e.studentId === currentUser.id && (e.topicId === topic.id || (!e.topicId && topic.id === 'general'))
@@ -369,7 +373,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
     };
 
     onSubmitEvaluation(newEval);
-    onAwardStars(30, 'ตอบคำถามมุมสะท้อนถึงคุณครู (+30 ⭐)');
+    onAwardStars(30, 'ตอบคำถามมุมสะท้อนถึงคุณครู (+30 ดาว)');
     triggerFestiveConfetti();
     setInlineReplyingTopicId(null);
     setInlineAnswerText('');
@@ -410,9 +414,10 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
 
     const trimmed = improvementText.trim();
     if (!trimmed) {
-      alert('กรุณาพิมพ์คำตอบของคุณต่อคำถามก่อนกดส่งนะจ๊ะ');
+      setFormError('กรุณาพิมพ์คำตอบของคุณต่อคำถามก่อนกดส่ง');
       return;
     }
+    setFormError('');
 
     const matchedTopic =
       effectiveTopics.find((t) => t.id === selectedTopicId) ||
@@ -444,7 +449,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
     };
 
     onSubmitEvaluation(newEval);
-    onAwardStars(30, 'ตอบคำถามมุมสะท้อนถึงคุณครู (+30 ⭐)');
+    onAwardStars(30, 'ตอบคำถามมุมสะท้อนถึงคุณครู (+30 ดาว)');
     triggerFestiveConfetti();
     setShowSuccessCard(true);
   };
@@ -528,27 +533,26 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-[#FCE7F3] sketch-border rounded-[22px_14px_24px_16px] p-5 md:p-6 shadow-[5px_5px_0px_#18181b] relative overflow-hidden">
-        <div className="washi-tape top-[-6px] left-8 rotate-[-3deg] bg-yellow-200" />
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 shadow-sm relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-pink-300 sketch-border rounded-[12px_16px_10px_14px] flex items-center justify-center text-2xl shadow-[2px_2px_0px_#000]">
-              💬
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-center justify-center shrink-0">
+              <MessageSquare className="w-6 h-6" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl md:text-2xl font-black text-zinc-900">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
                   {isTeacher
                     ? '4. มุมสะท้อนความคิด: ครูโพสต์คำถาม & ตอบกลับนักเรียน'
                     : '4. มุมสะท้อนความคิด'}
                 </h2>
                 {isTeacher && (
-                  <span className="bg-amber-300 text-stone-900 font-medium text-xs px-2.5 py-0.5 rounded-full border border-amber-500">
-                    สำหรับคุณครู
+                  <span className="bg-red-50 text-red-700 font-semibold text-xs px-2.5 py-0.5 rounded-md border border-red-200">
+                    ครูผู้สอน
                   </span>
                 )}
               </div>
-              <p className="text-xs md:text-sm font-semibold text-zinc-700 mt-0.5">
+              <p className="text-xs md:text-sm text-slate-500 mt-1">
                 {isTeacher
                   ? 'คุณครูสามารถเปิดกระดานขาวสนทนาสด หรือดูประวัติบทสนทนาที่ผ่านมาและตอบกลับนักเรียนได้ทันที'
                   : 'กระดานขาวสนทนาสด ร่วมแลกเปลี่ยนความคิดเห็นและส่งรูปภาพกับคุณครูและเพื่อนๆ ในชั้นเรียน'}
@@ -556,12 +560,12 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             {isTeacher && onOpenGoogleSheets && (
               <button
                 type="button"
                 onClick={onOpenGoogleSheets}
-                className="px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-950 text-xs font-black rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer hover:translate-y-[-1px] transition-all"
+                className="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-xl border border-emerald-200 flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="ซิงค์ข้อมูลมุมสะท้อนความคิดไปยัง Google Sheets"
               >
                 <GoogleSheetsIcon className="w-4 h-4" />
@@ -570,14 +574,27 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
             )}
 
             {isTeacher && (
-              <div className="text-xs bg-white/90 px-3.5 py-2 rounded-xl border-2 border-zinc-900 font-bold text-zinc-800 shadow-[2px_2px_0px_#000] flex items-center gap-1.5">
+              <div className="text-xs bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 flex items-center gap-1.5">
                 <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-                <span>ความสุขการเรียน: ⭐ {avgRating} ({evaluations.length} คำตอบ)</span>
+                <span>ความพึงพอใจการเรียน: {avgRating} / 5 ({evaluations.length} คำตอบ)</span>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {formError && (
+        <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+          <span>{formError}</span>
+          <button
+            type="button"
+            onClick={() => setFormError('')}
+            className="text-rose-600 hover:text-rose-800 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* LIVE WHITEBOARD (กระดานขาวสนทนาสด พร้อมส่งรูปภาพและตอบพร้อมกันหลายคน) */}
       {onStartWhiteboardSession && onEndWhiteboardSession && onDeleteWhiteboardSession && onSendWhiteboardMessage && onDeleteWhiteboardMessage && (
@@ -593,6 +610,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
           onDeleteMessage={onDeleteWhiteboardMessage}
           onUpdateSession={onUpdateWhiteboardSession}
           onEditMessage={onEditWhiteboardMessage}
+          onAwardStars={onAwardStars}
           availableClasses={
             availableClasses.length > 0
               ? availableClasses
@@ -607,26 +625,25 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
       {isTeacher && (
         <div className="space-y-4">
           {/* Header & Filter Bar */}
-          <div className="bg-white sketch-border rounded-[18px_12px_16px_14px] p-4 shadow-[4px_4px_0px_#18181b] flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchStudent}
                 onChange={(e) => setSearchStudent(e.target.value)}
                 placeholder="ค้นหาชื่อนักเรียน หรือคำตอบ..."
-                className="w-full bg-zinc-50 pl-9 pr-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold"
+                className="w-full bg-slate-50 pl-9 pr-3 py-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* Topic Filter */}
-              <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-300 text-xs font-bold">
-                <span className="px-2 text-zinc-500">เลือกคำถาม:</span>
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
+                <span className="px-2 text-slate-600">เลือกคำถาม:</span>
                 <select
                   value={selectedTopicFilter}
                   onChange={(e) => setSelectedTopicFilter(e.target.value)}
-                  className="bg-white px-2 py-1 rounded-lg border border-zinc-300 text-xs font-bold text-zinc-900 max-w-[200px]"
+                  className="bg-white px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 max-w-[200px] focus:outline-none focus:border-red-600"
                 >
                   <option value="all">ทุกคำถาม ({evaluations.length})</option>
                   {topics.map((t) => (
@@ -637,16 +654,15 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                 </select>
               </div>
 
-              {/* Class Filter */}
-              <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-300 text-xs font-bold overflow-x-auto">
-                <span className="px-2 text-zinc-500">ห้อง:</span>
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold overflow-x-auto">
+                <span className="px-2 text-slate-600">ห้อง:</span>
                 <button
                   type="button"
                   onClick={() => setClassFilter('all')}
-                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     classFilter === 'all'
-                      ? 'bg-zinc-900 text-white font-black'
-                      : 'text-zinc-700 hover:bg-zinc-200'
+                      ? 'bg-red-700 text-white font-semibold'
+                      : 'text-slate-700 hover:bg-slate-200'
                   }`}
                 >
                   ทั้งหมด
@@ -656,10 +672,10 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                     key={cls}
                     type="button"
                     onClick={() => setClassFilter(cls)}
-                    className={`px-2 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                       classFilter === cls
-                        ? 'bg-purple-600 text-white font-black'
-                        : 'text-zinc-700 hover:bg-zinc-200'
+                        ? 'bg-red-700 text-white font-semibold'
+                        : 'text-slate-700 hover:bg-slate-200'
                     }`}
                   >
                     {cls}
@@ -667,36 +683,36 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                 ))}
               </div>
 
-              {/* Reveal Anonymous Names Toggle for Teacher */}
               <button
                 type="button"
                 onClick={() => setRevealAnonymousForTeacher((prev) => !prev)}
-                className={`px-3 py-1.5 rounded-xl border-2 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-[1.5px_1.5px_0px_#000] transition-colors shrink-0 ${
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
                   revealAnonymousForTeacher
-                    ? 'bg-amber-300 hover:bg-amber-400 text-zinc-950 border-zinc-900'
-                    : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border-zinc-400'
+                    ? 'bg-red-50 hover:bg-red-100 text-red-800 border-red-200'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
                 }`}
                 title="เปิด/ปิดการแสดงข้อมูลนักเรียนที่ส่งแบบไม่ระบุตัวตน"
               >
-                <span>{revealAnonymousForTeacher ? '👁️ ครูเปิดดูข้อมูลจริง' : '🎭 ซ่อนข้อมูลตามที่นักเรียนส่ง'}</span>
+                <span>{revealAnonymousForTeacher ? 'ครูเปิดดูข้อมูลจริง' : 'ซ่อนข้อมูลตามที่นักเรียนส่ง'}</span>
               </button>
             </div>
           </div>
 
-          {/* Student Answers List */}
           {filteredEvaluations.length === 0 ? (
-            <div className="bg-white sketch-border rounded-[22px_16px_20px_18px] p-8 text-center shadow-[4px_4px_0px_#18181b]">
-              <div className="text-4xl mb-2">💬</div>
-              <h4 className="font-black text-zinc-800 text-base">
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
+              <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-700">
+                <MessageSquare className="w-6 h-6" />
+              </div>
+              <h4 className="font-bold text-slate-900 text-base">
                 ยังไม่มีคำตอบจากนักเรียนในเงื่อนไขที่เลือก
               </h4>
-              <p className="text-xs text-zinc-500 font-semibold mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 เมื่อนักเรียนกดส่งคำตอบ จะปรากฏขึ้นที่นี่แบบเรียลไทม์
               </p>
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs font-black text-zinc-700 px-1">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-600 px-1">
                 <span>
                   แสดงคำตอบจากนักเรียน: {filteredEvaluations.length} รายการ
                   {selectedTopicFilter !== 'all' && ' (กรองเฉพาะคำถามนี้)'}
@@ -709,48 +725,47 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="bg-white sketch-border rounded-[22px_16px_20px_18px] p-5 md:p-6 shadow-[5px_5px_0px_#18181b] space-y-4 relative"
+                    className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 shadow-sm space-y-4 relative"
                   >
                     {/* Header: Student Info & Question Tag */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b-2 border-zinc-200">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
                       <div className="flex items-center gap-3">
                         {item.isAnonymous ? (
-                          <div className="w-12 h-12 rounded-2xl bg-sky-50 border-2 border-sky-400 flex items-center justify-center text-2xl shadow-[2px_2px_0px_#0284c7]">
-                            🎭
+                          <div className="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+                            <EyeOff className="w-5 h-5" />
                           </div>
                         ) : (
-                          <AvatarDisplay avatar={item.studentAvatar} className="w-12 h-12" />
+                          <AvatarDisplay avatar={item.studentAvatar} className="w-11 h-11" />
                         )}
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
                             {item.isAnonymous ? (
                               <>
-                                <span className="text-xs font-black bg-sky-100 text-sky-950 px-2.5 py-0.5 rounded-full border border-sky-400 flex items-center gap-1">
-                                  <span>🎭</span>
-                                  <span>ส่งแบบไม่ระบุตัวตน</span>
+                                <span className="text-xs font-semibold bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-md border border-slate-200">
+                                  ส่งแบบไม่ระบุตัวตน
                                 </span>
-                                <span className="text-xs font-black bg-white text-sky-900 px-2 py-0.5 rounded-md border border-sky-300">
-                                  ห้อง {item.studentClass} {item.studentNo ? `เลขที่ ${item.studentNo}` : ''}
+                                <span className="text-xs font-medium text-slate-600">
+                                  ห้อง {item.studentClass} {item.studentNo ? `· เลขที่ ${item.studentNo}` : ''}
                                 </span>
                               </>
                             ) : (
-                              <h4 className="text-base font-black text-zinc-900">
-                                {item.studentName}
-                              </h4>
-                            )}
-                            {!item.isAnonymous && (
-                              <span className="text-[11px] font-black bg-sky-50 text-sky-950 px-2 py-0.5 rounded border border-sky-200">
-                                ห้อง {item.studentClass} {item.studentNo ? `เลขที่ ${item.studentNo}` : ''}
-                              </span>
+                              <>
+                                <h4 className="text-base font-bold text-slate-900">
+                                  {item.studentName}
+                                </h4>
+                                <span className="text-xs font-medium text-slate-500">
+                                  · ห้อง {item.studentClass} {item.studentNo ? `· เลขที่ ${item.studentNo}` : ''}
+                                </span>
+                              </>
                             )}
                             {item.topicTitle && (
-                              <span className="text-[11px] font-bold bg-purple-100 text-purple-950 px-2.5 py-0.5 rounded-full border border-purple-300 flex items-center gap-1">
-                                <span>📌 คำถาม:</span>
-                                <span className="truncate max-w-[200px]">{item.topicTitle}</span>
+                              <span className="text-[11px] font-semibold bg-red-50 text-red-800 px-2.5 py-0.5 rounded-md border border-red-200 flex items-center gap-1">
+                                <span>คำถาม:</span>
+                                <span className="truncate max-w-[220px]">{item.topicTitle}</span>
                               </span>
                             )}
                           </div>
-                          <span className="text-xs font-semibold text-slate-500">
+                          <span className="text-xs text-slate-500">
                             ส่งคำตอบเมื่อ: {item.submittedAt}
                           </span>
                         </div>
@@ -759,8 +774,8 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                       {/* Actions & Rating */}
                       <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
                         {item.ratingStars && (
-                          <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-300 text-xs font-bold text-amber-900">
-                            <span>⭐</span>
+                          <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 text-xs font-semibold text-amber-900 tabular-nums">
+                            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                             <span>{item.ratingStars}/5 ดาว</span>
                           </div>
                         )}
@@ -769,7 +784,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setInspectingAuthorEval(item)}
-                            className="px-2.5 py-1 bg-sky-700 hover:bg-sky-800 text-white text-xs font-black rounded-lg cursor-pointer flex items-center gap-1 shadow-xs"
+                            className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 cursor-pointer flex items-center gap-1 transition-colors"
                             title="ตรวจสอบข้อมูลห้องและเลขที่"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -781,7 +796,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(item)}
-                            className="p-1.5 hover:bg-rose-100 text-rose-700 rounded-lg border border-rose-300 cursor-pointer"
+                            className="p-1.5 hover:bg-rose-50 text-rose-600 rounded-lg border border-slate-200 hover:border-rose-200 cursor-pointer transition-colors"
                             title="ลบคำตอบนี้"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -790,23 +805,21 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Content: THE STUDENT'S ANSWER (PROMINENT) */}
+                    {/* Content: THE STUDENT'S ANSWER */}
                     <div className="space-y-3">
-                      <div className="p-4 bg-sky-50/80 rounded-2xl border-2 border-sky-300 space-y-1.5">
-                        <div className="text-xs font-black text-sky-950 flex items-center gap-1.5">
-                          <span>💬</span>
-                          <span>คำตอบของนักเรียน:</span>
+                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                        <div className="text-xs font-semibold text-slate-600">
+                          คำตอบของนักเรียน:
                         </div>
-                        <p className="text-sm md:text-base font-semibold text-zinc-900 leading-relaxed whitespace-pre-wrap pl-2">
+                        <p className="text-sm md:text-base font-medium text-slate-900 leading-relaxed whitespace-pre-wrap">
                           "{item.improvementText}"
                         </p>
                       </div>
 
                       {item.recommendationText && (
-                        <div className="p-3 bg-pink-50/80 rounded-xl border border-pink-200 text-xs font-semibold text-pink-950 flex items-start gap-2">
-                          <span className="text-base shrink-0">💌</span>
+                        <div className="p-3 bg-red-50/50 rounded-xl border border-red-100 text-xs text-slate-700 flex items-start gap-2">
                           <div>
-                            <span className="font-black text-pink-900 block">ข้อความเพิ่มเติม / กำลังใจถึงคุณครู:</span>
+                            <span className="font-semibold text-red-900 block">ข้อความเพิ่มเติม / กำลังใจถึงคุณครู:</span>
                             <span className="italic">"{item.recommendationText}"</span>
                           </div>
                         </div>
@@ -815,35 +828,32 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
 
                     {/* Teacher Reply Section */}
                     {item.teacherReply ? (
-                      <div className="p-3.5 bg-purple-50 rounded-xl border-2 border-purple-400 space-y-1">
-                        <div className="flex items-center justify-between text-xs font-black text-purple-950">
-                          <span className="flex items-center gap-1">
-                            <span>👩‍🏫</span>
-                            <span>คุณครูตอบกลับนักเรียนแล้ว:</span>
-                          </span>
+                      <div className="p-3.5 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-1">
+                        <div className="flex items-center justify-between text-xs font-semibold text-emerald-900">
+                          <span>คุณครูตอบกลับนักเรียนแล้ว:</span>
                           {item.teacherRepliedAt && (
-                            <span className="text-[10px] font-semibold text-purple-700">
+                            <span className="text-[11px] font-medium text-emerald-700">
                               {item.teacherRepliedAt}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs md:text-sm font-semibold text-purple-950 italic pl-5">
+                        <p className="text-xs md:text-sm text-slate-800 italic">
                           "{item.teacherReply}"
                         </p>
                       </div>
                     ) : (
                       <div className="pt-1">
                         {isReplying ? (
-                          <div className="p-3 bg-purple-50 rounded-xl border-2 border-purple-400 space-y-2">
-                            <label className="block text-xs font-black text-purple-950">
+                          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                            <label className="block text-xs font-semibold text-slate-800">
                               พิมพ์ข้อความตอบกลับ {item.studentName}:
                             </label>
                             <textarea
                               rows={2}
                               value={replyTextInput}
                               onChange={(e) => setReplyTextInput(e.target.value)}
-                              placeholder="เช่น ขอบคุณสำหรับคำตอบนะจ๊ะ ตอบได้ตรงประเด็นและมีความคิดสร้างสรรค์มาก..."
-                              className="w-full bg-white p-2.5 rounded-xl sketch-input text-xs font-semibold"
+                              placeholder="เช่น ขอบคุณสำหรับคำตอบ ตอบได้ตรงประเด็นและมีความคิดสร้างสรรค์มาก..."
+                              className="w-full bg-white p-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                             />
                             <div className="flex justify-end gap-2">
                               <button
@@ -852,14 +862,14 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                                   setReplyingEvalId(null);
                                   setReplyTextInput('');
                                 }}
-                                className="px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 text-xs font-bold rounded-lg cursor-pointer"
+                                className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 cursor-pointer"
                               >
                                 ยกเลิก
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleSendReply(item.id)}
-                                className="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-black rounded-lg sketch-btn flex items-center gap-1 cursor-pointer"
+                                className="px-4 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors"
                               >
                                 <Send className="w-3.5 h-3.5" />
                                 <span>ส่งคำตอบกลับ</span>
@@ -873,7 +883,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
                               setReplyingEvalId(item.id);
                               setReplyTextInput('');
                             }}
-                            className="px-3.5 py-1.5 bg-zinc-100 hover:bg-purple-100 text-zinc-800 hover:text-purple-950 text-xs font-bold rounded-lg border border-zinc-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                            className="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-red-700 text-xs font-semibold rounded-lg border border-slate-300 flex items-center gap-1.5 cursor-pointer transition-colors"
                           >
                             <Reply className="w-3.5 h-3.5" />
                             <span>พิมพ์ตอบกลับนักเรียนคนนี้</span>
@@ -908,41 +918,41 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
 
       {/* TEACHER INSPECT ANONYMOUS AUTHOR MODAL */}
       {inspectedAuthorEval && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white sketch-border-lg rounded-[26px_18px_24px_20px] p-6 max-w-lg w-full relative shadow-[8px_8px_0px_#18181b] space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-zinc-200">
-              <h3 className="text-base font-black text-zinc-900 flex items-center gap-2">
-                <span>🎭 ข้อมูลนักเรียนที่ส่งแบบไม่ระบุตัวตน</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 max-w-lg w-full relative shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span>ข้อมูลนักเรียนที่ส่งแบบไม่ระบุตัวตน</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setInspectingAuthorEval(null)}
-                className="p-1.5 hover:bg-zinc-100 rounded-lg text-zinc-600"
+                className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-4 bg-sky-50 rounded-xl border border-sky-300 space-y-2">
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center gap-3">
-                <AvatarDisplay avatar={inspectedAuthorEval.studentAvatar} className="w-12 h-12" />
+                <AvatarDisplay avatar={inspectedAuthorEval.studentAvatar} className="w-11 h-11" />
                 <div>
-                  <h4 className="font-black text-sm text-sky-950">
+                  <h4 className="font-bold text-sm text-slate-900">
                     ชื่อจริง: {inspectedAuthorEval.studentName}
                   </h4>
-                  <p className="text-xs font-bold text-sky-800">
+                  <p className="text-xs font-medium text-slate-600">
                     ห้อง {inspectedAuthorEval.studentClass}{' '}
-                    {inspectedAuthorEval.studentNo ? `เลขที่ ${inspectedAuthorEval.studentNo}` : ''}
+                    {inspectedAuthorEval.studentNo ? `· เลขที่ ${inspectedAuthorEval.studentNo}` : ''}
                   </p>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-0.5">
                     ส่งเมื่อ: {inspectedAuthorEval.submittedAt}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-800">
-              <span className="font-black text-zinc-900 block mb-1">คำตอบของนักเรียน:</span>
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium text-slate-800">
+              <span className="font-semibold text-slate-900 block mb-1">คำตอบของนักเรียน:</span>
               "{inspectedAuthorEval.improvementText}"
             </div>
 
@@ -950,7 +960,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
               <button
                 type="button"
                 onClick={() => setInspectingAuthorEval(null)}
-                className="px-4 py-2 bg-zinc-900 text-white font-black text-xs rounded-xl"
+                className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white font-semibold text-xs rounded-xl cursor-pointer transition-colors"
               >
                 ปิดหน้าต่าง
               </button>

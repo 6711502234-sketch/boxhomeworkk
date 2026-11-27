@@ -16,8 +16,10 @@ import {
   ChevronUp,
   Wand2,
   Image as ImageIcon,
-  Upload
+  Upload,
+  Check
 } from 'lucide-react';
+import { FORMAL_QUIZ_ICON_KEYS, FormalSymbolIcon } from './DoodleIcons';
 
 interface QuizEditorModalProps {
   isOpen: boolean;
@@ -42,9 +44,7 @@ const DEFAULT_SUBJECTS = [
   'ศิลปะและการออกแบบ'
 ];
 
-const EMOJI_OPTIONS = [
-  '⚡', '⚙️', '🧪', '🔬', '🔭', '🧲', '💡', '🌍', '💻', '📐', '📝', '🚀', '🤖', '🌿', '🔋', '☀️', '🧬', '🛰️'
-];
+const QUIZ_ICON_OPTIONS = FORMAL_QUIZ_ICON_KEYS;
 
 const SAMPLE_QUESTION_TEMPLATES: Omit<QuizQuestion, 'id'>[] = [
   {
@@ -97,7 +97,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
   const [subject, setSubject] = useState('วิทยาศาสตร์');
   const [targetClass, setTargetClass] = useState('ทุกห้อง');
   const [subtitle, setSubtitle] = useState('');
-  const [icon, setIcon] = useState('🧪');
+  const [icon, setIcon] = useState('flask');
   const [dueDate, setDueDate] = useState('');
   const [timeLimit, setTimeLimit] = useState('ไม่จำกัดเวลา');
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -109,7 +109,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
       setSubject(initialQuiz.subject || 'วิทยาศาสตร์');
       setTargetClass(initialQuiz.targetClass || 'ทุกห้อง');
       setSubtitle(initialQuiz.subtitle || '');
-      setIcon(initialQuiz.icon || '🧪');
+      setIcon(initialQuiz.icon || 'flask');
       setDueDate(initialQuiz.dueDate || '20 ก.ย. 2569');
       setTimeLimit(initialQuiz.timeLimitMinutes ? `${initialQuiz.timeLimitMinutes} นาที` : 'ไม่จำกัดเวลา');
       setQuestions(
@@ -132,7 +132,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
       setSubject('วิทยาศาสตร์');
       setTargetClass('ทุกห้อง');
       setSubtitle('แบบทดสอบปรนัย 4 ตัวเลือก ตรวจคำตอบอัตโนมัติพร้อมเฉลยละเอียด');
-      setIcon('🧪');
+      setIcon('flask');
       setDueDate('20 ก.ย. 2569');
       setTimeLimit('ไม่จำกัดเวลา');
       setQuestions([
@@ -187,7 +187,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
   // Remove question
   const handleRemoveQuestion = (idxToRemove: number) => {
     if (questions.length <= 1) {
-      alert('ชุดข้อสอบต้องมีอย่างน้อย 1 ข้อ');
+      setErrorMsg('ชุดข้อสอบต้องมีอย่างน้อย 1 ข้อ');
       return;
     }
     setQuestions((prev) => prev.filter((_, idx) => idx !== idxToRemove));
@@ -230,7 +230,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
       const copy = [...prev];
       const currentOpts = copy[qIdx].options || [];
       if (currentOpts.length >= 8) {
-        alert('สามารถเพิ่มตัวเลือกได้สูงสุด 8 ตัวเลือก');
+        setErrorMsg('สามารถเพิ่มตัวเลือกได้สูงสุด 8 ตัวเลือก');
         return copy;
       }
       const newOpts = [...currentOpts, ''];
@@ -252,7 +252,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
       const copy = [...prev];
       const currentOpts = copy[qIdx].options || [];
       if (currentOpts.length <= 2) {
-        alert('คำถามต้องมีตัวเลือกอย่างน้อย 2 ตัวเลือก');
+        setErrorMsg('คำถามต้องมีตัวเลือกอย่างน้อย 2 ตัวเลือก');
         return copy;
       }
       const newOpts = currentOpts.filter((_, idx) => idx !== optIdx);
@@ -383,7 +383,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
       authorTeacher: authorName,
       createdAt: initialQuiz?.createdAt || new Date().toLocaleDateString('th-TH'),
       dueDate: dueDate.trim() || '20 ก.ย. 2569',
-      icon: icon || '🧪',
+      icon: icon || 'flask',
       badgeColor: 'bg-amber-100',
       questions: questions.map((q, idx) => ({
         ...q,
@@ -402,25 +402,25 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-[#FFFDF5] sketch-border rounded-[24px_16px_22px_18px] p-5 sm:p-7 max-w-4xl w-full shadow-[8px_8px_0px_#18181b] space-y-5 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 max-w-4xl w-full shadow-xl space-y-5 max-h-[92vh] overflow-y-auto">
         {/* Modal Header */}
-        <div className="flex items-start justify-between border-b-2 border-zinc-900 pb-3 gap-3">
+        <div className="flex items-start justify-between border-b border-slate-200 pb-4 gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-[14px_10px_16px_12px] bg-amber-200 border-2 border-zinc-900 flex items-center justify-center text-2xl shadow-[2px_2px_0px_#000]">
-              {icon}
+            <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+              <FormalSymbolIcon symbol={icon} className="w-6 h-6 text-red-700" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg md:text-xl font-black text-zinc-900">
-                  {initialQuiz ? '✏️ แก้ไขชุดแบบทดสอบ' : '➕ สร้างแบบทดสอบใหม่'}
+                <h3 className="text-lg md:text-xl font-bold text-slate-900">
+                  {initialQuiz ? 'แก้ไขชุดแบบทดสอบ' : 'สร้างแบบทดสอบใหม่'}
                 </h3>
-                <span className="bg-amber-200 text-amber-950 font-medium text-[10px] px-2 py-0.5 rounded-full border border-amber-400">
-                  คุณครู
+                <span className="bg-red-50 text-red-700 font-semibold text-xs px-2.5 py-0.5 rounded-md border border-red-200">
+                  ครูผู้สอน
                 </span>
               </div>
-              <p className="text-xs font-semibold text-zinc-600 mt-0.5">
-                กำหนดคำถาม ตัวเลือก เฉลย และคำอธิบาย เพื่อโพสต์ให้นักเรียนทำในระบบได้ทันที
+              <p className="text-xs font-medium text-slate-500 mt-0.5">
+                กำหนดคำถาม ตัวเลือก เฉลย และคำอธิบาย เพื่อเผยแพร่ให้นักเรียนทำในระบบได้ทันที
               </p>
             </div>
           </div>
@@ -428,31 +428,38 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-zinc-100 rounded-full border border-zinc-300 cursor-pointer shrink-0"
+            className="p-1.5 hover:bg-slate-100 rounded-lg border border-slate-200 text-slate-500 cursor-pointer shrink-0 transition-colors"
           >
-            <X className="w-5 h-5 text-zinc-700" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {errorMsg && (
-          <div className="p-3 bg-rose-100 text-rose-900 border-2 border-rose-400 rounded-xl text-xs font-black flex items-center gap-2">
-            <span>⚠️</span> {errorMsg}
+          <div className="p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMsg('')}
+              className="text-rose-600 hover:text-rose-800 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* SECTION 1: QUIZ BASIC INFO */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181b] space-y-4">
-            <div className="flex items-center gap-2 text-xs font-black text-zinc-800 border-b pb-2">
-              <Layers className="w-4 h-4 text-purple-600" />
+          <div className="bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-800 border-b border-slate-200 pb-2.5">
+              <Layers className="w-4 h-4 text-red-700" />
               <span>1. ข้อมูลทั่วไปของชุดข้อสอบ</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Quiz Title */}
               <div className="md:col-span-2 space-y-1">
-                <label className="text-xs font-black text-zinc-800">
-                  ชื่อชุดแบบทดสอบ / ชื่อบทเรียน <span className="text-rose-500">*</span>
+                <label className="text-xs font-semibold text-slate-700">
+                  ชื่อชุดแบบทดสอบ / ชื่อบทเรียน <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -460,17 +467,17 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="เช่น บทที่ 3: ระบบพลังงานทดแทนและสิ่งแวดล้อม"
-                  className="w-full px-3 py-2 bg-zinc-50 rounded-xl border-2 border-zinc-900 text-xs md:text-sm font-bold focus:bg-white"
+                  className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs md:text-sm font-semibold text-slate-900"
                 />
               </div>
 
               {/* Subject */}
               <div className="space-y-1">
-                <label className="text-xs font-black text-zinc-800">กลุ่มสาระวิชา</label>
+                <label className="text-xs font-semibold text-slate-700">กลุ่มสาระวิชา</label>
                 <select
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-50 rounded-xl border-2 border-zinc-900 text-xs font-bold"
+                  className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs font-semibold text-slate-900"
                 >
                   {DEFAULT_SUBJECTS.map((sub) => (
                     <option key={sub} value={sub}>
@@ -482,14 +489,14 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
 
               {/* Target Class */}
               <div className="space-y-1">
-                <label className="text-xs font-black text-zinc-800">ห้องเรียนเป้าหมาย</label>
+                <label className="text-xs font-semibold text-slate-700">ห้องเรียนเป้าหมาย</label>
                 <input
                   type="text"
                   list="quiz-targetclass-list"
                   value={targetClass}
                   onChange={(e) => setTargetClass(e.target.value)}
                   placeholder="เช่น ทุกห้อง, ห้อง 1, ห้อง 2"
-                  className="w-full px-3 py-2 bg-zinc-50 rounded-xl border-2 border-zinc-900 text-xs md:text-sm font-bold focus:bg-white"
+                  className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs md:text-sm font-semibold text-slate-900"
                 />
                 <datalist id="quiz-targetclass-list">
                   <option value="ทุกห้อง" />
@@ -502,34 +509,34 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
 
               {/* Subtitle / Instructions */}
               <div className="md:col-span-2 space-y-1">
-                <label className="text-xs font-black text-zinc-800">คำอธิบาย / คำชี้แจงสำหรับนักเรียน</label>
+                <label className="text-xs font-semibold text-slate-700">คำอธิบาย / คำชี้แจงสำหรับนักเรียน</label>
                 <input
                   type="text"
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
                   placeholder="เช่น ข้อสอบ 4 ตัวเลือก มีคำอธิบายและเฉลยเมื่อทำเสร็จสมบูรณ์"
-                  className="w-full px-3 py-2 bg-zinc-50 rounded-xl border-2 border-zinc-900 text-xs font-semibold focus:bg-white"
+                  className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs font-medium text-slate-900"
                 />
               </div>
 
               {/* Icon Picker */}
               <div className="space-y-1.5 md:col-span-2">
-                <label className="text-xs font-black text-zinc-800">
-                  เลือกไอคอนสัญลักษณ์ประจำชุดข้อสอบ:
+                <label className="text-xs font-semibold text-slate-700">
+                  เลือกสัญลักษณ์ประจำชุดข้อสอบ:
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {EMOJI_OPTIONS.map((em) => (
+                  {QUIZ_ICON_OPTIONS.map((em) => (
                     <button
                       key={em}
                       type="button"
                       onClick={() => setIcon(em)}
-                      className={`w-9 h-9 rounded-xl border-2 text-lg flex items-center justify-center cursor-pointer transition-all ${
+                      className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-all ${
                         icon === em
-                          ? 'bg-amber-300 border-zinc-900 scale-110 shadow-[2px_2px_0px_#000]'
-                          : 'bg-white border-zinc-300 hover:bg-zinc-100'
+                          ? 'bg-red-50 border-red-700 text-red-700 ring-2 ring-red-700/20 scale-105'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
-                      {em}
+                      <FormalSymbolIcon symbol={em} className="w-4 h-4" />
                     </button>
                   ))}
                 </div>
@@ -537,52 +544,52 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
 
               {/* Due Date & Time Limit */}
               <div className="space-y-1">
-                <label className="text-xs font-black text-zinc-800">กำหนดส่ง / วันที่ปิดรับ</label>
+                <label className="text-xs font-semibold text-slate-700">กำหนดส่ง / วันที่ปิดรับ</label>
                 <input
                   type="text"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   placeholder="เช่น 25 ก.ย. 2569"
-                  className="w-full px-3 py-2 bg-zinc-50 rounded-xl border-2 border-zinc-900 text-xs font-semibold"
+                  className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs font-medium text-slate-900"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-black text-zinc-800">เวลาในการทำข้อสอบ</label>
+                <label className="text-xs font-semibold text-slate-700">เวลาในการทำข้อสอบ</label>
                 <input
                   type="text"
                   value={timeLimit}
                   onChange={(e) => setTimeLimit(e.target.value)}
                   placeholder="เช่น ไม่จำกัดเวลา หรือ 20 นาที"
-                  className="w-full px-3 py-2 bg-zinc-50 rounded-xl border-2 border-zinc-900 text-xs font-semibold"
+                  className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs font-medium text-slate-900"
                 />
               </div>
             </div>
           </div>
 
           {/* SECTION 2: QUESTIONS BUILDER */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181b] space-y-4">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b pb-3">
-              <div className="flex items-center gap-2 text-xs font-black text-zinc-800">
-                <BookOpen className="w-4 h-4 text-emerald-600" />
-                <span>2. รายการข้อคำถาม & เฉลย ({questions.length} ข้อ)</span>
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                <BookOpen className="w-4 h-4 text-red-700" />
+                <span>2. รายการข้อคำถาม &amp; เฉลย ({questions.length} ข้อ)</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleAddSampleQuestion}
-                  className="px-2.5 py-1.5 bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-black rounded-xl border border-purple-400 flex items-center gap-1 cursor-pointer"
-                  title="สุ่มข้อสอบตัวอย่างเพื่อทดสอบระบบอย่างรวดเร็ว"
+                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                  title="เพิ่มข้อสอบตัวอย่างเพื่อทดสอบระบบอย่างรวดเร็ว"
                 >
-                  <Wand2 className="w-3.5 h-3.5 text-purple-700" />
-                  <span>สุ่มข้อสอบตัวอย่าง ✨</span>
+                  <Wand2 className="w-3.5 h-3.5 text-red-700" />
+                  <span>เพิ่มข้อสอบตัวอย่าง</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleAddQuestion}
-                  className="px-3 py-1.5 bg-amber-300 hover:bg-amber-400 text-zinc-950 text-xs font-black rounded-xl border-2 border-zinc-900 flex items-center gap-1 cursor-pointer shadow-[2px_2px_0px_#000]"
+                  className="px-3.5 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>เพิ่มข้อคำถาม</span>
@@ -595,19 +602,19 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
               {questions.map((q, qIdx) => (
                 <div
                   key={q.id || qIdx}
-                  className="p-4 rounded-2xl bg-[#FFFDF5] border-2 border-zinc-900 shadow-[3px_3px_0px_#18181b] space-y-3 relative"
+                  className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3 relative"
                 >
                   {/* Question header toolbar */}
-                  <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-amber-300 border-2 border-zinc-900 font-black text-xs flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-lg bg-red-700 text-white font-bold text-xs flex items-center justify-center tabular-nums">
                         {qIdx + 1}
                       </span>
-                      <span className="text-xs font-black text-zinc-800">
+                      <span className="text-xs font-bold text-slate-900">
                         ข้อที่ {qIdx + 1}
                       </span>
-                      <span className="text-[11px] font-bold text-zinc-500">
-                        (ข้อละ 10 ดาว)
+                      <span className="text-[11px] font-medium text-slate-500">
+                        (ข้อละ 10 คะแนนดาว)
                       </span>
                     </div>
 
@@ -616,24 +623,24 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                         type="button"
                         disabled={qIdx === 0}
                         onClick={() => handleMoveQuestion(qIdx, 'up')}
-                        className="p-1 hover:bg-zinc-200 disabled:opacity-30 rounded border border-zinc-300 cursor-pointer"
+                        className="p-1.5 bg-white hover:bg-slate-100 disabled:opacity-30 rounded-lg border border-slate-200 cursor-pointer"
                         title="เลื่อนขึ้น"
                       >
-                        <ChevronUp className="w-3.5 h-3.5 text-zinc-700" />
+                        <ChevronUp className="w-3.5 h-3.5 text-slate-700" />
                       </button>
                       <button
                         type="button"
                         disabled={qIdx === questions.length - 1}
                         onClick={() => handleMoveQuestion(qIdx, 'down')}
-                        className="p-1 hover:bg-zinc-200 disabled:opacity-30 rounded border border-zinc-300 cursor-pointer"
+                        className="p-1.5 bg-white hover:bg-slate-100 disabled:opacity-30 rounded-lg border border-slate-200 cursor-pointer"
                         title="เลื่อนลง"
                       >
-                        <ChevronDown className="w-3.5 h-3.5 text-zinc-700" />
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-700" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRemoveQuestion(qIdx)}
-                        className="p-1 hover:bg-rose-100 text-rose-700 rounded border border-rose-300 cursor-pointer ml-1"
+                        className="p-1.5 bg-white hover:bg-rose-50 text-rose-600 rounded-lg border border-slate-200 hover:border-rose-200 cursor-pointer ml-1"
                         title="ลบข้อนี้"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -643,8 +650,8 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
 
                   {/* Question Text */}
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-zinc-700">
-                      โจทย์คำถาม: <span className="text-rose-500">*</span>
+                    <label className="text-xs font-semibold text-slate-700">
+                      โจทย์คำถาม: <span className="text-red-600">*</span>
                     </label>
                     <textarea
                       rows={2}
@@ -652,22 +659,22 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                       value={q.question}
                       onChange={(e) => handleUpdateQuestionText(qIdx, e.target.value)}
                       placeholder={`พิมพ์โจทย์ข้อที่ ${qIdx + 1}...`}
-                      className="w-full px-3 py-2 bg-white rounded-xl border-2 border-zinc-400 focus:border-zinc-900 text-xs font-bold"
+                      className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs font-medium text-slate-900"
                     />
                   </div>
 
-                  {/* Question Image Attachment (ครูสามารถเพิ่มรูปภาพในแบบทดสอบได้) */}
-                  <div className="space-y-1.5 bg-white p-2.5 rounded-xl border border-zinc-300">
+                  {/* Question Image Attachment */}
+                  <div className="space-y-1.5 bg-white p-3 rounded-xl border border-slate-200">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-sky-600" />
+                      <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-slate-600" />
                         <span>รูปภาพประกอบคำถาม (JPG / PNG):</span>
                       </label>
                       {q.imageUrl && (
                         <button
                           type="button"
                           onClick={() => handleUpdateQuestionImage(qIdx, '')}
-                          className="text-[11px] font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 cursor-pointer"
+                          className="text-[11px] font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-1 cursor-pointer"
                         >
                           <X className="w-3 h-3" /> ลบรูปภาพ
                         </button>
@@ -675,7 +682,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                     </div>
 
                     {q.imageUrl ? (
-                      <div className="relative group max-w-sm rounded-lg overflow-hidden border border-zinc-300 bg-zinc-50 p-1.5 mx-auto">
+                      <div className="relative group max-w-sm rounded-lg overflow-hidden border border-slate-200 bg-slate-50 p-1.5 mx-auto">
                         <img
                           src={q.imageUrl}
                           alt={`ภาพประกอบข้อ ${qIdx + 1}`}
@@ -684,7 +691,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 rounded-lg border border-sky-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                        <label className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg border border-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
                           <Upload className="w-3.5 h-3.5" />
                           <span>เลือกรูปภาพ (JPG, PNG)...</span>
                           <input
@@ -698,11 +705,11 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                             }}
                           />
                         </label>
-                        <span className="text-[11px] text-zinc-400">หรือระบุ URL รูป:</span>
+                        <span className="text-[11px] text-slate-400">หรือระบุ URL รูป:</span>
                         <input
                           type="url"
                           placeholder="https://example.com/image.png"
-                          className="flex-1 min-w-[140px] px-2.5 py-1 text-xs bg-zinc-50 rounded-lg border border-zinc-300 font-normal"
+                          className="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs bg-slate-50 rounded-lg border border-slate-200 focus:border-red-700 focus:outline-none font-normal"
                           onBlur={(e) => {
                             if (e.target.value.trim()) handleUpdateQuestionImage(qIdx, e.target.value.trim());
                           }}
@@ -717,26 +724,25 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                     )}
                   </div>
 
-                  {/* Choices Section (ครูสามารถเพิ่มช้อยส์คำตอบ และเพิ่มรูปในช้อยส์ได้) */}
+                  {/* Choices Section */}
                   <div className="space-y-2.5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                      <label className="text-xs font-black text-zinc-800 flex items-center gap-1.5">
+                      <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                         <span>ตัวเลือกคำตอบ ({q.options.length} ข้อ):</span>
-                        <span className="text-[11px] font-semibold text-zinc-500">
+                        <span className="text-[11px] font-medium text-slate-500">
                           (คลิกปุ่มวงกลม A, B, C... เพื่อตั้งเป็นเฉลย)
                         </span>
                       </label>
 
-                      {/* Add Choice Button */}
                       {q.options.length < 8 && (
                         <button
                           type="button"
                           onClick={() => handleAddOption(qIdx)}
-                          className="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-xs rounded-lg border border-zinc-900 shadow-[1px_1px_0px_#000] flex items-center gap-1 cursor-pointer self-start sm:self-auto transition-transform active:translate-y-0.5"
+                          className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-800 font-semibold text-xs rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer self-start sm:self-auto transition-colors"
                           title="เพิ่มตัวเลือกคำตอบใหม่ในข้อนี้"
                         >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>+ เพิ่มตัวเลือก ({String.fromCharCode(65 + q.options.length)})</span>
+                          <Plus className="w-3.5 h-3.5 text-red-700" />
+                          <span>เพิ่มตัวเลือก ({String.fromCharCode(65 + q.options.length)})</span>
                         </button>
                       )}
                     </div>
@@ -750,10 +756,10 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                         return (
                           <div
                             key={optIdx}
-                            className={`p-3 rounded-xl border-2 transition-all flex flex-col justify-between space-y-2 ${
+                            className={`p-3 rounded-xl border transition-all flex flex-col justify-between space-y-2 ${
                               isCorrect
-                                ? 'bg-emerald-50/90 border-emerald-600 shadow-[2px_2px_0px_#059669]'
-                                : 'bg-white border-zinc-300'
+                                ? 'bg-emerald-50 border-emerald-500 shadow-2xs'
+                                : 'bg-white border-slate-200'
                             }`}
                           >
                             <div className="flex items-start gap-2">
@@ -761,14 +767,14 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleSetCorrectChoice(qIdx, optIdx)}
-                                className={`w-7 h-7 rounded-full border-2 text-xs font-black shrink-0 mt-0.5 flex items-center justify-center cursor-pointer transition-transform ${
+                                className={`w-7 h-7 rounded-full border text-xs font-bold shrink-0 mt-0.5 flex items-center justify-center cursor-pointer transition-colors ${
                                   isCorrect
-                                    ? 'bg-emerald-500 text-white border-zinc-900 scale-105 shadow-xs'
-                                    : 'bg-zinc-100 text-zinc-700 border-zinc-400 hover:bg-emerald-100'
+                                    ? 'bg-emerald-600 text-white border-emerald-700'
+                                    : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-emerald-50'
                                 }`}
                                 title={isCorrect ? 'ข้อนี้เป็นคำตอบที่ถูกต้อง (เฉลย)' : 'คลิกเพื่อตั้งข้อนี้เป็นเฉลย'}
                               >
-                                {isCorrect ? '✓' : letter}
+                                {isCorrect ? <Check className="w-3.5 h-3.5" /> : letter}
                               </button>
 
                               {/* Choice Text Input */}
@@ -778,20 +784,20 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                                   value={opt}
                                   onChange={(e) => handleUpdateOption(qIdx, optIdx, e.target.value)}
                                   placeholder={`พิมพ์ข้อความตัวเลือก ${letter}...`}
-                                  className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${
+                                  className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-medium focus:outline-none ${
                                     isCorrect
-                                      ? 'bg-white border-emerald-500 font-black text-emerald-950'
-                                      : 'bg-zinc-50 border-zinc-300'
+                                      ? 'bg-white border-emerald-400 font-semibold text-emerald-950'
+                                      : 'bg-slate-50 border-slate-200 focus:border-red-700 focus:bg-white'
                                   }`}
                                 />
                               </div>
 
-                              {/* Delete Choice Button (If > 2 choices) */}
+                              {/* Delete Choice Button */}
                               {q.options.length > 2 && (
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveOption(qIdx, optIdx)}
-                                  className="p-1.5 hover:bg-rose-100 text-rose-600 rounded-lg border border-rose-300 cursor-pointer shrink-0"
+                                  className="p-1.5 hover:bg-rose-50 text-rose-600 rounded-lg border border-slate-200 hover:border-rose-200 cursor-pointer shrink-0"
                                   title={`ลบตัวเลือก ${letter}`}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -799,23 +805,23 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                               )}
                             </div>
 
-                            {/* Choice Image Section (ครูสามารถเพิ่มรูปในช้อยคำตอบได้) */}
-                            <div className="pt-1 border-t border-dashed border-zinc-200">
+                            {/* Choice Image Section */}
+                            <div className="pt-1.5 border-t border-dashed border-slate-200">
                               {optionImg ? (
-                                <div className="flex items-center gap-2 bg-zinc-50 p-1.5 rounded-lg border border-zinc-200">
+                                <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-lg border border-slate-200">
                                   <img
                                     src={optionImg}
                                     alt={`รูปช้อยส์ ${letter}`}
-                                    className="w-12 h-12 object-contain bg-white rounded border border-zinc-300 shrink-0"
+                                    className="w-12 h-12 object-contain bg-white rounded border border-slate-200 shrink-0"
                                   />
                                   <div className="flex-1 min-w-0">
-                                    <span className="text-[11px] font-bold text-zinc-700 block truncate">
+                                    <span className="text-[11px] font-semibold text-slate-700 block truncate">
                                       รูปภาพตัวเลือก {letter}
                                     </span>
                                     <button
                                       type="button"
                                       onClick={() => handleUpdateOptionImage(qIdx, optIdx, '')}
-                                      className="text-[10px] font-bold text-rose-600 hover:text-rose-800 flex items-center gap-0.5 cursor-pointer mt-0.5"
+                                      className="text-[10px] font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-0.5 cursor-pointer mt-0.5"
                                     >
                                       <X className="w-3 h-3" /> ลบรูปตัวเลือกนี้
                                     </button>
@@ -823,9 +829,9 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                                 </div>
                               ) : (
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <label className="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-800 rounded-md border border-sky-300 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors">
+                                  <label className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md border border-slate-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors">
                                     <Upload className="w-3 h-3" />
-                                    <span>+ รูปในช้อยส์ {letter}</span>
+                                    <span>เพิ่มรูปในช้อยส์ {letter}</span>
                                     <input
                                       type="file"
                                       accept="image/*"
@@ -841,7 +847,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                                   <input
                                     type="url"
                                     placeholder="หรือวาง URL รูป..."
-                                    className="flex-1 min-w-[100px] text-[10px] px-2 py-0.5 bg-zinc-50 rounded border border-zinc-300"
+                                    className="flex-1 min-w-[100px] text-[10px] px-2 py-1 bg-slate-50 rounded border border-slate-200 focus:border-red-700 focus:outline-none"
                                     onBlur={(e) => {
                                       if (e.target.value.trim()) {
                                         handleUpdateOptionImage(qIdx, optIdx, e.target.value.trim());
@@ -871,30 +877,30 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                   {/* Explanation & Tip */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-black text-emerald-900 flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-amber-500" />
-                        <span>คำอธิบายเฉลย / แนวคิดวิทยาศาสตร์:</span>
+                      <label className="text-[11px] font-bold text-emerald-900 flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-emerald-600" />
+                        <span>คำอธิบายเฉลย / แนวคิดหลัก:</span>
                       </label>
                       <textarea
                         rows={2}
                         value={q.explanation}
                         onChange={(e) => handleUpdateExplanation(qIdx, e.target.value)}
                         placeholder="อธิบายเหตุผลว่าทำไมข้อนี้ถึงถูกต้อง..."
-                        className="w-full px-2.5 py-1.5 bg-emerald-50/50 rounded-xl border border-emerald-400 text-xs font-semibold focus:bg-white"
+                        className="w-full px-2.5 py-1.5 bg-white rounded-xl border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-medium text-slate-900"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-black text-sky-900 flex items-center gap-1">
-                        <HelpCircle className="w-3 h-3 text-sky-500" />
-                        <span>ทริกช่วยจำ / คำใบ้ (ไม่บังคับ):</span>
+                      <label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                        <HelpCircle className="w-3 h-3 text-slate-500" />
+                        <span>เทคนิคช่วยจำ / คำแนะนำเพิ่มเติม (ไม่บังคับ):</span>
                       </label>
                       <textarea
                         rows={2}
                         value={q.tip || ''}
                         onChange={(e) => handleUpdateTip(qIdx, e.target.value)}
                         placeholder="เทคนิคจำง่ายๆ สำหรับนักเรียน..."
-                        className="w-full px-2.5 py-1.5 bg-sky-50/50 rounded-xl border border-sky-400 text-xs font-semibold focus:bg-white"
+                        className="w-full px-2.5 py-1.5 bg-white rounded-xl border border-slate-200 focus:border-red-700 focus:outline-none text-xs font-medium text-slate-900"
                       />
                     </div>
                   </div>
@@ -906,15 +912,15 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
             <button
               type="button"
               onClick={handleAddQuestion}
-              className="w-full py-2.5 bg-amber-100 hover:bg-amber-200 text-zinc-950 font-black text-xs rounded-xl border-2 border-dashed border-zinc-900 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-xs rounded-xl border border-dashed border-slate-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
-              <Plus className="w-4 h-4" />
-              <span>+ เพิ่มข้อคำถามข้อต่อไป</span>
+              <Plus className="w-4 h-4 text-red-700" />
+              <span>เพิ่มข้อคำถามข้อต่อไป</span>
             </button>
           </div>
 
           {/* Footer Submit Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t-2 border-zinc-900">
+          <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-slate-200">
             {initialQuiz && onDelete && (
               <button
                 type="button"
@@ -922,7 +928,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
                   onClose();
                   onDelete(initialQuiz.id);
                 }}
-                className="mr-auto w-full sm:w-auto px-4 py-2.5 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs rounded-xl border border-rose-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-[1px_1px_0px_#000]"
+                className="mr-auto w-full sm:w-auto px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs rounded-xl border border-rose-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Trash2 className="w-4 h-4 text-rose-600" />
                 <span>ลบชุดข้อสอบนี้</span>
@@ -932,17 +938,17 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full sm:w-auto px-5 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold text-xs rounded-xl border border-zinc-400 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200 cursor-pointer transition-colors"
             >
               ยกเลิก
             </button>
 
             <button
               type="submit"
-              className="w-full sm:w-auto px-6 py-2.5 bg-amber-400 hover:bg-amber-500 text-zinc-950 font-black text-xs md:text-sm rounded-xl sketch-btn flex items-center justify-center gap-2 cursor-pointer shadow-[3px_3px_0px_#18181b]"
+              className="w-full sm:w-auto px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold text-xs md:text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
             >
               <CheckCircle className="w-4 h-4" />
-              <span>{initialQuiz ? '💾 บันทึกการแก้ไข' : '🚀 โพสต์ข้อสอบให้นักเรียนทำทันที'}</span>
+              <span>{initialQuiz ? 'บันทึกการแก้ไข' : 'เผยแพร่แบบทดสอบให้นักเรียนทำ'}</span>
             </button>
           </div>
         </form>

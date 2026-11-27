@@ -6,6 +6,7 @@
 // In-memory cache to eliminate repetitive synchronous JSON.parse / disk reads
 const memoryCache = new Map<string, unknown>();
 const pendingWrites = new Map<string, unknown>();
+const lastFlushedReferences = new Map<string, unknown>();
 let writeTimer: any = null;
 
 function flushPendingWrites() {
@@ -15,6 +16,7 @@ function flushPendingWrites() {
 
   for (const [key, value] of entries) {
     try {
+      lastFlushedReferences.set(key, value);
       const serialized = JSON.stringify(value);
       localStorage.setItem(key, serialized);
     } catch (error) {
@@ -24,10 +26,10 @@ function flushPendingWrites() {
           const pruned = value.map((item) => {
             if (typeof item === 'object' && item !== null) {
               const copy = { ...item };
-              if (typeof copy.attachmentData === 'string' && copy.attachmentData.length > 50000) {
+              if (typeof copy.attachmentData === 'string' && copy.attachmentData.length > 30000) {
                 copy.attachmentData = '';
               }
-              if (typeof copy.attachedFileData === 'string' && copy.attachedFileData.length > 50000) {
+              if (typeof copy.attachedFileData === 'string' && copy.attachedFileData.length > 30000) {
                 copy.attachedFileData = '';
               }
               return copy;
@@ -60,11 +62,13 @@ export function safeGetItem<T>(key: string, fallback: T): T {
     const raw = localStorage.getItem(key);
     if (!raw) {
       memoryCache.set(key, fallback);
+      lastFlushedReferences.set(key, fallback);
       return fallback;
     }
     const parsed = JSON.parse(raw);
     const result = parsed !== null && parsed !== undefined ? parsed : fallback;
     memoryCache.set(key, result);
+    lastFlushedReferences.set(key, result);
     return result;
   } catch (error) {
     console.warn(`[SafeStorage] Failed to read or parse key "${key}":`, error);
@@ -78,17 +82,37 @@ export function safeGetItem<T>(key: string, fallback: T): T {
  * Completely eliminates main-thread lag and freezing on mobile platforms (iOS & Android).
  */
 export function safeSetItem(key: string, value: unknown): boolean {
-  // 1. Immediately update fast memory cache
+  // 1. Check if identical reference has already been persisted - avoid redundant work
+  if (lastFlushedReferences.get(key) === value) {
+    memoryCache.set(key, value);
+    return true;
+  }
+
+  // 2. Immediately update fast memory cache
   memoryCache.set(key, value);
 
-  // 2. Queue write to disk without blocking the UI thread
+  // 3. Queue write to disk without blocking the UI thread
   pendingWrites.set(key, value);
 
-  if (writeTimer) clearTimeout(writeTimer);
-  writeTimer = setTimeout(() => {
+  if (writeTimer) {
+    if (typeof window !== 'undefined' && 'cancelIdleCallback' in window && typeof writeTimer === 'number') {
+      (window as any).cancelIdleCallback(writeTimer);
+    } else {
+      clearTimeout(writeTimer);
+    }
+    writeTimer = null;
+  }
+
+  const runFlush = () => {
     flushPendingWrites();
     writeTimer = null;
-  }, 120);
+  };
+
+  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    writeTimer = (window as any).requestIdleCallback(runFlush, { timeout: 350 });
+  } else {
+    writeTimer = setTimeout(runFlush, 150);
+  }
 
   return true;
 }

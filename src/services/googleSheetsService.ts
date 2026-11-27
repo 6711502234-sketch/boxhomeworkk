@@ -35,7 +35,7 @@ export const getGoogleSheetsConfig = (): GoogleSheetsConfig => {
     webAppUrl: '',
     spreadsheetUrl: '',
     autoSync: false,
-    sheetName: 'TaskHub_บันทึกคะแนน',
+    sheetName: 'JoyJourney_บันทึกคะแนน',
     lastSyncStatus: 'idle',
   };
 };
@@ -303,7 +303,7 @@ export const testGoogleSheetsConnection = async (
 
     return {
       success: true,
-      message: 'ทดสอบเชื่อมต่อ Google Apps Script สำเร็จ! Web App พร้อมรับข้อมูลจาก TaskHub แล้ว',
+      message: 'ทดสอบเชื่อมต่อ Google Apps Script สำเร็จ Web App พร้อมรับข้อมูลจาก JoyJourney แล้ว',
     };
   } catch (error: any) {
     return {
@@ -318,7 +318,7 @@ export const testGoogleSheetsConnection = async (
  */
 export const getGoogleAppsScriptTemplate = (): string => {
   return `// ========================================================
-// 📦 สคริปต์เชื่อมต่อ "TaskHub" กับ Google Sheets
+// สคริปต์เชื่อมต่อ "JoyJourney" กับ Google Sheets
 // วิธีติดตั้ง:
 // 1. เปิด Google Sheets ใหม่
 // 2. ไปที่เมนู "ส่วนขยาย" (Extensions) -> "Apps Script"
@@ -326,7 +326,7 @@ export const getGoogleAppsScriptTemplate = (): string => {
 // 4. กดปุ่ม "ทำให้ใช้งานได้" (Deploy) -> "การทำให้ใช้งานได้ใหม่" (New Deployment)
 // 5. เลือกประเภท: "เว็บแอป" (Web app)
 // 6. กำหนด "ผู้ที่มีสิทธิ์เข้าถึง" (Who has access) เป็น: "ทุกคน" (Anyone)
-// 7. คัดลอก URL เว็บแอปที่ได้ มาวางในแอพ TaskHub!
+// 7. คัดลอก URL เว็บแอปที่ได้ มาวางในระบบ JoyJourney
 // ========================================================
 
 function doPost(e) {
@@ -339,7 +339,7 @@ function doPost(e) {
     if (data.action === "ping") {
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
-        message: "เชื่อมต่อกับ Google Apps Script สำเร็จ! Web App พร้อมรับข้อมูลจาก TaskHub แล้ว"
+        message: "เชื่อมต่อกับ Google Apps Script สำเร็จ! Web App พร้อมรับข้อมูลจาก JoyJourney แล้ว"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -347,7 +347,7 @@ function doPost(e) {
     if (data.studentRecords && data.studentRecords.length > 0) {
       var sheet1 = ss.getSheetByName("สรุปคะแนนนักเรียน") || ss.insertSheet("สรุปคะแนนนักเรียน");
       sheet1.clear();
-      sheet1.appendRow(["รหัสนักเรียน", "ชื่อ-นามสกุล", "ชั้น/ห้อง", "เลขที่", "ดาวสะสม ⭐", "ส่งการบ้าน (ชิ้น)", "คะแนนการบ้าน", "ทำแบบทดสอบ (ครั้ง)", "คะแนนแบบทดสอบ"]);
+      sheet1.appendRow(["รหัสนักเรียน", "ชื่อ-นามสกุล", "ชั้น/ห้อง", "เลขที่", "ดาวสะสม", "ส่งการบ้าน (ชิ้น)", "คะแนนการบ้าน", "ทำแบบทดสอบ (ครั้ง)", "คะแนนแบบทดสอบ"]);
       sheet1.getRange(1, 1, 1, 9).setBackground("#FEF08A").setFontWeight("bold");
       sheet1.setFrozenRows(1);
       
@@ -437,7 +437,7 @@ function doPost(e) {
       sheet4.autoResizeColumns(1, 7);
     }
 
-    // 5. 🧑‍🎓 ชีตรายชื่อผู้สมัครนักเรียน (Student Registrations)
+    // 5. ชีตรายชื่อผู้สมัครนักเรียน (Student Registrations)
     if (data.studentRegistrations && data.studentRegistrations.length > 0) {
       var sheet5 = ss.getSheetByName("รายชื่อผู้สมัครนักเรียน") || ss.insertSheet("รายชื่อผู้สมัครนักเรียน");
       sheet5.clear();
@@ -482,7 +482,7 @@ function doPost(e) {
 function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: "online",
-    message: "Google Apps Script สำหรับ TaskHub พร้อมทำงานแล้ว!"
+    message: "Google Apps Script สำหรับ JoyJourney พร้อมทำงานแล้ว"
   })).setMimeType(ContentService.MimeType.JSON);
 }`;
 };

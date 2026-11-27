@@ -7,11 +7,19 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128;
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-@.]+$');
     }
 
     function incoming() {
       return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
     }
 
     // Connection health check
@@ -19,123 +27,182 @@ service cloud.firestore {
       allow get: if isValidId(docId);
     }
 
-    // User Profiles
+    // User Profiles (PII protected: users only read/write their own profile)
     match /users/{userId} {
-      allow get, list: if true;
-      allow create: if isValidId(userId)
-        && incoming().keys().hasAll(['name', 'role'])
+      allow get: if isSignedIn() && isValidId(userId)
+        && (userId == request.auth.uid || existing().uid == request.auth.uid || existing().googleEmail == request.auth.token.email);
+      allow list: if isSignedIn()
+        && (existing().uid == request.auth.uid || existing().googleEmail == request.auth.token.email);
+      allow create: if isSignedIn() && isValidId(userId)
+        && incoming().keys().hasAll(['id', 'name', 'role'])
+        && incoming().id is string && incoming().id.size() <= 128
         && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200
-        && incoming().role in ['student', 'teacher'];
-      allow update: if isValidId(userId)
-        && (!('role' in incoming()) || incoming().role in ['student', 'teacher'])
+        && incoming().role in ['student', 'teacher', 'admin']
+        && (!('uid' in incoming()) || incoming().uid == request.auth.uid);
+      allow update: if isSignedIn() && isValidId(userId)
+        && (userId == request.auth.uid || existing().uid == request.auth.uid || existing().googleEmail == request.auth.token.email)
+        && (!('role' in incoming()) || incoming().role in ['student', 'teacher', 'admin'])
         && (!('name' in incoming()) || (incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200));
-      allow delete: if isValidId(userId);
+      allow delete: if isSignedIn() && isValidId(userId)
+        && (userId == request.auth.uid || existing().uid == request.auth.uid);
+    }
+
+    // Classrooms created by Teachers
+    match /classrooms/{classroomId} {
+      allow get: if isSignedIn() && isValidId(classroomId);
+      allow list: if isSignedIn() && existing().teacherId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(classroomId)
+        && incoming().keys().hasAll(['id', 'code', 'name', 'subject', 'teacherId', 'teacherName'])
+        && incoming().id is string && incoming().id.size() <= 128
+        && incoming().code is string && incoming().code.size() >= 4 && incoming().code.size() <= 16
+        && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200
+        && incoming().subject is string && incoming().subject.size() >= 1 && incoming().subject.size() <= 150
+        && incoming().teacherId == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(classroomId)
+        && existing().teacherId == request.auth.uid
+        && (!('name' in incoming()) || (incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200))
+        && (!('subject' in incoming()) || (incoming().subject is string && incoming().subject.size() >= 1 && incoming().subject.size() <= 150));
+      allow delete: if isSignedIn() && isValidId(classroomId)
+        && existing().teacherId == request.auth.uid;
+    }
+
+    // Classroom Join Code Lookup (allows direct get() by 6-char code)
+    match /classroomCodes/{code} {
+      allow get: if isSignedIn() && isValidId(code);
+      allow list: if isSignedIn() && existing().teacherId == request.auth.uid;
+      allow create, update: if isSignedIn() && isValidId(code)
+        && incoming().keys().hasAll(['code', 'classroomId', 'teacherId'])
+        && incoming().code is string && incoming().code.size() >= 4 && incoming().code.size() <= 16
+        && incoming().classroomId is string && incoming().classroomId.size() <= 128
+        && incoming().teacherId == request.auth.uid;
+      allow delete: if isSignedIn() && isValidId(code)
+        && existing().teacherId == request.auth.uid;
+    }
+
+    // Classroom Student Memberships
+    match /classroomMembers/{memberId} {
+      allow get: if isSignedIn() && isValidId(memberId)
+        && (existing().studentId == request.auth.uid || existing().teacherId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (existing().studentId == request.auth.uid || existing().teacherId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(memberId)
+        && incoming().keys().hasAll(['id', 'classroomId', 'studentId', 'studentName'])
+        && incoming().id is string && incoming().id.size() <= 128
+        && incoming().classroomId is string && incoming().classroomId.size() <= 128
+        && incoming().studentId is string && incoming().studentId.size() <= 128
+        && (incoming().studentId == request.auth.uid || incoming().teacherId == request.auth.uid)
+        && incoming().studentName is string && incoming().studentName.size() >= 1 && incoming().studentName.size() <= 200;
+      allow update: if isSignedIn() && isValidId(memberId)
+        && (existing().studentId == request.auth.uid || existing().teacherId == request.auth.uid)
+        && (!('studentName' in incoming()) || (incoming().studentName is string && incoming().studentName.size() >= 1 && incoming().studentName.size() <= 200));
+      allow delete: if isSignedIn() && isValidId(memberId)
+        && (existing().studentId == request.auth.uid || existing().teacherId == request.auth.uid);
     }
 
     // Classroom Assignment Tasks
     match /assignmentTasks/{taskId} {
-      allow get, list: if true;
-      allow create: if isValidId(taskId)
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(taskId)
         && incoming().keys().hasAll(['id', 'title', 'subject'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500
         && incoming().subject is string && incoming().subject.size() <= 200;
-      allow update: if isValidId(taskId)
+      allow update: if isSignedIn() && isValidId(taskId)
         && (!('title' in incoming()) || (incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500))
         && (!('subject' in incoming()) || (incoming().subject is string && incoming().subject.size() <= 200));
-      allow delete: if isValidId(taskId);
+      allow delete: if isSignedIn() && isValidId(taskId);
     }
 
     // Student Homework Submissions
     match /homeworks/{homeworkId} {
-      allow get, list: if true;
-      allow create: if isValidId(homeworkId)
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(homeworkId)
         && incoming().keys().hasAll(['id', 'title', 'studentId', 'status'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500
         && incoming().studentId is string && incoming().studentId.size() <= 128
         && incoming().status in ['pending', 'reviewed', 'needs_fix', 'graded'];
-      allow update: if isValidId(homeworkId)
+      allow update: if isSignedIn() && isValidId(homeworkId)
         && (!('title' in incoming()) || (incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500))
         && (!('status' in incoming()) || incoming().status in ['pending', 'reviewed', 'needs_fix', 'graded']);
-      allow delete: if isValidId(homeworkId);
+      allow delete: if isSignedIn() && isValidId(homeworkId);
     }
 
     // Student Reflection / Teacher Evaluations
     match /evaluations/{evaluationId} {
-      allow get, list: if true;
-      allow create: if isValidId(evaluationId)
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(evaluationId)
         && incoming().keys().hasAll(['id', 'studentId', 'ratingStars'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().studentId is string && incoming().studentId.size() <= 128
         && incoming().ratingStars is number && incoming().ratingStars >= 1 && incoming().ratingStars <= 5;
-      allow update: if isValidId(evaluationId)
+      allow update: if isSignedIn() && isValidId(evaluationId)
         && (!('ratingStars' in incoming()) || (incoming().ratingStars is number && incoming().ratingStars >= 1 && incoming().ratingStars <= 5));
-      allow delete: if isValidId(evaluationId);
+      allow delete: if isSignedIn() && isValidId(evaluationId);
     }
 
     // Teacher Reflection Topics
     match /reflectionTopics/{topicId} {
-      allow get, list: if true;
-      allow create: if isValidId(topicId)
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(topicId)
         && incoming().keys().hasAll(['id', 'title'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500;
-      allow update: if isValidId(topicId)
+      allow update: if isSignedIn() && isValidId(topicId)
         && (!('title' in incoming()) || (incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500));
-      allow delete: if isValidId(topicId);
+      allow delete: if isSignedIn() && isValidId(topicId);
     }
 
     // Student Roster & Progress Records
     match /studentRecords/{recordId} {
-      allow get, list: if true;
-      allow create: if isValidId(recordId)
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(recordId)
         && incoming().keys().hasAll(['id', 'name', 'classRoom'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200
         && incoming().classRoom is string && incoming().classRoom.size() <= 200;
-      allow update: if isValidId(recordId)
+      allow update: if isSignedIn() && isValidId(recordId)
         && (!('name' in incoming()) || (incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200))
         && (!('classRoom' in incoming()) || (incoming().classRoom is string && incoming().classRoom.size() <= 200));
-      allow delete: if isValidId(recordId);
+      allow delete: if isSignedIn() && isValidId(recordId);
     }
 
     // Quiz / Exam Scores
     match /examScores/{scoreId} {
-      allow get, list: if true;
-      allow create: if isValidId(scoreId)
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(scoreId)
         && incoming().keys().hasAll(['id', 'studentId', 'lessonId', 'score'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().studentId is string && incoming().studentId.size() <= 128
         && incoming().lessonId is string && incoming().lessonId.size() <= 128
         && incoming().score is number && incoming().score >= 0;
-      allow update: if isValidId(scoreId)
+      allow update: if isSignedIn() && isValidId(scoreId)
         && (!('score' in incoming()) || (incoming().score is number && incoming().score >= 0));
-      allow delete: if isValidId(scoreId);
+      allow delete: if isSignedIn() && isValidId(scoreId);
     }
 
     // Quiz Lessons
     match /quizLessons/{lessonId} {
-      allow get, list: if true;
-      allow create: if isValidId(lessonId)
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(lessonId)
         && incoming().keys().hasAll(['id', 'title'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500;
-      allow update: if isValidId(lessonId)
+      allow update: if isSignedIn() && isValidId(lessonId)
         && (!('title' in incoming()) || (incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 500));
-      allow delete: if isValidId(lessonId);
+      allow delete: if isSignedIn() && isValidId(lessonId);
     }
 
-    // Live Reflection Whiteboard Sessions
+    // Live Reflection Discussion Sessions
     match /whiteboardSessions/{sessionId} {
-      allow get, list: if true;
-      allow create, update, delete: if isValidId(sessionId);
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn() && isValidId(sessionId);
     }
 
-    // Live Reflection Whiteboard Messages
+    // Live Reflection Discussion Messages
     match /whiteboardMessages/{messageId} {
-      allow get, list: if true;
-      allow create, update, delete: if isValidId(messageId);
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn() && isValidId(messageId);
     }
   }
 }

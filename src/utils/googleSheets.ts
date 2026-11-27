@@ -1,7 +1,7 @@
 import { ExamScore } from '../types';
 
 export const APPS_SCRIPT_TEMPLATE = `/**
- * Google Apps Script สำหรับรับคะแนนจาก "TaskHub & แบบทดสอบ ม.3"
+ * Google Apps Script สำหรับรับคะแนนจาก "JoyJourney & ระบบประเมินผล"
  * บันทึกลงใน Google Sheets อัตโนมัติ
  */
 
@@ -21,7 +21,7 @@ function doPost(e) {
         "คะแนนที่ได้",
         "คะแนนเต็ม",
         "ร้อยละ (%)",
-        "ดาวที่ได้รับ (⭐)"
+        "ดาวที่ได้รับ"
       ]);
       sheet.getRange(1, 1, 1, 10).setFontWeight("bold").setBackground("#fef3c7");
     }

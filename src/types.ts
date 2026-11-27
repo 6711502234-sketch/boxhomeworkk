@@ -106,6 +106,11 @@ export interface WhiteboardSession {
   imageUrl?: string; // Optional attached picture
   createdAt: string;
   endedAt?: string;
+  ratings?: Record<string, number>; // studentId -> stars (1 to 5)
+  averageRating?: number;
+  totalRatingsCount?: number;
+  totalRatings?: number;
+  ratingFeedbacks?: Record<string, { stars: number; studentName?: string; ratedAt?: string }>;
 }
 
 export interface WhiteboardMessage {
@@ -255,6 +260,11 @@ export interface StudentRecord {
   quizScores: Record<string, number>;
   quizCompletedCount?: number;
   totalQuizScore?: number;
+  homeworkScore?: number;
+  examScore?: number;
+  studentRatingScore?: number;
+  totalGradeScore?: number;
+  finalGrade?: string;
   registeredAt?: string;
 }
 
@@ -281,6 +291,8 @@ export interface TeacherRegistrationRecord {
 
 export type ActiveTab =
   | 'homework'
+  | 'calendar'
+  | 'random'
   | 'quiz'
   | 'scorebook'
   | 'reflection'

@@ -154,31 +154,28 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
     user.role === 'teacher' ? TEACHER_DOODLE_AVATARS : STUDENT_DOODLE_AVATARS;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-950/65 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="relative w-full max-w-xl bg-white sketch-border-lg rounded-[26px_18px_24px_18px] p-5 sm:p-7 shadow-[8px_8px_0px_#18181b] max-h-[92vh] overflow-y-auto">
-        {/* Washi Tape */}
-        <div className="washi-tape -top-3.5 left-1/2 -translate-x-1/2 bg-pink-300 rotate-[-1deg]" />
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="relative w-full max-w-xl bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xl max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-950 border border-zinc-300 cursor-pointer transition-colors"
+          className="absolute top-4 right-4 p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 cursor-pointer transition-colors"
           title="ปิดหน้าต่าง"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-zinc-900 shadow-[2px_2px_0px_#000] flex items-center justify-center text-zinc-950 shrink-0">
+        <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-200">
+          <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-700 shrink-0">
             <User className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight">
-              Profile
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              ข้อมูลโปรไฟล์ (Profile)
             </h2>
-            <p className="text-xs font-bold text-zinc-500">
+            <p className="text-xs font-medium text-slate-500">
               {user.role === 'student' ? 'จัดการรูปภาพและข้อมูลโปรไฟล์นักเรียน' : 'จัดการรูปภาพและข้อมูลโปรไฟล์คุณครู'}
             </p>
           </div>
@@ -186,7 +183,7 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
 
         <form onSubmit={handleSave} className="space-y-5">
           {/* Large Centered Profile Picture with Interactive Change Controls */}
-          <div className="p-5 bg-[#FFFDF5] rounded-2xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181b] flex flex-col items-center justify-center text-center">
+          <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center">
             {/* Hidden File Input */}
             <input
               type="file"
@@ -205,15 +202,15 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
               }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
-              className={`relative group cursor-pointer transition-all ${
+              className={`relative group cursor-pointer transition-transform ${
                 isDragging ? 'scale-105' : 'hover:scale-[1.02]'
               }`}
               title="คลิกเพื่อเปลี่ยนรูปภาพ Profile"
             >
               <div
-                className={`w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 ${
-                  isDragging ? 'border-amber-500 bg-amber-100' : 'border-zinc-900 bg-amber-50'
-                } overflow-hidden shadow-[5px_5px_0px_#18181b] flex items-center justify-center transition-colors`}
+                className={`w-36 h-36 sm:w-44 sm:h-44 rounded-full border-2 ${
+                  isDragging ? 'border-red-600 bg-red-50' : 'border-slate-300 bg-white'
+                } overflow-hidden shadow-md flex items-center justify-center transition-colors`}
               >
                 <AvatarDisplay
                   avatar={selectedAvatar}
@@ -222,7 +219,7 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
               </div>
 
               {/* Hover Dark Overlay with Camera Prompt */}
-              <div className="absolute inset-0 rounded-full bg-zinc-950/45 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white font-black text-xs sm:text-sm transition-opacity pointer-events-none gap-1">
+              <div className="absolute inset-0 rounded-full bg-slate-900/50 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white font-semibold text-xs sm:text-sm transition-opacity pointer-events-none gap-1">
                 <Camera className="w-7 h-7 drop-shadow-sm" />
                 <span className="drop-shadow-sm">เปลี่ยนรูปภาพ</span>
               </div>
@@ -234,17 +231,17 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
-                className="absolute bottom-1 right-1 w-11 h-11 rounded-full bg-amber-400 hover:bg-amber-300 border-2 border-zinc-900 flex items-center justify-center text-zinc-900 shadow-[2px_2px_0px_#000] cursor-pointer transition-transform hover:scale-110 active:scale-95"
+                className="absolute bottom-1 right-1 w-10 h-10 rounded-full bg-red-700 hover:bg-red-800 border-2 border-white flex items-center justify-center text-white shadow-md cursor-pointer transition-colors"
                 title="เลือกรูปภาพใหม่"
               >
-                <Camera className="w-5 h-5" />
+                <Camera className="w-4 h-4" />
               </button>
             </div>
 
             {/* Upload Error Banner if any */}
             {uploadError && (
-              <div className="mt-3 p-2.5 bg-rose-50 border border-rose-300 rounded-xl text-rose-700 text-xs font-bold flex items-center gap-1.5">
-                ⚠️ {uploadError}
+              <div className="mt-3 p-2.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-1.5">
+                <span>{uploadError}</span>
               </div>
             )}
 
@@ -253,7 +250,7 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 bg-amber-300 hover:bg-amber-400 text-zinc-950 text-xs font-black rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer transition-all active:translate-y-0.5"
+                className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>เปลี่ยนรูปภาพ (อัปโหลด)</span>
@@ -262,24 +259,24 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab(activeTab === 'doodle' ? 'upload' : 'doodle')}
-                className={`px-3.5 py-2 text-xs font-black rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer transition-all ${
+                className={`px-3.5 py-2 text-xs font-semibold rounded-xl border flex items-center gap-1.5 cursor-pointer transition-colors ${
                   activeTab === 'doodle'
-                    ? 'bg-pink-300 text-zinc-950'
-                    : 'bg-white hover:bg-zinc-100 text-zinc-800'
+                    ? 'bg-red-50 border-red-300 text-red-700'
+                    : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{activeTab === 'doodle' ? 'ซ่อนตัวเลือกตัวการ์ตูน' : 'เลือกตัวการ์ตูน'}</span>
+                <span>{activeTab === 'doodle' ? 'ซ่อนสัญลักษณ์ประจำตัว' : 'เลือกสัญลักษณ์ประจำตัว'}</span>
               </button>
 
               {isCustomImage && (
                 <button
                   type="button"
                   onClick={handleDeleteAvatar}
-                  className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-black rounded-xl border border-rose-300 flex items-center gap-1 cursor-pointer transition-colors"
+                  className="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-xl border border-red-200 flex items-center gap-1 cursor-pointer transition-colors"
                   title="ลบรูปภาพที่อัปโหลด"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                  <Trash2 className="w-3.5 h-3.5 text-red-600" />
                   <span>ลบรูป</span>
                 </button>
               )}
@@ -287,11 +284,11 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
 
             {/* Optional Collapsible Character Grid */}
             {activeTab === 'doodle' && (
-              <div className="w-full mt-4 pt-4 border-t border-zinc-200 text-left">
-                <span className="text-xs font-black text-zinc-700 block mb-2">
-                  คลิกเพื่อเลือกตัวการ์ตูน:
+              <div className="w-full mt-4 pt-4 border-t border-slate-200 text-left">
+                <span className="text-xs font-semibold text-slate-700 block mb-2">
+                  คลิกเพื่อเลือกสัญลักษณ์ประจำตัว:
                 </span>
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-52 overflow-y-auto p-1.5 bg-zinc-50 rounded-xl border border-zinc-300">
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-52 overflow-y-auto p-2 bg-white rounded-xl border border-slate-200">
                   {avatarChoices.map((item) => {
                     const isSelected = selectedAvatar === item.id;
                     const IconComp = item.component;
@@ -303,19 +300,19 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
                           setSelectedAvatar(item.id);
                           triggerStarBurst();
                         }}
-                        className={`p-2 rounded-2xl border-2 flex flex-col items-center justify-center transition-all cursor-pointer ${
+                        className={`p-2 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-amber-300 border-zinc-900 shadow-[2px_2px_0px_#000] scale-105'
-                            : 'bg-white border-zinc-300 hover:bg-amber-50 hover:border-zinc-700'
+                            ? 'bg-red-50 border-red-700 ring-2 ring-red-200'
+                            : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300'
                         }`}
                         title={item.name}
                       >
                         <IconComp className="w-9 h-9" />
-                        <span className="text-[10px] font-bold text-zinc-800 mt-1 truncate max-w-full">
+                        <span className="text-[10px] font-medium text-slate-700 mt-1 truncate max-w-full">
                           {item.name}
                         </span>
                         {isSelected && (
-                          <span className="mt-0.5 text-[9px] font-black bg-zinc-900 text-white px-1.5 rounded-full">
+                          <span className="mt-0.5 text-[9px] font-semibold bg-red-700 text-white px-1.5 rounded-full">
                             เลือกแล้ว
                           </span>
                         )}
@@ -328,22 +325,22 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
           </div>
 
           {/* Quick Profile Info Edit (Display Name, Room, No.) */}
-          <div className="p-3.5 bg-zinc-50 rounded-2xl border border-zinc-300 space-y-3">
-            <span className="text-xs font-black text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-zinc-500" />
+          <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-red-700" />
               <span>ข้อมูลประจำตัวในบัญชี:</span>
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div className="sm:col-span-1">
-                <label className="block text-[11px] font-black text-zinc-700 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                   ชื่อที่แสดง:
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full bg-white p-2 rounded-xl sketch-input text-xs font-semibold text-zinc-900"
+                  className="w-full bg-white p-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                   placeholder="ชื่อ-นามสกุล"
                 />
               </div>
@@ -351,7 +348,7 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
               {user.role === 'student' ? (
                 <>
                   <div>
-                    <label className="block text-[11px] font-black text-zinc-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                       ห้องเรียน:
                     </label>
                     <input
@@ -359,7 +356,7 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
                       list="edit-room-list"
                       value={classRoom}
                       onChange={(e) => setClassRoom(e.target.value)}
-                      className="w-full bg-white p-2 rounded-xl sketch-input text-xs font-semibold text-zinc-900"
+                      className="w-full bg-white p-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                       placeholder="ห้อง 1"
                     />
                     <datalist id="edit-room-list">
@@ -372,28 +369,28 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-black text-zinc-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                       เลขที่:
                     </label>
                     <input
                       type="text"
                       value={studentNo}
                       onChange={(e) => setStudentNo(e.target.value)}
-                      className="w-full bg-white p-2 rounded-xl sketch-input text-xs font-semibold text-zinc-900"
+                      className="w-full bg-white p-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                       placeholder="01"
                     />
                   </div>
                 </>
               ) : (
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-black text-zinc-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                     กลุ่มสาระ / วิชา:
                   </label>
                   <input
                     type="text"
                     value={classRoom}
                     onChange={(e) => setClassRoom(e.target.value)}
-                    className="w-full bg-white p-2 rounded-xl sketch-input text-xs font-semibold text-zinc-900"
+                    className="w-full bg-white p-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-xs font-medium text-slate-900"
                     placeholder="เช่น วิทยาศาสตร์และเทคโนโลยี"
                   />
                 </div>
@@ -402,17 +399,17 @@ export const ProfilePictureModal: React.FC<ProfilePictureModalProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-black cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold cursor-pointer transition-colors"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-500 text-zinc-950 text-sm font-black sketch-btn flex items-center gap-2 cursor-pointer shadow-[3px_3px_0px_#000]"
+              className="px-6 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-sm transition-colors"
             >
               <Save className="w-4 h-4" />
               <span>บันทึกรูปภาพและข้อมูล</span>
