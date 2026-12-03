@@ -275,14 +275,14 @@ export const ScorebookView: React.FC<ScorebookViewProps> = ({
               <div>
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                    3. สมุดคะแนน (สามารถให้สติกเกอร์กับนักเรียนได้)
+                    สมุดบันทึกคะแนนและประเมินผล
                   </h2>
                   <span className="bg-red-50 text-red-700 font-semibold text-xs px-2.5 py-0.5 rounded-md border border-red-200">
                     ครูผู้สอน
                   </span>
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 mt-1">
-                  ตรวจสอบและกรอกคะแนนนักเรียนรายบุคคล พร้อมมอบสติกเกอร์เกียรติยศและดาวพิเศษ
+                  ตรวจสอบและบันทึกคะแนนรายบุคคล พร้อมออกบันทึกคำชมเชยและเกียรติบัตรผลงานดีเด่น
                 </p>
               </div>
             </div>
@@ -317,8 +317,8 @@ export const ScorebookView: React.FC<ScorebookViewProps> = ({
                 }}
                 className="px-4 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold text-sm rounded-xl flex items-center gap-2 cursor-pointer shadow-sm transition-colors shrink-0"
               >
-                <Gift className="w-4 h-4" />
-                <span>มอบสติกเกอร์ให้นักเรียน</span>
+                <Award className="w-4 h-4" />
+                <span>บันทึกคะแนนพิเศษ / เกียรติบัตร</span>
               </button>
             </div>
           </div>

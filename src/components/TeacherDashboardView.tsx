@@ -886,7 +886,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-red-50 text-red-700 rounded-md border border-red-200 text-xs font-semibold mb-2">
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>3. แดชบอร์ดดูความก้าวหน้า & สมรรถนะของนักเรียน</span>
+            <span>รายงานวิเคราะห์สมรรถนะและผลสัมฤทธิ์</span>
           </div>
           <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
             แดชบอร์ดวิเคราะห์สมรรถนะและความก้าวหน้าผู้เรียน

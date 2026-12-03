@@ -542,9 +542,7 @@ export const TeacherEvaluationView: React.FC<TeacherEvaluationViewProps> = ({
             <div>
               <div className="flex items-center gap-2.5">
                 <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                  {isTeacher
-                    ? '4. มุมสะท้อนความคิด: ครูโพสต์คำถาม & ตอบกลับนักเรียน'
-                    : '4. มุมสะท้อนความคิด'}
+                  กระดานสนทนาและประเมินการเรียนรู้
                 </h2>
                 {isTeacher && (
                   <span className="bg-red-50 text-red-700 font-semibold text-xs px-2.5 py-0.5 rounded-md border border-red-200">

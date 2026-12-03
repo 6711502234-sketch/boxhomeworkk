@@ -31,7 +31,9 @@ export interface UserProfile {
   usernameOrEmail?: string; // e.g. "6711502234@chandra.ac.th" or username
   password?: string; // password for admin / user accounts
   phone?: string; // contact phone number
+  schoolName?: string; // school or organization name
   department?: string; // department / division
+  onboardingCompleted?: boolean; // whether initial profile form has been completed
 }
 
 export type HomeworkStatus = 'pending' | 'reviewed' | 'needs_fix' | 'graded';
@@ -48,6 +50,7 @@ export interface AssignmentTask {
   subject: string;
   description: string;
   targetClass: string; // e.g. "ทุกห้อง", "ห้อง 1", "ห้อง 2"
+  academicTerm?: string; // e.g. "เทอม 1/2569", "เทอม 2/2569"
   maxScore: number; // e.g. 10, 20, 100
   dueDate: string; // e.g. "15 ก.ย. 2569"
   createdAt: string;
@@ -289,9 +292,108 @@ export interface TeacherRegistrationRecord {
   email: string;
 }
 
+export interface SubjectScore {
+  id: string;
+  subject: string;
+  title: string;
+  category?: string;
+  score: number;
+  maxScore: number;
+  studentId: string;
+  studentName: string;
+  studentCode?: string;
+  studentClass: string;
+  studentNo?: string;
+  teacherId: string;
+  teacherName: string;
+  note?: string;
+  recordedAt: string;
+  updatedAt?: string;
+}
+
+export type AssessmentDomain = 'knowledge' | 'skill' | 'affective';
+
+export interface AssessmentCriterion {
+  id: string;
+  domain: AssessmentDomain;
+  title: string;
+  maxScore?: number; // Default 4 for legacy rubric; customizable per criterion (e.g. 5, 10, 20)
+  level4Desc: string;
+  level3Desc: string;
+  level2Desc: string;
+  level1Desc: string;
+}
+
+export interface AssessmentPlan {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  planTitle: string;
+  unitName?: string;
+  lessonTopic?: string;
+  subject: string;
+  targetClass: string;
+  academicTerm: string;
+  objectiveK?: string;
+  objectiveP?: string;
+  objectiveA?: string;
+  learningIndicator?: string;
+  knowledgeCriteria?: AssessmentCriterion[];
+  skillCriteria: AssessmentCriterion[];
+  affectiveCriteria: AssessmentCriterion[];
+  passingPercent: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StudentAssessmentRecord {
+  id: string;
+  planId: string;
+  teacherId: string;
+  studentId: string;
+  studentName: string;
+  studentNo?: string;
+  studentClass: string;
+  knowledgeScores?: Record<string, number>;
+  skillScores: Record<string, number>;
+  affectiveScores: Record<string, number>;
+  knowledgeTotal?: number;
+  knowledgeMax?: number;
+  skillTotal: number;
+  skillMax: number;
+  affectiveTotal: number;
+  affectiveMax: number;
+  overallLevel: 'ดีมาก' | 'ดี' | 'ผ่าน' | 'ไม่ผ่าน';
+  passed: boolean;
+  teacherNote?: string;
+  evaluatedAt: string;
+  updatedAt: string;
+}
+
+export interface TeachingSchedule {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  subject: string;
+  topic?: string;
+  targetClass: string;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:MM
+  endTime: string; // HH:MM
+  durationMinutes?: number;
+  periodLabel?: string;
+  academicTerm: string;
+  autoArranged?: boolean;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type ActiveTab =
   | 'homework'
   | 'calendar'
+  | 'grades'
+  | 'assessment'
   | 'random'
   | 'quiz'
   | 'scorebook'
@@ -302,11 +404,6 @@ export type ActiveTab =
   | 'admin_users'
   | 'admin_homework'
   | 'admin_tasks'
-  | 'admin_quizzes'
-  | 'admin_exam_scores'
-  | 'admin_scorebook'
-  | 'admin_gradebook'
-  | 'admin_reflections'
-  | 'admin_presets'
+  | 'admin_assessments'
   | 'admin_reports'
   | 'admin_profile';

@@ -22,29 +22,46 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == '6711502234@chandra.ac.th';
+    }
+
     // Connection health check
     match /test/{docId} {
       allow get: if isValidId(docId);
     }
 
-    // User Profiles (PII protected: users only read/write their own profile)
+    // User Profiles (PII protected: users only read/write their own profile; verified admin manages directory)
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId)
-        && (userId == request.auth.uid || existing().uid == request.auth.uid || existing().googleEmail == request.auth.token.email);
+        && (isAdminEmail()
+          || userId == request.auth.uid
+          || existing().uid == request.auth.uid
+          || (request.auth.token.email_verified == true && existing().googleEmail == request.auth.token.email));
       allow list: if isSignedIn()
-        && (existing().uid == request.auth.uid || existing().googleEmail == request.auth.token.email);
+        && (isAdminEmail()
+          || existing().uid == request.auth.uid
+          || (request.auth.token.email_verified == true && existing().googleEmail == request.auth.token.email));
       allow create: if isSignedIn() && isValidId(userId)
         && incoming().keys().hasAll(['id', 'name', 'role'])
         && incoming().id is string && incoming().id.size() <= 128
         && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200
         && incoming().role in ['student', 'teacher', 'admin']
-        && (!('uid' in incoming()) || incoming().uid == request.auth.uid);
+        && (isAdminEmail() || !('uid' in incoming()) || incoming().uid == request.auth.uid);
       allow update: if isSignedIn() && isValidId(userId)
-        && (userId == request.auth.uid || existing().uid == request.auth.uid || existing().googleEmail == request.auth.token.email)
+        && (isAdminEmail()
+          || userId == request.auth.uid
+          || existing().uid == request.auth.uid
+          || (request.auth.token.email_verified == true && existing().googleEmail == request.auth.token.email))
         && (!('role' in incoming()) || incoming().role in ['student', 'teacher', 'admin'])
         && (!('name' in incoming()) || (incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 200));
       allow delete: if isSignedIn() && isValidId(userId)
-        && (userId == request.auth.uid || existing().uid == request.auth.uid);
+        && (isAdminEmail()
+          || userId == request.auth.uid
+          || existing().uid == request.auth.uid
+          || (request.auth.token.email_verified == true && existing().googleEmail == request.auth.token.email));
     }
 
     // Classrooms created by Teachers
@@ -203,6 +220,153 @@ service cloud.firestore {
     match /whiteboardMessages/{messageId} {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isSignedIn() && isValidId(messageId);
+    }
+
+    // Teacher-Managed Accumulated Subject Scores
+    match /subjectScores/{scoreId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(scoreId)
+        && incoming().keys().hasAll(['id', 'subject', 'title', 'score', 'maxScore', 'studentId', 'studentName', 'teacherId'])
+        && incoming().id is string && incoming().id.size() <= 128
+        && incoming().subject is string && incoming().subject.size() >= 1 && incoming().subject.size() <= 200
+        && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 300
+        && incoming().score is number && incoming().score >= 0
+        && incoming().maxScore is number && incoming().maxScore > 0
+        && incoming().studentId is string && incoming().studentId.size() <= 128
+        && incoming().studentName is string && incoming().studentName.size() >= 1 && incoming().studentName.size() <= 200
+        && incoming().teacherId is string && incoming().teacherId.size() <= 128;
+      allow update: if isSignedIn() && isValidId(scoreId)
+        && (!('subject' in incoming()) || (incoming().subject is string && incoming().subject.size() >= 1 && incoming().subject.size() <= 200))
+        && (!('title' in incoming()) || (incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 300))
+        && (!('score' in incoming()) || (incoming().score is number && incoming().score >= 0))
+        && (!('maxScore' in incoming()) || (incoming().maxScore is number && incoming().maxScore > 0))
+        && (!('studentName' in incoming()) || (incoming().studentName is string && incoming().studentName.size() >= 1 && incoming().studentName.size() <= 200));
+      allow delete: if isSignedIn() && isValidId(scoreId);
+    }
+
+    function isValidAssessmentPlan(data) {
+      return data.keys().hasAll(['id', 'teacherId', 'planTitle', 'subject', 'targetClass', 'academicTerm'])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'teacherName', 'planTitle', 'unitName', 'lessonTopic', 'subject',
+          'targetClass', 'academicTerm', 'objectiveK', 'objectiveP', 'objectiveA',
+          'learningIndicator', 'knowledgeCriteria', 'skillCriteria', 'affectiveCriteria',
+          'passingPercent', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.teacherId is string && data.teacherId.size() >= 1 && data.teacherId.size() <= 128
+        && data.planTitle is string && data.planTitle.size() >= 1 && data.planTitle.size() <= 300
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200
+        && data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 100
+        && data.academicTerm is string && data.academicTerm.size() >= 1 && data.academicTerm.size() <= 80
+        && (!('teacherName' in data) || (data.teacherName is string && data.teacherName.size() <= 200))
+        && (!('unitName' in data) || (data.unitName is string && data.unitName.size() <= 300))
+        && (!('lessonTopic' in data) || (data.lessonTopic is string && data.lessonTopic.size() <= 300))
+        && (!('objectiveK' in data) || (data.objectiveK is string && data.objectiveK.size() <= 2000))
+        && (!('objectiveP' in data) || (data.objectiveP is string && data.objectiveP.size() <= 2000))
+        && (!('objectiveA' in data) || (data.objectiveA is string && data.objectiveA.size() <= 2000))
+        && (!('learningIndicator' in data) || (data.learningIndicator is string && data.learningIndicator.size() <= 2000))
+        && (!('knowledgeCriteria' in data) || (data.knowledgeCriteria is list && data.knowledgeCriteria.size() <= 12))
+        && (!('skillCriteria' in data) || (data.skillCriteria is list && data.skillCriteria.size() <= 12))
+        && (!('affectiveCriteria' in data) || (data.affectiveCriteria is list && data.affectiveCriteria.size() <= 12))
+        && (!('passingPercent' in data) || (data.passingPercent is number && data.passingPercent >= 0 && data.passingPercent <= 100))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 80))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 80));
+    }
+
+    // Teacher Lesson Plan Rubric Templates (Knowledge, Skill & Affective)
+    match /assessmentPlans/{planId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(planId) && isValidAssessmentPlan(incoming());
+      allow update: if isSignedIn() && isValidId(planId) && isValidAssessmentPlan(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'teacherName', 'planTitle', 'unitName', 'lessonTopic', 'subject', 'targetClass',
+          'academicTerm', 'objectiveK', 'objectiveP', 'objectiveA', 'learningIndicator',
+          'knowledgeCriteria', 'skillCriteria', 'affectiveCriteria', 'passingPercent', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(planId);
+    }
+
+    function isValidStudentAssessment(data) {
+      return data.keys().hasAll(['id', 'planId', 'teacherId', 'studentId', 'studentName', 'studentClass'])
+        && data.keys().hasOnly([
+          'id', 'planId', 'teacherId', 'studentId', 'studentName', 'studentNo',
+          'studentClass', 'knowledgeScores', 'skillScores', 'affectiveScores',
+          'knowledgeTotal', 'knowledgeMax', 'skillTotal', 'skillMax',
+          'affectiveTotal', 'affectiveMax', 'overallLevel', 'passed', 'teacherNote',
+          'evaluatedAt', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.planId is string && data.planId.size() >= 1 && data.planId.size() <= 128
+        && data.teacherId is string && data.teacherId.size() >= 1 && data.teacherId.size() <= 128
+        && data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 200
+        && data.studentClass is string && data.studentClass.size() <= 100
+        && (!('studentNo' in data) || (data.studentNo is string && data.studentNo.size() <= 30))
+        && (!('knowledgeScores' in data) || data.knowledgeScores is map)
+        && (!('skillScores' in data) || data.skillScores is map)
+        && (!('affectiveScores' in data) || data.affectiveScores is map)
+        && (!('knowledgeTotal' in data) || (data.knowledgeTotal is number && data.knowledgeTotal >= 0))
+        && (!('knowledgeMax' in data) || (data.knowledgeMax is number && data.knowledgeMax >= 0))
+        && (!('skillTotal' in data) || (data.skillTotal is number && data.skillTotal >= 0))
+        && (!('skillMax' in data) || (data.skillMax is number && data.skillMax >= 0))
+        && (!('affectiveTotal' in data) || (data.affectiveTotal is number && data.affectiveTotal >= 0))
+        && (!('affectiveMax' in data) || (data.affectiveMax is number && data.affectiveMax >= 0))
+        && (!('overallLevel' in data) || data.overallLevel in ['ดีมาก', 'ดี', 'ผ่าน', 'ไม่ผ่าน'])
+        && (!('passed' in data) || data.passed is bool)
+        && (!('teacherNote' in data) || (data.teacherNote is string && data.teacherNote.size() <= 1000))
+        && (!('evaluatedAt' in data) || (data.evaluatedAt is string && data.evaluatedAt.size() <= 80))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 80));
+    }
+
+    // Individual Student Knowledge, Skill & Affective Evaluation Records
+    match /studentAssessments/{recordId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(recordId) && isValidStudentAssessment(incoming());
+      allow update: if isSignedIn() && isValidId(recordId) && isValidStudentAssessment(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'studentNo', 'studentClass', 'knowledgeScores', 'skillScores',
+          'affectiveScores', 'knowledgeTotal', 'knowledgeMax', 'skillTotal', 'skillMax',
+          'affectiveTotal', 'affectiveMax', 'overallLevel', 'passed', 'teacherNote',
+          'evaluatedAt', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(recordId);
+    }
+
+    function isValidTeachingSchedule(data) {
+      return data.keys().hasAll(['id', 'teacherId', 'subject', 'targetClass', 'date', 'startTime', 'endTime', 'academicTerm'])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'teacherName', 'subject', 'topic', 'targetClass',
+          'date', 'startTime', 'endTime', 'durationMinutes', 'periodLabel',
+          'academicTerm', 'autoArranged', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.teacherId is string && data.teacherId.size() >= 1 && data.teacherId.size() <= 128
+        && (!('teacherName' in data) || (data.teacherName is string && data.teacherName.size() <= 200))
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200
+        && (!('topic' in data) || (data.topic is string && data.topic.size() <= 300))
+        && data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 100
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 32
+        && data.startTime is string && data.startTime.size() >= 4 && data.startTime.size() <= 16
+        && data.endTime is string && data.endTime.size() >= 4 && data.endTime.size() <= 16
+        && (!('durationMinutes' in data) || (data.durationMinutes is number && data.durationMinutes >= 10 && data.durationMinutes <= 600))
+        && (!('periodLabel' in data) || (data.periodLabel is string && data.periodLabel.size() <= 100))
+        && data.academicTerm is string && data.academicTerm.size() >= 1 && data.academicTerm.size() <= 80
+        && (!('autoArranged' in data) || data.autoArranged is bool)
+        && (!('note' in data) || (data.note is string && data.note.size() <= 1000))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 80))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 80));
+    }
+
+    // Teacher Teaching Schedules (Date, Auto-Arranged Time & Classroom)
+    match /teachingSchedules/{scheduleId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(scheduleId) && isValidTeachingSchedule(incoming());
+      allow update: if isSignedIn() && isValidId(scheduleId) && isValidTeachingSchedule(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'teacherName', 'subject', 'topic', 'targetClass', 'date', 'startTime', 'endTime',
+          'durationMinutes', 'periodLabel', 'academicTerm', 'autoArranged', 'note', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(scheduleId);
     }
   }
 }

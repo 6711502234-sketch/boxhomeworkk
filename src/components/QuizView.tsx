@@ -270,7 +270,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
               <div>
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                    2. แบบทดสอบ (Teacher Quiz Hub)
+                    จัดการแบบทดสอบและการประเมินผล
                   </h2>
                   <span className="bg-red-50 text-red-700 font-semibold text-xs px-2.5 py-0.5 rounded-md border border-red-200">
                     ครูผู้สอน
@@ -785,20 +785,20 @@ export const QuizView: React.FC<QuizViewProps> = ({
               <div>
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                    2. แบบทดสอบ
+                    แบบทดสอบและประเมินความรู้
                   </h2>
                   <span className="bg-red-50 text-red-700 font-semibold text-xs px-2.5 py-0.5 rounded-md border border-red-200">
                     {lessons.length} ชุดบทเรียน
                   </span>
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 mt-1">
-                  ระบบตรวจคำตอบอัตโนมัติ พร้อมบทวิเคราะห์เฉลยและทริกทำข้อสอบอย่างละเอียดทุกข้อ
+                  ระบบตรวจคำตอบอัตโนมัติ พร้อมบทวิเคราะห์เฉลยอย่างละเอียดทุกข้อ
                 </p>
               </div>
             </div>
             <div className="text-xs bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 inline-flex items-center gap-1.5">
-              <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
-              <span>รับคะแนนและดาวสะสมตามจำนวนข้อที่ตอบถูก</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>ตรวจคำตอบอัตโนมัติและบันทึกคะแนนทันที</span>
             </div>
           </div>
         </div>

@@ -8,7 +8,7 @@
         "id": { "type": "string", "maxLength": 128 },
         "uid": { "type": "string", "maxLength": 128 },
         "name": { "type": "string", "maxLength": 200 },
-        "role": { "type": "string", "enum": ["student", "teacher"] },
+        "role": { "type": "string", "enum": ["student", "teacher", "admin"] },
         "onboardingCompleted": { "type": "boolean" },
         "classRoom": { "type": "string", "maxLength": 100 },
         "gradeLevel": { "type": "string", "maxLength": 50 },
@@ -98,6 +98,7 @@
         "subject": { "type": "string", "maxLength": 200 },
         "description": { "type": "string", "maxLength": 5000 },
         "targetClass": { "type": "string", "maxLength": 200 },
+        "academicTerm": { "type": "string", "maxLength": 100 },
         "submissionTemplate": {
           "type": "string",
           "enum": ["formal_document", "padlet_board", "river_tracker", "rubric_project"]
@@ -271,6 +272,110 @@
         "createdAt": { "type": "string", "maxLength": 80 }
       },
       "required": ["id", "sessionId", "senderId"]
+    },
+    "SubjectScore": {
+      "title": "SubjectScore",
+      "description": "Accumulated subject scores recorded by teachers and viewed read-only by students",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 200 },
+        "studentCode": { "type": "string", "maxLength": 64 },
+        "studentClass": { "type": "string", "maxLength": 100 },
+        "studentNo": { "type": "string", "maxLength": 30 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 200 },
+        "note": { "type": "string", "maxLength": 1000 },
+        "recordedAt": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "subject", "title", "score", "maxScore", "studentId", "studentName", "teacherId"]
+    },
+    "AssessmentPlan": {
+      "title": "AssessmentPlan",
+      "description": "Lesson plan rubric template covering skill (psychomotor) and affective criteria",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 200 },
+        "planTitle": { "type": "string", "maxLength": 300 },
+        "unitName": { "type": "string", "maxLength": 300 },
+        "lessonTopic": { "type": "string", "maxLength": 300 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "targetClass": { "type": "string", "maxLength": 100 },
+        "academicTerm": { "type": "string", "maxLength": 80 },
+        "objectiveK": { "type": "string", "maxLength": 2000 },
+        "objectiveP": { "type": "string", "maxLength": 2000 },
+        "objectiveA": { "type": "string", "maxLength": 2000 },
+        "learningIndicator": { "type": "string", "maxLength": 2000 },
+        "knowledgeCriteria": { "type": "array" },
+        "skillCriteria": { "type": "array" },
+        "affectiveCriteria": { "type": "array" },
+        "passingPercent": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "teacherId", "planTitle", "subject", "targetClass", "academicTerm"]
+    },
+    "StudentAssessmentRecord": {
+      "title": "StudentAssessmentRecord",
+      "description": "Individual student knowledge, skill, and affective rubric evaluation record under a lesson assessment plan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 200 },
+        "studentNo": { "type": "string", "maxLength": 30 },
+        "studentClass": { "type": "string", "maxLength": 100 },
+        "knowledgeScores": { "type": "object" },
+        "skillScores": { "type": "object" },
+        "affectiveScores": { "type": "object" },
+        "knowledgeTotal": { "type": "number" },
+        "knowledgeMax": { "type": "number" },
+        "skillTotal": { "type": "number" },
+        "skillMax": { "type": "number" },
+        "affectiveTotal": { "type": "number" },
+        "affectiveMax": { "type": "number" },
+        "overallLevel": { "type": "string", "enum": ["ดีมาก", "ดี", "ผ่าน", "ไม่ผ่าน"] },
+        "passed": { "type": "boolean" },
+        "teacherNote": { "type": "string", "maxLength": 1000 },
+        "evaluatedAt": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "planId", "teacherId", "studentId", "studentName", "studentClass"]
+    },
+    "TeachingSchedule": {
+      "title": "TeachingSchedule",
+      "description": "Teacher teaching date/time session with classroom assignment and automatic non-overlapping scheduling",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "topic": { "type": "string", "maxLength": 300 },
+        "targetClass": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 32 },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "durationMinutes": { "type": "number" },
+        "periodLabel": { "type": "string", "maxLength": 100 },
+        "academicTerm": { "type": "string", "maxLength": 80 },
+        "autoArranged": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "teacherId", "subject", "targetClass", "date", "startTime", "endTime", "academicTerm"]
     }
   },
   "firestore": {
@@ -325,6 +430,22 @@
     "/whiteboardMessages/{messageId}": {
       "schema": "WhiteboardMessage",
       "description": "Reflection discussion messages"
+    },
+    "/subjectScores/{scoreId}": {
+      "schema": "SubjectScore",
+      "description": "Teacher-managed accumulated subject scores per student"
+    },
+    "/assessmentPlans/{planId}": {
+      "schema": "AssessmentPlan",
+      "description": "Lesson-plan style knowledge, skill, and affective assessment rubric plans created by teachers"
+    },
+    "/studentAssessments/{recordId}": {
+      "schema": "StudentAssessmentRecord",
+      "description": "Individual student knowledge, skill, and affective assessment records"
+    },
+    "/teachingSchedules/{scheduleId}": {
+      "schema": "TeachingSchedule",
+      "description": "Teacher teaching dates, auto-arranged times, and assigned classrooms"
     }
   }
 }

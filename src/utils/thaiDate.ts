@@ -74,8 +74,19 @@ function normalizeYear(rawYear: number): number {
   return rawYear;
 }
 
+function extractExplicitTime(raw: string): { hours: number; minutes: number } | null {
+  const match = raw.match(/(?:T|\s|เวลา\s*)(\d{1,2})[:.](\d{2})(?:\s*น\.?)?/);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (Number.isNaN(hours) || Number.isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+  return { hours, minutes };
+}
+
 /**
- * Parse Thai or ISO date strings (e.g. "2026-11-30", "15 ก.ย. 2569", "30/03/2569")
+ * Parse Thai or ISO date strings (e.g. "2026-11-30", "2026-11-30T16:30", "15 ก.ย. 2569", "30/03/2569")
  * into a local Date (year, month, day at 00:00:00). Returns null if unparseable.
  */
 export function parseAssignmentDate(raw?: string): Date | null {
@@ -131,6 +142,58 @@ export function parseAssignmentDate(raw?: string): Date | null {
   return null;
 }
 
+/**
+ * Parse assignment deadline including time.
+ * When no explicit time is provided (legacy date-only strings), defaults to 23:59:59.999 of that day.
+ */
+export function parseAssignmentDeadline(
+  raw?: string
+): { date: Date; hasExplicitTime: boolean } | null {
+  const baseDate = parseAssignmentDate(raw);
+  if (!baseDate || !raw) return null;
+
+  const explicitTime = extractExplicitTime(raw.trim());
+  if (explicitTime) {
+    return {
+      date: new Date(
+        baseDate.getFullYear(),
+        baseDate.getMonth(),
+        baseDate.getDate(),
+        explicitTime.hours,
+        explicitTime.minutes,
+        0,
+        0
+      ),
+      hasExplicitTime: true,
+    };
+  }
+
+  return {
+    date: new Date(
+      baseDate.getFullYear(),
+      baseDate.getMonth(),
+      baseDate.getDate(),
+      23,
+      59,
+      59,
+      999
+    ),
+    hasExplicitTime: false,
+  };
+}
+
+/**
+ * Returns true strictly after the assignment deadline date and time have passed.
+ */
+export function isAssignmentExpired(raw?: string, now: Date = new Date()): boolean {
+  const parsed = parseAssignmentDeadline(raw);
+  if (!parsed) return false;
+  if (parsed.hasExplicitTime) {
+    return now.getTime() >= parsed.date.getTime();
+  }
+  return now.getTime() > parsed.date.getTime();
+}
+
 export function toDateKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -146,11 +209,33 @@ export function toIsoInputDate(raw?: string, fallbackOffsetDays = 7): string {
   return toDateKey(d);
 }
 
+export function extractInputTime(raw?: string, fallback = '23:59'): string {
+  if (!raw) return fallback;
+  const explicit = extractExplicitTime(raw.trim());
+  if (!explicit) return fallback;
+  return `${String(explicit.hours).padStart(2, '0')}:${String(explicit.minutes).padStart(2, '0')}`;
+}
+
+export function combineDateAndTime(dateStr: string, timeStr: string): string {
+  const safeDate = toIsoInputDate(dateStr);
+  const cleanTime = /^\d{2}:\d{2}$/.test(timeStr.trim()) ? timeStr.trim() : '23:59';
+  return `${safeDate}T${cleanTime}`;
+}
+
+export function formatThaiTimeDisplay(raw?: string): string | null {
+  if (!raw) return null;
+  const explicit = extractExplicitTime(raw.trim());
+  if (!explicit) return null;
+  return `${String(explicit.hours).padStart(2, '0')}:${String(explicit.minutes).padStart(2, '0')} น.`;
+}
+
 export function formatThaiDateDisplay(raw?: string): string {
   if (!raw || !raw.trim()) return 'ไม่ได้ระบุกำหนดส่ง';
   const parsed = parseAssignmentDate(raw);
   if (!parsed) return raw;
-  return `${parsed.getDate()} ${THAI_MONTH_SHORT[parsed.getMonth()]} ${parsed.getFullYear() + 543}`;
+  const datePart = `${parsed.getDate()} ${THAI_MONTH_SHORT[parsed.getMonth()]} ${parsed.getFullYear() + 543}`;
+  const timePart = formatThaiTimeDisplay(raw);
+  return timePart ? `${datePart} · ${timePart}` : datePart;
 }
 
 export function formatThaiMonthYear(year: number, monthZeroIndexed: number): string {
@@ -165,4 +250,37 @@ export function getRelativeDateInputValue(offsetDays: number): string {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
   return toDateKey(d);
+}
+
+export function getRelativeDateTimeInputValue(offsetDays: number, timeStr = '23:59'): string {
+  return combineDateAndTime(getRelativeDateInputValue(offsetDays), timeStr);
+}
+
+/**
+ * Derive Thai academic semester label (e.g. "เทอม 1/2569", "เทอม 2/2569") from a date string.
+ * Thai school year: May-Oct = Term 1, Nov-Apr = Term 2.
+ */
+export function deriveAcademicTerm(rawDate?: string): string {
+  const parsed = parseAssignmentDate(rawDate) || new Date();
+  const month = parsed.getMonth();
+  const gregorianYear = parsed.getFullYear();
+  if (month >= 4 && month <= 9) {
+    return `เทอม 1/${gregorianYear + 543}`;
+  }
+  if (month >= 10) {
+    return `เทอม 2/${gregorianYear + 543}`;
+  }
+  return `เทอม 2/${gregorianYear + 542}`;
+}
+
+export function getDefaultAcademicTerms(): string[] {
+  const now = new Date();
+  const currentBe = now.getFullYear() + 543;
+  return [
+    `เทอม 1/${currentBe}`,
+    `เทอม 2/${currentBe}`,
+    `ภาคฤดูร้อน/${currentBe}`,
+    `เทอม 1/${currentBe + 1}`,
+    `เทอม 2/${currentBe + 1}`,
+  ];
 }

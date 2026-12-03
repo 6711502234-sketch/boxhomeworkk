@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserProfile, UserRole } from '../types';
 import { AvatarDisplay } from './DoodleAvatars';
+import { ModernSelect } from './ModernControls';
 import { UserCheck, GraduationCap, ShieldCheck, X, Check } from 'lucide-react';
 
 interface RoleSwitchModalProps {
@@ -190,22 +191,25 @@ export const RoleSwitchModal: React.FC<RoleSwitchModalProps> = ({
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   ห้องเรียน
                 </label>
-                <input
-                  type="text"
-                  list="roleswitch-classroom-list"
+                <ModernSelect
                   value={classRoom}
-                  onChange={(e) => setClassRoom(e.target.value)}
-                  placeholder="เช่น ห้อง 1, ห้อง 2, ป.6/1"
-                  className="w-full bg-white px-3 py-2 rounded-xl border border-slate-300 focus:border-red-600 focus:outline-none text-sm font-medium text-slate-900"
+                  onChange={setClassRoom}
+                  allowCustom
+                  searchable
+                  placeholder="เลือกห้องเรียน เช่น ห้อง 1"
+                  customPlaceholder="ค้นหาหรือพิมพ์ชื่อห้อง..."
+                  options={[
+                    'ห้อง 1',
+                    'ห้อง 2',
+                    'ห้อง 3',
+                    'ห้อง 4',
+                    'ห้อง 5',
+                    'ห้อง 6',
+                    'ม.2/1',
+                    'ม.2/2',
+                  ].map((r) => ({ value: r, label: r }))}
+                  ariaLabel="เลือกห้องเรียน"
                 />
-                <datalist id="roleswitch-classroom-list">
-                  <option value="ห้อง 1" />
-                  <option value="ห้อง 2" />
-                  <option value="ห้อง 3" />
-                  <option value="ห้อง 4" />
-                  <option value="ห้อง 5" />
-                  <option value="ห้อง 6" />
-                </datalist>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">

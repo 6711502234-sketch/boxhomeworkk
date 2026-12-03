@@ -3,6 +3,7 @@ import { UserProfile, Homework, HomeworkStatus, AssignmentTask, StudentRecord } 
 import { AvatarDisplay } from './DoodleAvatars';
 import { FormalSymbolIcon } from './DoodleIcons';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
+import { ModernDatePicker, ModernSelect, ModernTimePicker } from './ModernControls';
 import { triggerFestiveConfetti, triggerStarBurst } from '../utils/confetti';
 import {
   UploadCloud,
@@ -45,6 +46,7 @@ import {
   ClipboardList,
   Edit2,
   Package,
+  Lock,
 } from 'lucide-react';
 import {
   ContentLinkViewerModal,
@@ -56,8 +58,14 @@ import { compressImageFile } from '../utils/storage';
 import { isClassMatching } from '../utils/classMatching';
 import {
   toIsoInputDate,
+  extractInputTime,
+  combineDateAndTime,
   formatThaiDateDisplay,
   getRelativeDateInputValue,
+  getRelativeDateTimeInputValue,
+  isAssignmentExpired,
+  deriveAcademicTerm,
+  getDefaultAcademicTerms,
 } from '../utils/thaiDate';
 
 interface HomeworkViewProps {
@@ -121,6 +129,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
   const [taskSubject, setTaskSubject] = useState('วิทยาศาสตร์และเทคโนโลยี');
   const [taskDescription, setTaskDescription] = useState('');
   const [taskTargetClass, setTaskTargetClass] = useState('ทุกห้อง');
+  const [taskAcademicTerm, setTaskAcademicTerm] = useState(() => deriveAcademicTerm());
   const [taskMaxScore, setTaskMaxScore] = useState<number>(10);
   const [taskDueDate, setTaskDueDate] = useState('');
   const [taskAttachmentName, setTaskAttachmentName] = useState('');
@@ -246,9 +255,11 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
     setTaskTitle('');
     setTaskSubject('วิทยาศาสตร์และเทคโนโลยี');
     setTaskDescription('');
+    const defaultDue = getRelativeDateTimeInputValue(7, '23:59');
     setTaskTargetClass('ทุกห้อง');
+    setTaskAcademicTerm(deriveAcademicTerm(defaultDue));
     setTaskMaxScore(10);
-    setTaskDueDate(getRelativeDateInputValue(7));
+    setTaskDueDate(defaultDue);
     setTaskAttachmentName('');
     setTaskAttachmentLink('');
     setTaskAttachmentData('');
@@ -264,8 +275,9 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
     setTaskSubject(task.subject);
     setTaskDescription(task.description);
     setTaskTargetClass(task.targetClass);
+    setTaskAcademicTerm(task.academicTerm || deriveAcademicTerm(task.dueDate || task.createdAt));
     setTaskMaxScore(task.maxScore);
-    setTaskDueDate(toIsoInputDate(task.dueDate));
+    setTaskDueDate(combineDateAndTime(toIsoInputDate(task.dueDate), extractInputTime(task.dueDate, '23:59')));
     setTaskAttachmentName(task.attachmentName || '');
     setTaskAttachmentLink(task.attachmentLink || '');
     setTaskAttachmentData(task.attachmentData || '');
@@ -310,6 +322,9 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
     const cleanLink = taskAttachmentLink.trim() ? normalizeExternalUrl(taskAttachmentLink) : undefined;
     const cleanName = taskAttachmentName.trim() || (cleanLink ? 'สื่อการสอน / ลิงก์ใบงาน' : undefined);
 
+    const effectiveDue = taskDueDate.trim() || getRelativeDateTimeInputValue(7, '23:59');
+    const resolvedTerm = taskAcademicTerm.trim() || deriveAcademicTerm(effectiveDue);
+
     if (editingTaskId) {
       // Update existing task
       const existing = assignmentTasks.find((t) => t.id === editingTaskId);
@@ -320,8 +335,9 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
           subject: taskSubject.trim() || 'วิทยาศาสตร์และเทคโนโลยี',
           description: taskDescription.trim(),
           targetClass: taskTargetClass,
+          academicTerm: resolvedTerm,
           maxScore: Number(taskMaxScore) || 10,
-          dueDate: taskDueDate.trim() || getRelativeDateInputValue(7),
+          dueDate: effectiveDue,
           attachmentName: cleanName,
           attachmentLink: cleanLink,
           attachmentData: taskAttachmentData || undefined,
@@ -339,8 +355,9 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
         subject: taskSubject.trim() || 'วิทยาศาสตร์และเทคโนโลยี',
         description: taskDescription.trim(),
         targetClass: taskTargetClass,
+        academicTerm: resolvedTerm,
         maxScore: Number(taskMaxScore) || 10,
-        dueDate: taskDueDate.trim() || getRelativeDateInputValue(7),
+        dueDate: effectiveDue,
         createdAt: new Date().toLocaleDateString('th-TH', { dateStyle: 'medium' }),
         authorTeacher: currentUser.name,
         teacherId: currentUser.id,
@@ -389,7 +406,16 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
   // --------------------------------------------------------------------------
   // Handlers for Student Submissions (Padlet Column Flow)
   // --------------------------------------------------------------------------
+  const notifyDeadlineLocked = () => {
+    setCopyToast('เลยกำหนดวันและเวลาส่งงานแล้ว ไม่สามารถส่งหรือแก้ไขได้จนกว่าคุณครูจะแก้ไขวันเวลา');
+    setTimeout(() => setCopyToast(null), 4000);
+  };
+
   const handleSelectTaskToSubmit = (task: AssignmentTask) => {
+    if (!isTeacher && isAssignmentExpired(task.dueDate)) {
+      notifyDeadlineLocked();
+      return;
+    }
     setSelectedTaskForSubmission(task.id);
     setTitle(`ส่งผลงาน: ${task.title}`);
     setSubject(task.subject);
@@ -405,6 +431,11 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
 
   useEffect(() => {
     if (preselectedTask) {
+      if (!isTeacher && isAssignmentExpired(preselectedTask.dueDate)) {
+        notifyDeadlineLocked();
+        onClearPreselectedTask?.();
+        return;
+      }
       setSelectedTaskForSubmission(preselectedTask.id);
       setTitle(`ส่งผลงาน: ${preselectedTask.title}`);
       setSubject(preselectedTask.subject);
@@ -418,7 +449,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
       setPadletSubmitTask(preselectedTask);
       onClearPreselectedTask?.();
     }
-  }, [preselectedTask, onClearPreselectedTask]);
+  }, [preselectedTask, onClearPreselectedTask, isTeacher]);
 
   const handleStudentFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -456,6 +487,12 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
       padletSubmitTask ||
       assignmentTasks.find((t) => t.id === selectedTaskForSubmission) ||
       assignmentTasks.find((t) => isClassMatching(currentUser.classRoom, t.targetClass));
+
+    if (!isTeacher && matchedTask && isAssignmentExpired(matchedTask.dueDate)) {
+      notifyDeadlineLocked();
+      setPadletSubmitTask(null);
+      return;
+    }
 
     const newHw: Homework = {
       id: 'hw-' + Date.now(),
@@ -578,6 +615,11 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
 
   // --- Student Edit Submitted Homework Handlers ---
   const handleOpenEditSubmission = (hw: Homework) => {
+    const parentTask = hw.taskId ? assignmentTasks.find((t) => t.id === hw.taskId) : undefined;
+    if (!isTeacher && parentTask && isAssignmentExpired(parentTask.dueDate)) {
+      notifyDeadlineLocked();
+      return;
+    }
     setEditingHomeworkTarget(hw);
     setEditTitle(hw.title);
     setEditSubject(hw.subject);
@@ -620,6 +662,15 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
   const handleSaveStudentEditedSubmission = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingHomeworkTarget || !editTitle.trim()) return;
+
+    const parentTask = editingHomeworkTarget.taskId
+      ? assignmentTasks.find((t) => t.id === editingHomeworkTarget.taskId)
+      : undefined;
+    if (!isTeacher && parentTask && isAssignmentExpired(parentTask.dueDate)) {
+      notifyDeadlineLocked();
+      setEditingHomeworkTarget(null);
+      return;
+    }
 
     // If teacher had marked it as 'needs_fix', revert to 'pending' upon student re-submission
     const nextStatus = editingHomeworkTarget.status === 'needs_fix' ? 'pending' : editingHomeworkTarget.status;
@@ -686,7 +737,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                    1. เพิ่มชิ้นงาน (สามารถโพสต์งานให้นักเรียนทำได้)
+                    จัดการชิ้นงานที่มอบหมาย
                   </h2>
                   <span className="bg-red-50 text-red-700 font-semibold text-xs px-2.5 py-0.5 rounded-md border border-red-200">
                     ครูผู้สอน
@@ -747,7 +798,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
             <PackageCheck className="w-4 h-4" />
             <span>ตรวจการบ้าน & ประเมินผล</span>
             {pendingCount > 0 && (
-              <span className="bg-rose-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums">
+              <span className="bg-rose-500 text-white text-[10px] px-2 py-0.5 rounded-md font-bold tabular-nums">
                 {pendingCount} รอตรวจ
               </span>
             )}
@@ -779,15 +830,6 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
       {/* ========================================================================= */}
       {isTeacher && activeSubTab === 'tasks' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700">
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-red-700 shrink-0" />
-              <span>
-                คุณครูสามารถกดปุ่ม &ldquo;เพิ่มชิ้นงานใหม่&rdquo; ด้านบนเพื่อมอบหมายภาระงาน ใบงาน หรือโครงงานให้นักเรียนทำได้
-              </span>
-            </div>
-          </div>
-
           {visibleTasks.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
               <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3">
@@ -813,7 +855,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                         <span className="font-semibold text-red-700">{task.subject}</span>
-                        <span className="tabular-nums">{task.targetClass} · +{task.rewardStars} คะแนน</span>
+                        <span className="tabular-nums">{task.targetClass} · เต็ม {task.maxScore} คะแนน</span>
                       </div>
 
                       <h3 className="text-base font-bold text-slate-900 leading-snug">
@@ -825,12 +867,30 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                       </p>
 
                       <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 space-y-1.5">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="flex items-center gap-1.5 text-slate-500">
                             <Calendar className="w-3.5 h-3.5 text-slate-400" /> กำหนดส่ง:
                           </span>
-                          <span className="font-semibold text-red-700 tabular-nums">{formatThaiDateDisplay(task.dueDate)}</span>
+                          <span className={`font-semibold tabular-nums ${isAssignmentExpired(task.dueDate) ? 'text-rose-700' : 'text-red-700'}`}>
+                            {formatThaiDateDisplay(task.dueDate)}
+                          </span>
                         </div>
+
+                        {isAssignmentExpired(task.dueDate) && (
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-rose-700 font-semibold pt-1 border-t border-slate-200">
+                            <span className="inline-flex items-center gap-1">
+                              <Lock className="w-3 h-3 shrink-0" />
+                              <span>หมดเวลาส่งงานแล้ว (ปิดรับส่ง)</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditTaskModal(task)}
+                              className="text-red-700 hover:underline cursor-pointer whitespace-nowrap"
+                            >
+                              แก้ไขวันเวลา
+                            </button>
+                          </div>
+                        )}
 
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1.5 text-slate-500">
@@ -986,6 +1046,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
               {visibleTasks.map((task) => {
                 const taskSubmissions = homeworkList.filter((h) => h.taskId === task.id);
                 const myTaskSubmissionCount = taskSubmissions.filter((h) => h.studentId === currentUser.id).length;
+                const isTaskExpired = isAssignmentExpired(task.dueDate);
 
                 return (
                   <section
@@ -1011,7 +1072,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-slate-500 pt-1 border-t border-slate-100 tabular-nums">
-                        <span className="text-red-700 font-semibold">
+                        <span className={`font-semibold ${isTaskExpired ? 'text-rose-700' : 'text-red-700'}`}>
                           กำหนดส่ง: {formatThaiDateDisplay(task.dueDate)}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -1068,24 +1129,45 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                         );
                       })()}
 
-                      {/* Padlet Column Primary Action: + ส่งงานในหัวข้อนี้ */}
-                      <button
-                        type="button"
-                        onClick={() => handleSelectTaskToSubmit(task)}
-                        className="w-full py-2.5 px-4 bg-red-700 hover:bg-red-800 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                      >
-                        <Plus className="w-4 h-4 shrink-0" />
-                        <span>
-                          {myTaskSubmissionCount > 0 ? 'ส่งงานเพิ่มเติมในหัวข้อนี้' : 'ส่งงานในหัวข้อนี้'}
-                        </span>
-                      </button>
+                      {/* Padlet Column Primary Action or Locked Deadline Notice */}
+                      {isTaskExpired ? (
+                        <div className="space-y-2">
+                          <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 font-semibold flex items-start gap-2 leading-relaxed">
+                            <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span>
+                              หมดเวลาส่งงานแล้ว ไม่สามารถส่งหรือแก้ไขได้ นอกจากคุณครูจะแก้ไขวันเวลาส่งใหม่
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled
+                            className="w-full py-2.5 px-4 bg-slate-200 text-slate-500 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-not-allowed whitespace-nowrap"
+                          >
+                            <Lock className="w-3.5 h-3.5 shrink-0" />
+                            <span>ปิดรับส่งงานแล้ว</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectTaskToSubmit(task)}
+                          className="w-full py-2.5 px-4 bg-red-700 hover:bg-red-800 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                        >
+                          <Plus className="w-4 h-4 shrink-0" />
+                          <span>
+                            {myTaskSubmissionCount > 0 ? 'ส่งงานเพิ่มเติมในหัวข้อนี้' : 'ส่งงานในหัวข้อนี้'}
+                          </span>
+                        </button>
+                      )}
                     </div>
 
                     {/* Straight Vertical Column Stack of Submitted Works */}
                     <div className="flex flex-col gap-3">
                       {taskSubmissions.length === 0 ? (
                         <div className="bg-white/75 rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
-                          ยังไม่มีผลงานในหัวข้อนี้ กดปุ่ม &ldquo;ส่งงานในหัวข้อนี้&rdquo; ด้านบนเพื่อเริ่มส่งงาน
+                          {isTaskExpired
+                            ? 'หมดเวลาส่งงานสำหรับหัวข้อนี้แล้ว'
+                            : 'ยังไม่มีผลงานในหัวข้อนี้ กดปุ่ม "ส่งงานในหัวข้อนี้" ด้านบนเพื่อเริ่มส่งงาน'}
                         </div>
                       ) : (
                         taskSubmissions.map((hw) => {
@@ -1239,30 +1321,37 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                                 </div>
 
                                 {isMyWork && (
-                                  <div className="flex items-center gap-1.5">
-                                    <button
-                                      type="button"
-                                      onClick={() => handleOpenEditSubmission(hw)}
-                                      className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-lg border border-slate-300 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                                    >
-                                      <Edit3 className="w-3 h-3" />
-                                      <span>แก้ไข</span>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setDeleteTarget({
-                                          id: hw.id,
-                                          title: hw.title,
-                                          type: 'homework',
-                                        })
-                                      }
-                                      className="p-1 bg-white hover:bg-red-50 text-red-700 rounded-lg border border-red-200 cursor-pointer transition-colors"
-                                      title="ลบผลงานนี้"
-                                    >
-                                      <Trash2 className="w-3 h-3" />
-                                    </button>
-                                  </div>
+                                  isTaskExpired ? (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+                                      <Lock className="w-3 h-3" />
+                                      <span>ปิดรับการแก้ไข</span>
+                                    </span>
+                                  ) : (
+                                    <div className="flex items-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleOpenEditSubmission(hw)}
+                                        className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-lg border border-slate-300 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                                      >
+                                        <Edit3 className="w-3 h-3" />
+                                        <span>แก้ไข</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setDeleteTarget({
+                                            id: hw.id,
+                                            title: hw.title,
+                                            type: 'homework',
+                                          })
+                                        }
+                                        className="p-1 bg-white hover:bg-red-50 text-red-700 rounded-lg border border-red-200 cursor-pointer transition-colors"
+                                        title="ลบผลงานนี้"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                  )
                                 )}
                               </div>
                             </article>
@@ -1353,77 +1442,55 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full md:w-auto md:min-w-[460px]">
               {/* Task filter */}
-              <select
+              <ModernSelect
+                size="sm"
                 value={taskFilter}
-                onChange={(e) => setTaskFilter(e.target.value)}
-                className="bg-slate-50 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:border-red-600 focus:outline-none"
-              >
-                <option value="all">ทุกชิ้นงานที่มอบหมาย</option>
-                {assignmentTasks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title.substring(0, 30)}...
-                  </option>
-                ))}
-              </select>
+                onChange={setTaskFilter}
+                searchable={assignmentTasks.length > 5}
+                placeholder="ทุกชิ้นงานที่มอบหมาย"
+                options={[
+                  { value: 'all', label: 'ทุกชิ้นงานที่มอบหมาย' },
+                  ...assignmentTasks.map((t) => ({
+                    value: t.id,
+                    label: t.title,
+                    description: t.subject,
+                  })),
+                ]}
+                ariaLabel="กรองตามชิ้นงานที่มอบหมาย"
+              />
 
               {/* Class Filter */}
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold overflow-x-auto">
-                <span className="px-2 text-slate-500">ห้อง:</span>
-                <button
-                  type="button"
-                  onClick={() => setClassFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    classFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  ทั้งหมด
-                </button>
-                {availableClasses.map((cls) => (
-                  <button
-                    key={cls}
-                    type="button"
-                    onClick={() => setClassFilter(cls)}
-                    className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                      classFilter === cls ? 'bg-red-700 text-white' : 'text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    {cls}
-                  </button>
-                ))}
-              </div>
+              <ModernSelect
+                size="sm"
+                value={classFilter}
+                onChange={setClassFilter}
+                searchable={availableClasses.length > 6}
+                placeholder="ทุกห้องเรียน"
+                options={[
+                  { value: 'all', label: 'ทุกห้องเรียน' },
+                  ...availableClasses.map((cls) => ({
+                    value: cls,
+                    label: cls,
+                  })),
+                ]}
+                ariaLabel="กรองตามห้องเรียน"
+              />
 
               {/* Status Filter */}
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    statusFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  ทั้งหมด
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('pending')}
-                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    statusFilter === 'pending' ? 'bg-sky-700 text-white' : 'text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  รอตรวจ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('reviewed')}
-                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    statusFilter === 'reviewed' ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  ตรวจแล้ว
-                </button>
-              </div>
+              <ModernSelect
+                size="sm"
+                value={statusFilter}
+                onChange={(val) => setStatusFilter(val as 'all' | 'pending' | 'reviewed')}
+                searchable={false}
+                options={[
+                  { value: 'all', label: 'สถานะ: ทั้งหมด' },
+                  { value: 'pending', label: 'รอตรวจ' },
+                  { value: 'reviewed', label: 'ตรวจแล้ว' },
+                ]}
+                ariaLabel="กรองตามสถานะการตรวจ"
+              />
             </div>
           </div>
 
@@ -1827,52 +1894,38 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                 <div className="sm:col-span-7">
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-slate-700">
-                      ห้องเรียนเป้าหมาย (ระบุเลขห้องได้)
+                      ห้องเรียนเป้าหมาย
                     </label>
-                    <span className="text-[11px] font-medium text-slate-500">
-                      ระบุเลข 1, 2, 3... ได้
+                    <span className="text-[11px] font-medium text-slate-400">
+                      เลือกจากรายการหรือพิมพ์ระบุเองได้
                     </span>
                   </div>
-                  <input
-                    type="text"
-                    list="task-targetclass-list"
+                  <ModernSelect
                     value={taskTargetClass}
-                    onChange={(e) => setTaskTargetClass(e.target.value)}
-                    placeholder="พิมพ์เลขห้อง เช่น 1, 2, 3 หรือ ทุกห้อง..."
-                    className="w-full bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:bg-white focus:outline-none text-xs sm:text-sm font-medium text-slate-900"
+                    onChange={setTaskTargetClass}
+                    allowCustom
+                    searchable
+                    placeholder="เลือกห้องเรียนเป้าหมาย..."
+                    customPlaceholder="ค้นหาหรือพิมพ์ชื่อห้อง เช่น ม.2/1..."
+                    options={Array.from(
+                      new Set([
+                        'ทุกห้อง',
+                        'ห้อง 1',
+                        'ห้อง 2',
+                        'ห้อง 3',
+                        'ห้อง 4',
+                        'ห้อง 5',
+                        'ห้อง 6',
+                        'ห้อง 7',
+                        'ห้อง 8',
+                        ...availableClasses.filter((c) => c !== 'ทุกห้อง'),
+                      ])
+                    ).map((roomOpt) => ({
+                      value: roomOpt,
+                      label: roomOpt,
+                    }))}
+                    ariaLabel="เลือกห้องเรียนเป้าหมาย"
                   />
-                  <datalist id="task-targetclass-list">
-                    <option value="ทุกห้อง" />
-                    <option value="ห้อง 1" />
-                    <option value="ห้อง 2" />
-                    <option value="ห้อง 3" />
-                    <option value="ห้อง 4" />
-                    <option value="ห้อง 5" />
-                    <option value="ห้อง 6" />
-                  </datalist>
-
-                  {/* Quick room number selection buttons */}
-                  <div className="flex items-center gap-1.5 mt-2 overflow-x-auto pb-0.5">
-                    <span className="text-[11px] font-medium text-slate-500 shrink-0">เลือกด่วน:</span>
-                    {['ทุกห้อง', '1', '2', '3', '4', '5', '6'].map((num) => {
-                      const val = num === 'ทุกห้อง' ? 'ทุกห้อง' : `ห้อง ${num}`;
-                      const isSelected = taskTargetClass === val || taskTargetClass === num;
-                      return (
-                        <button
-                          key={num}
-                          type="button"
-                          onClick={() => setTaskTargetClass(val)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
-                            isSelected
-                              ? 'bg-red-700 text-white border-red-700'
-                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                          }`}
-                        >
-                          {num === 'ทุกห้อง' ? 'ทุกห้อง' : `ห้อง ${num}`}
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
               </div>
 
@@ -1890,11 +1943,41 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                 />
               </div>
 
-              {/* Max Score & Due Date */}
-              <div className="space-y-2.5">
+              {/* Max Score, Due Date & Scroll-Wheel Time */}
+              <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">คะแนนเต็ม</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      วันกำหนดส่ง (ปฏิทิน)
+                    </label>
+                    <ModernDatePicker
+                      value={toIsoInputDate(taskDueDate)}
+                      onChange={(isoDate) =>
+                        setTaskDueDate(
+                          combineDateAndTime(isoDate, extractInputTime(taskDueDate, '23:59'))
+                        )
+                      }
+                      ariaLabel="เลือกวันกำหนดส่ง"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      เวลาสิ้นสุด (หมุนเลือก)
+                    </label>
+                    <ModernTimePicker
+                      value={extractInputTime(taskDueDate, '23:59')}
+                      onChange={(timeStr) =>
+                        setTaskDueDate(combineDateAndTime(toIsoInputDate(taskDueDate), timeStr))
+                      }
+                      ariaLabel="เลือกเวลาสิ้นสุด"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      คะแนนเต็ม
+                    </label>
                     <input
                       type="number"
                       min="1"
@@ -1904,60 +1987,32 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                       className="w-full bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-center tabular-nums text-slate-900"
                     />
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">กำหนดส่ง (ปฏิทิน)</label>
-                    <input
-                      type="date"
-                      value={toIsoInputDate(taskDueDate)}
-                      onChange={(e) => setTaskDueDate(e.target.value)}
-                      className="w-full bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:bg-white focus:outline-none text-xs sm:text-sm font-medium text-slate-900 tabular-nums"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">ดาวรางวัลเมื่อส่ง</label>
-                    <input
-                      type="number"
-                      min="10"
-                      max="200"
-                      value={taskRewardStars}
-                      onChange={(e) => setTaskRewardStars(Number(e.target.value))}
-                      className="w-full bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-center tabular-nums text-slate-900"
-                    />
-                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-medium text-slate-500">เลือกกำหนดส่งด่วน:</span>
-                    {[
-                      { label: 'วันนี้', offset: 0 },
-                      { label: '+3 วัน', offset: 3 },
-                      { label: '+7 วัน', offset: 7 },
-                      { label: '+14 วัน', offset: 14 },
-                    ].map((preset) => {
-                      const val = getRelativeDateInputValue(preset.offset);
-                      const isSelected = toIsoInputDate(taskDueDate) === val;
-                      return (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() => setTaskDueDate(val)}
-                          className={`px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                            isSelected
-                              ? 'bg-red-700 text-white border-red-700'
-                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <span className="text-red-700 font-semibold tabular-nums">
-                    แสดงในปฏิทิน: {formatThaiDateDisplay(taskDueDate)}
+                <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                  <span className="text-slate-500 font-medium">กำหนดปิดรับส่งงานอัตโนมัติ</span>
+                  <span className="text-red-700 font-bold tabular-nums">
+                    {formatThaiDateDisplay(taskDueDate)}
                   </span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    ภาคเรียน (เทอม) สำหรับปฏิทินการสอน
+                  </label>
+                  <ModernSelect
+                    value={taskAcademicTerm}
+                    onChange={setTaskAcademicTerm}
+                    allowCustom
+                    searchable
+                    placeholder="เลือกภาคเรียน..."
+                    customPlaceholder="ค้นหาหรือพิมพ์ภาคเรียน เช่น เทอม 1/2569..."
+                    options={getDefaultAcademicTerms().map((term) => ({
+                      value: term,
+                      label: term,
+                    }))}
+                    ariaLabel="เลือกภาคเรียน"
+                  />
                 </div>
               </div>
 
@@ -2313,16 +2368,16 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                                 </span>
 
                                 {hw.status === 'reviewed' ? (
-                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1 tabular-nums">
+                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1 tabular-nums">
                                     <CheckCircle className="w-3 h-3 text-emerald-600" />
                                     ตรวจแล้ว {hw.teacherScore ?? 10}/{max} คะแนน
                                   </span>
                                 ) : hw.status === 'needs_fix' ? (
-                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
+                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
                                     <AlertCircle className="w-3 h-3" /> ส่งกลับแก้ไข
                                   </span>
                                 ) : (
-                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 flex items-center gap-1">
+                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 flex items-center gap-1">
                                     <Clock className="w-3 h-3" /> รอคุณครูตรวจ
                                   </span>
                                 )}
@@ -2403,7 +2458,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>{isTeacher ? 'ตรวจละเอียด' : 'ดูรายละเอียด'}</span>
                               </button>
-                              {!isTeacher && hw.studentId === currentUser.id && (
+                              {!isTeacher && hw.studentId === currentUser.id && !isAssignmentExpired(task.dueDate) && (
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -2466,7 +2521,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                             </div>
                           </div>
 
-                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 shrink-0">
+                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 shrink-0">
                             ยังไม่ส่งงาน
                           </span>
                         </div>
@@ -2522,7 +2577,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
             {/* Submission Preview Card */}
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200">
                   {selectedHomework.subject}
                 </span>
                 <span className="text-xs font-medium text-slate-500">
@@ -2743,15 +2798,15 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600 mt-0.5">
                     <span>ผู้ส่ง: {editingHomeworkTarget.studentName}</span>
                     {editingHomeworkTarget.status === 'needs_fix' ? (
-                      <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+                      <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md text-[11px] font-semibold">
                         ครูแจ้งให้แก้ไข
                       </span>
                     ) : editingHomeworkTarget.status === 'reviewed' ? (
-                      <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums">
+                      <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums">
                         ตรวจแล้ว ({editingHomeworkTarget.teacherScore ?? 10}/{editingHomeworkTarget.maxScore || 10} คะแนน)
                       </span>
                     ) : (
-                      <span className="bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+                      <span className="bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md text-[11px] font-semibold">
                         รอตรวจ
                       </span>
                     )}

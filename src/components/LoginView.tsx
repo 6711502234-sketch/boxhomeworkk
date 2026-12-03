@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { UserProfile, UserRole, StudentRecord } from '../types';
 import { triggerFestiveConfetti } from '../utils/confetti';
 import { GoogleIcon } from './GoogleIcon';
+import { ModernSelect } from './ModernControls';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { auth, googleProvider, signInWithPopup, getRedirectResult } from '../firebase';
 import {
@@ -24,9 +25,18 @@ import {
   ShieldCheck,
   GraduationCap,
   UserCheck,
-  Cloud,
   Plus,
   X,
+  ArrowRight,
+  ArrowLeft,
+  LogOut,
+  CheckCircle,
+  User,
+  Phone,
+  Building2,
+  Hash,
+  Layers,
+  Save,
 } from 'lucide-react';
 
 interface LoginViewProps {
@@ -39,19 +49,30 @@ interface LoginViewProps {
   onOpenCloudModal?: () => void;
 }
 
+interface PendingGoogleUser {
+  email: string;
+  name?: string;
+  photoURL?: string;
+  uid?: string;
+}
+
 export const LoginView: React.FC<LoginViewProps> = ({
   onLogin,
   onGoogleSignIn,
   initialRole = 'student',
   studentRecords = [],
   registeredUsers = [],
-  onOpenCloudModal,
 }) => {
-  const lastUser = safeGetItem<UserProfile | null>('hw_box_user', null);
-
-  const [role, setRole] = useState<UserRole>(
-    (lastUser?.role as UserRole) || initialRole
-  );
+  const [selectedRole, setSelectedRole] = useState<UserRole>(initialRole);
+  const [pendingGoogleUser, setPendingGoogleUser] = useState<PendingGoogleUser | null>(null);
+  const [onboardingStep, setOnboardingStep] = useState<'role' | 'details'>('role');
+  const [regName, setRegName] = useState<string>('');
+  const [regStudentNo, setRegStudentNo] = useState<string>('');
+  const [regGradeLevel, setRegGradeLevel] = useState<string>('');
+  const [regRoom, setRegRoom] = useState<string>('');
+  const [regPhone, setRegPhone] = useState<string>('');
+  const [regSchoolName, setRegSchoolName] = useState<string>('');
+  const [, setRememberedVersion] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [successMessage, setSuccessMessage] = useState<string>('');
@@ -113,6 +134,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
     if (current.length === 0) {
       setShowCustomEmailInput(true);
     }
+    setRememberedVersion((v) => v + 1);
   };
 
   /** ดึงรายชื่อบัญชีทั้งหมดที่เคยเข้าสู่ระบบไว้แล้ว (รวมทั้งจาก Cloud Firestore และในเครื่อง เพื่อตรวจสอบบทบาทซ้ำ) */
@@ -158,13 +180,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const getRoleLabel = (r: UserRole) =>
     r === 'admin' ? 'ผู้ดูแลระบบ (Admin)' : r === 'teacher' ? 'คุณครูผู้สอน' : 'นักเรียน';
 
-  /** สร้างหรือดึงโปรไฟล์จากข้อมูลอีเมล Google ที่เข้าสู่ระบบจริงบน Cloud Firestore */
-  const handleGoogleSuccess = async (googleUser: {
-    email: string;
-    name?: string;
-    photoURL?: string;
-    uid?: string;
-  }) => {
+  /** ตรวจสอบบัญชี Google หลังเข้าสู่ระบบ: หากเคยใช้งานแล้วเข้าสู่ระบบทันที หากเป็นบัญชีใหม่ให้ไปเลือกบทบาท */
+  const handleGoogleSuccess = async (googleUser: PendingGoogleUser) => {
     setErrorMessage('');
     setSuccessMessage('');
 
@@ -173,55 +190,27 @@ export const LoginView: React.FC<LoginViewProps> = ({
     const cleanEmailId = cleanEmail.replace(/[^a-zA-Z0-9_-]/g, '-');
 
     try {
-      const localUsers = getCombinedRegisteredUsers();
+      const localUsers = [
+        ...getCombinedRegisteredUsers(),
+        ...getDeviceGoogleAccounts(),
+      ];
       const existingAccount = await findExistingUserInFirestore({
         uid: googleUser.uid,
         email: cleanEmail,
         localUsers,
       });
 
-      // Strict RBAC: เมื่อพยายามเข้าสู่ระบบผู้ดูแลระบบ (Admin) ห้ามไม่ให้บัญชีครูหรือนักเรียนเข้าใช้งานโดยเด็ดขาด
-      if (role === 'admin') {
-        if (existingAccount && (existingAccount.role === 'teacher' || existingAccount.role === 'student')) {
-          setErrorMessage(
-            `บัญชี Google นี้ (${cleanEmail}) ลงทะเบียนเป็น "${existingAccount.role === 'teacher' ? 'คุณครู' : 'นักเรียน'}" ไว้แล้ว ไม่ได้รับอนุญาตให้เข้าสู่ระบบผู้ดูแลระบบ (Admin)`
-          );
-          setIsLoading(false);
-          return;
-        }
-
-        const matchedNonAdmin = localUsers.find(
-          (u) =>
-            (u.role === 'teacher' || u.role === 'student') &&
-            (u.googleEmail?.toLowerCase() === cleanEmail ||
-              u.usernameOrEmail?.toLowerCase() === cleanEmail)
-        );
-        if (matchedNonAdmin) {
-          setErrorMessage(
-            `บัญชี Google นี้ (${cleanEmail}) ลงทะเบียนเป็น "${matchedNonAdmin.role === 'teacher' ? 'คุณครู' : 'นักเรียน'}" ไว้แล้ว ไม่ได้รับอนุญาตให้เข้าสู่ระบบผู้ดูแลระบบ (Admin)`
-          );
-          setIsLoading(false);
-          return;
-        }
-
-        if (cleanEmail !== '6711502234@chandra.ac.th' && (!existingAccount || existingAccount.role !== 'admin')) {
-          setErrorMessage(
-            `บัญชี Google นี้ (${cleanEmail}) ไม่มีสิทธิ์ผู้ดูแลระบบ (Admin) กรุณาใช้บัญชี Google ที่ได้รับสิทธิ์ผู้ดูแลระบบเท่านั้น`
-          );
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      if (existingAccount) {
+      if (existingAccount && existingAccount.role) {
         const userEffectiveRole = existingAccount.role;
-        setRole(userEffectiveRole);
 
         const restoredProfile: UserProfile = {
           ...existingAccount,
           id: `google-${cleanEmailId}`,
-          name: googleUser.name?.trim() || existingAccount.name || emailPrefix,
-          avatar: googleUser.photoURL || existingAccount.avatar,
+          name: existingAccount.name?.trim() || googleUser.name?.trim() || emailPrefix,
+          avatar:
+            existingAccount.avatar && !existingAccount.avatar.startsWith('http')
+              ? existingAccount.avatar
+              : googleUser.photoURL || existingAccount.avatar,
           googleEmail: cleanEmail,
           usernameOrEmail: cleanEmail,
           role: userEffectiveRole,
@@ -258,30 +247,112 @@ export const LoginView: React.FC<LoginViewProps> = ({
       console.warn('Firestore profile lookup notice:', e);
     }
 
-    // สร้างโปรไฟล์ใหม่ตามบทบาทและบัญชี Google ที่เข้าสู่ระบบ
+    // บัญชีใหม่ที่ยังไม่เคยกำหนดบทบาทมาก่อน -> แสดงหน้าเลือกบทบาทหลังเข้าสู่ระบบ
+    setPendingGoogleUser({
+      email: cleanEmail,
+      name: googleUser.name?.trim() || emailPrefix,
+      photoURL: googleUser.photoURL,
+      uid: googleUser.uid,
+    });
+    setSelectedRole('student');
+    setOnboardingStep('role');
+    setRegName(googleUser.name?.trim() || '');
+    setRegStudentNo('');
+    setRegGradeLevel('');
+    setRegRoom('');
+    setRegPhone('');
+    setRegSchoolName('');
+    setIsLoading(false);
+  };
+
+  const buildClassRoomString = (grade: string, room: string, role: UserRole): string => {
+    const g = grade.trim();
+    const r = room.trim();
+    if (g && r) {
+      if (r.includes('/') || r.startsWith(g)) return r;
+      if (r.startsWith('ห้อง')) return `${g} ${r}`;
+      return `${g}/${r}`;
+    }
+    if (r) return r.startsWith('ห้อง') ? r : `ห้อง ${r}`;
+    if (g) return g;
+    if (role === 'admin') return 'ส่วนกลาง (Admin)';
+    if (role === 'teacher') return 'ทุกห้อง';
+    return 'ห้อง 1';
+  };
+
+  /** ขั้นตอนที่ 1 -> ไปยังหน้าต่างกรอกข้อมูลส่วนตัวหลังเลือกบทบาท */
+  const handleProceedToProfileForm = (chosenRole: UserRole) => {
+    if (!pendingGoogleUser) return;
+    setErrorMessage('');
+    const cleanEmail = pendingGoogleUser.email.trim().toLowerCase();
+
+    if (!regName.trim()) {
+      setRegName(pendingGoogleUser.name?.trim() || cleanEmail.split('@')[0]);
+    }
+    setOnboardingStep('details');
+  };
+
+  /** ขั้นตอนที่ 2: บันทึกข้อมูลส่วนตัวทั้งหมดและเข้าสู่ระบบเพื่อใช้งานทันที */
+  const handleConfirmNewUserRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingGoogleUser) return;
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    const chosenRole = selectedRole;
+    const cleanEmail = pendingGoogleUser.email.trim().toLowerCase();
+    const emailPrefix = cleanEmail.split('@')[0];
+    const cleanEmailId = cleanEmail.replace(/[^a-zA-Z0-9_-]/g, '-');
+
+    const cleanName = regName.trim();
+    const cleanNo = regStudentNo.trim();
+    const cleanGrade = regGradeLevel.trim();
+    const cleanRoom = regRoom.trim();
+    const cleanPhone = regPhone.trim();
+    const cleanSchool = regSchoolName.trim();
+
+    if (!cleanName) {
+      setErrorMessage('กรุณากรอกชื่อ-นามสกุล');
+      return;
+    }
+    if (chosenRole === 'student' && !cleanNo) {
+      setErrorMessage('กรุณากรอกเลขที่');
+      return;
+    }
+    if (chosenRole === 'student' && (!cleanGrade || !cleanRoom)) {
+      setErrorMessage('กรุณากรอกชั้นและห้องเรียน');
+      return;
+    }
+    if (!cleanPhone) {
+      setErrorMessage('กรุณากรอกเบอร์โทรศัพท์');
+      return;
+    }
+    if (!cleanSchool) {
+      setErrorMessage('กรุณากรอกชื่อโรงเรียน');
+      return;
+    }
+
+    setIsLoading(true);
     const profileDocId = `google-${cleanEmailId}`;
     const existingRecord = studentRecords.find(
-      (s) => s.id === profileDocId || (googleUser.uid && s.id === googleUser.uid)
+      (s) => s.id === profileDocId || (pendingGoogleUser.uid && s.id === pendingGoogleUser.uid)
     );
 
-    const isAdmin = role === 'admin';
-    const isTeacher = role === 'teacher';
-    const resolvedName =
-      googleUser.name?.trim() ||
-      (isAdmin ? 'ผู้ดูแลระบบ JoyJourney' : emailPrefix);
+    const isAdmin = chosenRole === 'admin';
+    const isTeacher = chosenRole === 'teacher';
+    const resolvedClassRoom = buildClassRoomString(cleanGrade, cleanRoom, chosenRole);
 
     const userProfile: UserProfile = {
       id: profileDocId,
-      name: resolvedName,
-      role,
-      classRoom: isAdmin
-        ? 'ส่วนกลาง (Admin)'
-        : isTeacher
-        ? 'ทุกห้อง'
-        : existingRecord?.classRoom || 'ห้อง 1',
-      gradeLevel: isAdmin || isTeacher ? undefined : 'ม.2',
-      room: isAdmin || isTeacher ? undefined : '1',
-      studentNo: isAdmin ? 'Admin' : isTeacher ? 'คุณครู' : existingRecord?.studentNo || '01',
+      name: cleanName,
+      role: chosenRole,
+      onboardingCompleted: true,
+      classRoom: resolvedClassRoom,
+      gradeLevel: cleanGrade || undefined,
+      room: cleanRoom || undefined,
+      studentNo: cleanNo || (isAdmin ? 'Admin' : isTeacher ? '-' : '01'),
+      phone: cleanPhone,
+      schoolName: cleanSchool,
       studentIdCode:
         isAdmin || isTeacher
           ? undefined
@@ -290,10 +361,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
       subjectDepartment: isAdmin
         ? 'กลุ่มบริหารงานวิชาการและวัดผล'
         : isTeacher
-        ? 'วิทยาศาสตร์และเทคโนโลยี'
+        ? 'กลุ่มสาระการเรียนรู้'
         : undefined,
       avatar:
-        googleUser.photoURL ||
+        pendingGoogleUser.photoURL ||
         (isAdmin ? 'admin-shield' : isTeacher ? 'teacher-female-glasses' : 'student-boy-glasses'),
       totalStars: isAdmin ? 999 : isTeacher ? 0 : (existingRecord?.totalStars ?? 100),
       unlockedStickers: isAdmin
@@ -316,7 +387,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       saveDeviceGoogleAccount(userProfile);
       persistRegisteredUserLocally(userProfile);
 
-      if (role === 'student') {
+      if (chosenRole === 'student') {
         const newStudentRecord: StudentRecord = {
           id: userProfile.id,
           name: userProfile.name,
@@ -345,11 +416,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
         });
       }
 
-      setSuccessMessage(`ยินดีต้อนรับ ${userProfile.name} (${cleanEmail})`);
+      setSuccessMessage(`ยินดีต้อนรับ ${userProfile.name} (${getRoleLabel(chosenRole)})`);
       triggerFestiveConfetti();
+      setPendingGoogleUser(null);
       onLogin(userProfile);
     } catch (err) {
       console.warn('Login storage warning:', err);
+      setPendingGoogleUser(null);
       onLogin(userProfile);
     } finally {
       setIsLoading(false);
@@ -483,301 +556,478 @@ export const LoginView: React.FC<LoginViewProps> = ({
     });
   };
 
-  const roleConfig = {
-    student: {
-      title: 'เข้าสู่ระบบสำหรับนักเรียน',
-      subtitle: 'ยืนยันตัวตนด้วยบัญชี Google เพื่อส่งงานและตรวจสอบกำหนดส่งในปฏิทินการบ้าน',
-      badge: 'นักเรียน',
+  const roleCards: {
+    id: UserRole;
+    title: string;
+    description: string;
+    Icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    {
+      id: 'student',
+      title: 'นักเรียน / ผู้เรียน',
+      description: 'ส่งงานตามหัวข้อที่ได้รับมอบหมายและติดตามกำหนดส่งบนปฏิทินการบ้าน',
       Icon: GraduationCap,
-      hint: 'สามารถตั้งค่าห้องเรียน เลขที่ และรูปโปรไฟล์เพิ่มเติมได้ในเมนู "ตั้งค่าส่วนตัว" หลังเข้าสู่ระบบ',
     },
-    teacher: {
-      title: 'เข้าสู่ระบบสำหรับคุณครูผู้สอน',
-      subtitle: 'ยืนยันตัวตนด้วยบัญชี Google เพื่อมอบหมายงาน ตรวจการบ้าน และบันทึกผลการประเมิน',
-      badge: 'คุณครู',
+    {
+      id: 'teacher',
+      title: 'คุณครู / ผู้สอน',
+      description: 'มอบหมายงาน ตรวจการบ้าน จัดทำแบบทดสอบ และบันทึกผลการประเมิน',
       Icon: UserCheck,
-      hint: 'รองรับการจัดการชั้นเรียน แบบทดสอบ สมุดคะแนน และกระดานสนทนาแบบเรียลไทม์',
     },
-    admin: {
-      title: 'เข้าสู่ระบบผู้ดูแลระบบ (Admin)',
-      subtitle: 'ยืนยันตัวตนด้วยบัญชี Google ที่มีสิทธิ์ผู้ดูแลระบบเพื่อจัดการข้อมูลและสิทธิ์ผู้ใช้งาน',
-      badge: 'ADMIN',
+    {
+      id: 'admin',
+      title: 'ผู้ดูแลระบบ (Admin)',
+      description: 'จัดการข้อมูลผู้ใช้งาน กำหนดสิทธิ์ และตรวจสอบภาพรวมขององค์กร',
       Icon: ShieldCheck,
-      hint: 'สงวนสิทธิ์การเข้าใช้งานเฉพาะบัญชี Google ผู้ดูแลระบบที่ได้รับการอนุมัติเท่านั้น',
     },
-  }[role];
-
-  const ActiveRoleIcon = roleConfig.Icon;
+  ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-3 sm:p-5 py-6 sm:py-8 bg-slate-50 font-['Sarabun','TH_Sarabun_New','Kanit',sans-serif]">
-      <div className="w-full max-w-lg mx-auto">
-        {/* Institutional Header */}
-        <div className="text-center mb-6">
-          <div className="inline-flex flex-col items-center">
-            <div className="flex items-center gap-2.5 mb-1">
-              <span className="w-9 h-9 rounded-xl bg-red-700 text-white flex items-center justify-center font-bold text-lg shadow-xs">
-                J
-              </span>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-                Joy<span className="text-red-700">Journey</span>
-              </h1>
+    <div className="min-h-screen bg-zinc-950 text-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between gap-10 relative overflow-hidden font-['IBM_Plex_Sans_Thai','Plus_Jakarta_Sans',sans-serif]">
+      {/* Subtle Crimson Atmospheric Depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 14% 16%, rgba(185, 28, 28, 0.36), transparent 50%), radial-gradient(circle at 86% 84%, rgba(153, 27, 27, 0.2), transparent 45%)',
+        }}
+      />
+
+      {/* Brand Identity */}
+      <header className="relative z-10 max-w-5xl w-full mx-auto flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center font-bold text-xl tracking-tight shrink-0">
+            J
+          </div>
+          <div>
+            <div className="text-xl font-bold tracking-tight leading-none text-white">
+              Joy<span className="text-red-500">Journey</span>
             </div>
-            <p className="text-xs sm:text-sm font-medium text-slate-600 mt-1">
-              ระบบสารสนเทศช่องทางส่งการบ้านและประเมินผลการเรียนรู้
-            </p>
-            <p className="mt-1.5 text-xs font-semibold text-red-700">
-              สิทธิ์การใช้งาน 3 บทบาท · ผู้ดูแลระบบ (Admin) · ครูผู้สอน · นักเรียน
-            </p>
+            <div className="text-xs text-zinc-400 mt-1">
+              Assessment &amp; Submission Workspace
+            </div>
           </div>
         </div>
+      </header>
 
-        {/* Role Selector Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-5">
-          <button
-            type="button"
-            onClick={() => {
-              setRole('student');
-              setErrorMessage('');
-            }}
-            className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-center gap-3 text-left ${
-              role === 'student'
-                ? 'bg-red-700 text-white border-red-700 shadow-sm'
-                : 'bg-white text-slate-700 border-slate-200 hover:border-red-300 hover:bg-red-50/40'
-            }`}
-          >
-            <div
-              className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${
-                role === 'student'
-                  ? 'bg-white/10 border-white/20 text-white'
-                  : 'bg-slate-100 border-slate-200 text-slate-700'
-              }`}
-            >
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold flex items-center gap-1.5">
-                <span>สำหรับนักเรียน</span>
-                {role === 'student' && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+      {/* Main Centered Showcase & Google Sign-In */}
+      <main className="relative z-10 max-w-5xl w-full mx-auto flex-1 flex items-center">
+        {!pendingGoogleUser ? (
+          <div className="max-w-xl w-full space-y-7">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-red-400">
+                <span className="w-5 h-px bg-red-500" />
+                <span>Enterprise &amp; Education</span>
               </div>
-              <div className={`text-xs truncate ${role === 'student' ? 'text-red-100' : 'text-slate-500'}`}>
-                ส่งชิ้นงาน · แบบทดสอบ
-              </div>
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.18] text-white [text-wrap:balance]">
+                แพลตฟอร์มส่งงานและประเมินผลสำหรับองค์กร
+              </h1>
+              <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-lg">
+                บริหารจัดการชิ้นงาน กำหนดส่งบนปฏิทิน และตรวจประเมินผู้เรียนอย่างเป็นระบบในพื้นที่ทำงานเดียว
+              </p>
             </div>
-          </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setRole('teacher');
-              setErrorMessage('');
-            }}
-            className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-center gap-3 text-left ${
-              role === 'teacher'
-                ? 'bg-red-700 text-white border-red-700 shadow-sm'
-                : 'bg-white text-slate-700 border-slate-200 hover:border-red-300 hover:bg-red-50/40'
-            }`}
-          >
-            <div
-              className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${
-                role === 'teacher'
-                  ? 'bg-white/10 border-white/20 text-white'
-                  : 'bg-slate-100 border-slate-200 text-slate-700'
-              }`}
-            >
-              <UserCheck className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold flex items-center gap-1.5">
-                <span>สำหรับคุณครู</span>
-                {role === 'teacher' && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+            {errorMessage && (
+              <div className="p-4 bg-red-950/60 border border-red-800/80 text-red-100 rounded-xl text-xs sm:text-sm font-medium space-y-2.5 max-w-md">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+                    <span className="leading-relaxed">{errorMessage}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMessage('')}
+                    className="text-red-300 hover:text-white p-1 cursor-pointer rounded-lg hover:bg-red-900/60 transition-colors shrink-0"
+                    title="ปิดการแจ้งเตือน"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-red-800/70 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMessage('');
+                      setShowCustomEmailInput(true);
+                      setIsGooglePickerOpen(true);
+                    }}
+                    className="px-3 py-1.5 bg-zinc-900 border border-red-700/70 hover:bg-zinc-800 text-red-200 rounded-lg cursor-pointer font-semibold transition-colors whitespace-nowrap"
+                  >
+                    เลือกบัญชี Google บนอุปกรณ์นี้
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.removeItem('hw_box_saved_google_user');
+                      localStorage.removeItem('hw_box_logged_in');
+                      localStorage.removeItem('hw_box_user');
+                      setErrorMessage('');
+                      setSuccessMessage('ล้างข้อมูลเซสชันเก่าในเครื่องเรียบร้อยแล้ว กรุณากดเข้าสู่ระบบใหม่อีกครั้ง');
+                      setTimeout(() => setSuccessMessage(''), 4500);
+                    }}
+                    className="px-3 py-1.5 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-zinc-200 rounded-lg cursor-pointer font-semibold transition-colors whitespace-nowrap"
+                  >
+                    ล้างเซสชันเก่าในเครื่อง
+                  </button>
+                </div>
               </div>
-              <div className={`text-xs truncate ${role === 'teacher' ? 'text-red-100' : 'text-slate-500'}`}>
-                สั่งงาน · ตรวจการบ้าน
-              </div>
-            </div>
-          </button>
+            )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setRole('admin');
-              setErrorMessage('');
-            }}
-            className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-center gap-3 text-left ${
-              role === 'admin'
-                ? 'bg-red-700 text-white border-red-700 shadow-sm'
-                : 'bg-white text-slate-700 border-slate-200 hover:border-red-300 hover:bg-red-50/40'
-            }`}
-          >
-            <div
-              className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${
-                role === 'admin'
-                  ? 'bg-white/10 border-white/20 text-white'
-                  : 'bg-slate-100 border-slate-200 text-slate-700'
-              }`}
-            >
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold flex items-center gap-1.5">
-                <span>สำหรับ Admin</span>
-                {role === 'admin' && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+            {successMessage && (
+              <div className="p-3.5 bg-emerald-950/60 border border-emerald-800 text-emerald-100 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 max-w-md">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                  <span>{successMessage}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSuccessMessage('')}
+                  className="text-emerald-300 hover:text-white p-1 cursor-pointer rounded-lg hover:bg-emerald-900/50 transition-colors shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <div className={`text-xs truncate ${role === 'admin' ? 'text-red-100' : 'text-slate-500'}`}>
-                ดูแลระบบ · กำหนดสิทธิ์
-              </div>
-            </div>
-          </button>
-        </div>
+            )}
 
-        {/* Main Google-Only Sign-In Card */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
-          {errorMessage && (
-            <div className="p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-sm font-semibold space-y-2 animate-in fade-in">
-              <div className="flex items-start justify-between gap-2">
+            <div className="pt-1 max-w-sm">
+              <button
+                type="button"
+                onClick={handleRealGoogleSignIn}
+                disabled={isLoading}
+                className="w-full h-13 px-5 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm sm:text-base font-semibold flex items-center justify-between cursor-pointer shadow-lg shadow-red-950/40 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <span className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shrink-0">
+                  {isLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-red-700" />
+                  ) : (
+                    <GoogleIcon className="w-4 h-4" />
+                  )}
+                </span>
+                <span>
+                  {isLoading ? 'กำลังเชื่อมต่อกับ Google...' : 'เข้าสู่ระบบด้วยบัญชี Google'}
+                </span>
+                <ArrowRight className="w-4 h-4 text-white/85 shrink-0" />
+              </button>
+            </div>
+          </div>
+        ) : onboardingStep === 'role' ? (
+          <div className="max-w-lg w-full space-y-6 bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm">
+            <div className="space-y-1.5">
+              <span className="inline-block text-xs font-semibold uppercase tracking-wider text-red-400">
+                ขั้นตอนที่ 1 จาก 2 · เลือกบทบาท
+              </span>
+              <h2 className="text-2xl font-bold text-white tracking-tight">
+                เลือกบทบาทเพื่อใช้งานระบบ
+              </h2>
+              <p className="text-sm text-zinc-400 leading-relaxed">
+                ลงชื่อเข้าใช้ด้วย Google สำเร็จ กรุณาเลือกบทบาทของคุณก่อนกรอกข้อมูลส่วนตัว
+              </p>
+            </div>
+
+            {/* Authenticated Google User Banner */}
+            <div className="p-3.5 rounded-xl border border-zinc-800 bg-zinc-950/70 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-lg bg-red-700 text-white font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                  {pendingGoogleUser.photoURL ? (
+                    <img
+                      src={pendingGoogleUser.photoURL}
+                      alt={pendingGoogleUser.name || pendingGoogleUser.email}
+                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    (pendingGoogleUser.name || pendingGoogleUser.email).charAt(0).toUpperCase()
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-white truncate">
+                    {pendingGoogleUser.name || pendingGoogleUser.email}
+                  </div>
+                  <div className="text-xs text-zinc-400 truncate">
+                    {pendingGoogleUser.email}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingGoogleUser(null);
+                  setOnboardingStep('role');
+                  setErrorMessage('');
+                }}
+                className="px-2.5 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg flex items-center gap-1 cursor-pointer shrink-0 transition-colors whitespace-nowrap"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>เปลี่ยนบัญชี</span>
+              </button>
+            </div>
+
+            {errorMessage && (
+              <div className="p-3.5 bg-red-950/60 border border-red-800 text-red-100 rounded-xl text-xs sm:text-sm font-medium flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 shrink-0 text-red-600 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
                   <span className="leading-relaxed">{errorMessage}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setErrorMessage('')}
-                  className="text-red-500 hover:text-red-800 p-1 cursor-pointer rounded-lg hover:bg-red-100 transition-colors"
-                  title="ปิดการแจ้งเตือน"
+                  className="text-red-300 hover:text-white p-1 cursor-pointer rounded-lg hover:bg-red-900/50 shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-red-200 text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMessage('');
-                    setShowCustomEmailInput(true);
-                    setIsGooglePickerOpen(true);
-                  }}
-                  className="px-3 py-1.5 bg-white border border-red-300 hover:bg-red-100 text-red-800 rounded-lg cursor-pointer font-semibold transition-colors"
-                >
-                  เลือกบัญชี Google บนอุปกรณ์นี้
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    localStorage.removeItem('hw_box_saved_google_user');
-                    localStorage.removeItem('hw_box_logged_in');
-                    localStorage.removeItem('hw_box_user');
-                    setErrorMessage('');
-                    setSuccessMessage('ล้างข้อมูลเซสชันเก่าในเครื่องเรียบร้อยแล้ว กรุณากดเข้าสู่ระบบใหม่อีกครั้ง');
-                    setTimeout(() => setSuccessMessage(''), 4500);
-                  }}
-                  className="px-3 py-1.5 bg-slate-100 border border-slate-300 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer font-semibold transition-colors"
-                >
-                  ล้างเซสชันเก่าในเครื่อง
-                </button>
-              </div>
-            </div>
-          )}
+            )}
 
-          {successMessage && (
-            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-semibold flex items-center justify-between gap-2 animate-in fade-in">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
-                <span>{successMessage}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSuccessMessage('')}
-                className="text-emerald-700 hover:text-emerald-950 p-1 cursor-pointer rounded-lg hover:bg-emerald-100 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
+            {/* Role Option Cards */}
+            <div className="space-y-2.5">
+              {roleCards.map((item) => {
+                const RoleIcon = item.Icon;
+                const isActive = selectedRole === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedRole(item.id);
+                      setErrorMessage('');
+                    }}
+                    className={`w-full p-4 rounded-xl border text-left flex items-start gap-3.5 transition-all cursor-pointer ${
+                      isActive
+                        ? 'border-red-500 bg-red-950/35 ring-1 ring-red-500'
+                        : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700 hover:bg-zinc-900'
+                    }`}
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                        isActive
+                          ? 'bg-red-700 text-white'
+                          : 'bg-zinc-800 text-zinc-300'
+                      }`}
+                    >
+                      <RoleIcon className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-white">
+                          {item.title}
+                        </span>
+                        {isActive && (
+                          <CheckCircle className="w-4 h-4 text-red-400 shrink-0" />
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-          )}
 
-          {/* Selected Portal Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200 gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0">
-                <ActiveRoleIcon className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                  {roleConfig.title}
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => handleProceedToProfileForm(selectedRole)}
+              className="w-full h-12 px-5 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm sm:text-base font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <span>ถัดไป — กรอกข้อมูลส่วนตัว</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <div className="max-w-xl w-full space-y-5 bg-zinc-900/85 border border-zinc-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <span className="inline-block text-xs font-semibold uppercase tracking-wider text-red-400">
+                  ขั้นตอนที่ 2 จาก 2 · ข้อมูลผู้ใช้งาน
+                </span>
+                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  กรอกข้อมูลส่วนตัว ({getRoleLabel(selectedRole)})
                 </h2>
-                <p className="text-xs font-medium text-slate-500 mt-0.5 leading-relaxed">
-                  {roleConfig.subtitle}
+                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                  กรุณากรอกข้อมูลให้ครบถ้วนแล้วกดบันทึกเพื่อเข้าใช้งานระบบทันที (สามารถเพิ่ม แก้ไข หรือลบข้อมูลภายหลังได้)
                 </p>
               </div>
-            </div>
-            <span
-              className={`px-3 py-1 rounded-md text-xs font-semibold shrink-0 ${
-                role === 'admin'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-red-50 border border-red-200 text-red-800'
-              }`}
-            >
-              {roleConfig.badge}
-            </span>
-          </div>
-
-          {/* Role Guidance Box */}
-          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-600 leading-relaxed flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
-            <span>{roleConfig.hint}</span>
-          </div>
-
-          {/* Single Google Sign-In Button */}
-          <button
-            type="button"
-            onClick={handleRealGoogleSignIn}
-            disabled={isLoading}
-            className="w-full py-3.5 px-5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm sm:text-base font-semibold flex items-center justify-center gap-3 cursor-pointer shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin text-white" />
-                <span>กำลังเชื่อมต่อกับ Google...</span>
-              </>
-            ) : (
-              <>
-                <span className="w-7 h-7 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-2xs">
-                  <GoogleIcon className="w-4 h-4" />
-                </span>
-                <span>เข้าสู่ระบบด้วย Google</span>
-              </>
-            )}
-          </button>
-
-          {/* Footer Meta & Cloud Settings */}
-          <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
-            <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-slate-500" />
-              <span>รองรับบัญชี @gmail.com และบัญชีสถานศึกษา</span>
-            </div>
-
-            {onOpenCloudModal && (
               <button
                 type="button"
-                onClick={onOpenCloudModal}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-semibold cursor-pointer transition-colors"
+                onClick={() => {
+                  setOnboardingStep('role');
+                  setErrorMessage('');
+                }}
+                className="px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white bg-zinc-950/70 hover:bg-zinc-800 border border-zinc-800 rounded-lg inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
               >
-                <Cloud className="w-3.5 h-3.5" />
-                <span>ตั้งค่า Firebase &amp; GitHub</span>
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>ย้อนกลับ</span>
               </button>
-            )}
-          </div>
-        </div>
+            </div>
 
-        <div className="text-center mt-5 text-xs text-slate-500 font-medium">
-          JoyJourney · ระบบสารสนเทศการเรียนรู้ (เชื่อมต่อฐานข้อมูล Cloud Firestore จริง)
-        </div>
-      </div>
+            {errorMessage && (
+              <div className="p-3.5 bg-red-950/60 border border-red-800 text-red-100 rounded-xl text-xs sm:text-sm font-medium flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+                  <span className="leading-relaxed">{errorMessage}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setErrorMessage('')}
+                  className="text-red-300 hover:text-white p-1 cursor-pointer rounded-lg hover:bg-red-900/50 shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmNewUserRole} className="space-y-4">
+              {/* ชื่อ-นามสกุล */}
+              <div>
+                <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                  ชื่อ-นามสกุล <span className="text-red-400">*</span>
+                </label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    placeholder="กรอกชื่อ-นามสกุลจริง เช่น เด็กชายสมชาย สายวิทย์"
+                    className="w-full bg-zinc-950/80 pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-700 focus:border-red-500 focus:bg-zinc-950 focus:outline-none text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+              </div>
+
+              {/* เลขที่ / ชั้น / ห้อง */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    เลขที่ {selectedRole === 'student' && <span className="text-red-400">*</span>}
+                  </label>
+                  <div className="relative">
+                    <Hash className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      required={selectedRole === 'student'}
+                      value={regStudentNo}
+                      onChange={(e) => setRegStudentNo(e.target.value)}
+                      placeholder={selectedRole === 'student' ? 'เช่น 12' : 'เช่น 01 (ถ้ามี)'}
+                      className="w-full bg-zinc-950/80 pl-10 pr-3 py-2.5 rounded-xl border border-zinc-700 focus:border-red-500 focus:bg-zinc-950 focus:outline-none text-sm text-white placeholder:text-zinc-500 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    ชั้น {selectedRole === 'student' && <span className="text-red-400">*</span>}
+                  </label>
+                  <ModernSelect
+                    theme="dark"
+                    value={regGradeLevel}
+                    onChange={setRegGradeLevel}
+                    allowCustom
+                    searchable
+                    placeholder="เลือกชั้น เช่น ม.2"
+                    customPlaceholder="ค้นหาหรือพิมพ์ชั้นเรียน..."
+                    icon={<Layers className="w-4 h-4 text-zinc-400" />}
+                    options={['ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'].map(
+                      (g) => ({ value: g, label: g })
+                    )}
+                    ariaLabel="เลือกชั้นเรียน"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    ห้อง {selectedRole === 'student' && <span className="text-red-400">*</span>}
+                  </label>
+                  <ModernSelect
+                    theme="dark"
+                    value={regRoom}
+                    onChange={setRegRoom}
+                    allowCustom
+                    searchable
+                    placeholder="เลือกห้อง เช่น 1"
+                    customPlaceholder="ค้นหาหรือพิมพ์เลขห้อง..."
+                    options={['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((r) => ({
+                      value: r,
+                      label: `ห้อง ${r}`,
+                    }))}
+                    ariaLabel="เลือกห้องเรียน"
+                  />
+                </div>
+              </div>
+
+              {/* เบอร์โทร / โรงเรียน */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    เบอร์โทร <span className="text-red-400">*</span>
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="tel"
+                      required
+                      value={regPhone}
+                      onChange={(e) => setRegPhone(e.target.value)}
+                      placeholder="เช่น 08X-XXX-XXXX"
+                      className="w-full bg-zinc-950/80 pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-700 focus:border-red-500 focus:bg-zinc-950 focus:outline-none text-sm text-white placeholder:text-zinc-500 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    โรงเรียน <span className="text-red-400">*</span>
+                  </label>
+                  <div className="relative">
+                    <Building2 className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      required
+                      value={regSchoolName}
+                      onChange={(e) => setRegSchoolName(e.target.value)}
+                      placeholder="ระบุชื่อโรงเรียน / หน่วยงาน"
+                      className="w-full bg-zinc-950/80 pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-700 focus:border-red-500 focus:bg-zinc-950 focus:outline-none text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full h-12 px-5 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm sm:text-base font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>กำลังบันทึกและเข้าสู่ระบบ...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      <span>บันทึกและเข้าสู่ระบบ</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </main>
+
+      {/* Minimal Institutional Footer */}
+      <footer className="relative z-10 max-w-5xl w-full mx-auto pt-6 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-400">
+        <span>รองรับบัญชี Google และอีเมลองค์กร · จำการใช้งานอัตโนมัติ</span>
+        <span className="text-zinc-300 font-medium">Single Sign-On</span>
+      </footer>
 
       {/* หน้าต่างลงชื่อเข้าใช้ด้วย Google Fallback (รองรับทุกแพลตฟอร์มเมื่อ Popup ถูกจำกัด) */}
       {isGooglePickerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-[420px] w-full shadow-xl border border-slate-200 overflow-hidden font-sans">
+          <div className="bg-white rounded-2xl max-w-[420px] w-full shadow-xl border border-slate-200 overflow-hidden">
             {/* Header */}
             <div className="px-6 py-3.5 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -799,8 +1049,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   {showCustomEmailInput ? 'ลงชื่อเข้าใช้' : 'เลือกบัญชี'}
                 </h3>
                 <p className="text-sm text-slate-600">
-                  เพื่อไปยัง <span className="font-semibold text-slate-900">JoyJourney</span> (
-                  {role === 'admin' ? 'สำหรับ Admin' : role === 'teacher' ? 'สำหรับคุณครู' : 'สำหรับนักเรียน'})
+                  เพื่อเข้าใช้งาน <span className="font-semibold text-slate-900">JoyJourney</span>
                 </p>
               </div>
 
@@ -828,7 +1077,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                               }}
                               className="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer"
                             >
-                              <div className="w-9 h-9 rounded-full bg-red-700 text-white font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                              <div className="w-9 h-9 rounded-lg bg-red-700 text-white font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
                                 {acc.avatar?.startsWith('http') ? (
                                   <img
                                     src={acc.avatar}
@@ -848,15 +1097,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                                   {acc.googleEmail}
                                 </div>
                               </div>
-                              <span
-                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
-                                  acc.role === 'admin'
-                                    ? 'bg-slate-900 border-slate-900 text-white'
-                                    : acc.role === 'teacher'
-                                    ? 'bg-red-50 border-red-200 text-red-800'
-                                    : 'bg-sky-50 border-sky-200 text-sky-800'
-                                }`}
-                              >
+                              <span className="text-[11px] font-semibold text-slate-600 shrink-0">
                                 {acc.role === 'admin' ? 'Admin' : acc.role === 'teacher' ? 'คุณครู' : 'นักเรียน'}
                               </span>
                             </button>
@@ -864,7 +1105,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                               type="button"
                               onClick={() => removeDeviceGoogleAccount(acc.googleEmail!)}
                               title="ลบบัญชีนี้ออกจากตัวเลือกบนเครื่องนี้"
-                              className="p-1.5 text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full cursor-pointer shrink-0"
+                              className="p-1.5 text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer shrink-0"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -876,7 +1117,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                           onClick={() => setShowCustomEmailInput(true)}
                           className="w-full py-3.5 px-2 hover:bg-slate-50 text-sm font-medium text-slate-700 flex items-center gap-3 cursor-pointer transition-colors"
                         >
-                          <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                             <Plus className="w-4 h-4" />
                           </div>
                           <span>ใช้บัญชีอื่น</span>
@@ -896,7 +1137,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                             autoFocus
                             value={googlePickerEmail}
                             onChange={(e) => setGooglePickerEmail(e.target.value)}
-                            placeholder="เช่น example@gmail.com หรือ 6711502234@chandra.ac.th"
+                            placeholder="เช่น example@gmail.com"
                             className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-red-600 focus:bg-white outline-none text-sm text-slate-900"
                           />
                         </div>
@@ -909,13 +1150,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                             type="text"
                             value={googlePickerName}
                             onChange={(e) => setGooglePickerName(e.target.value)}
-                            placeholder={
-                              role === 'admin'
-                                ? 'เช่น ผู้ดูแลระบบ JoyJourney'
-                                : role === 'teacher'
-                                ? 'เช่น คุณครูสมศรี'
-                                : 'เช่น ด.ช. สมชาย'
-                            }
+                            placeholder="ระบุชื่อ-นามสกุลที่ต้องการแสดง"
                             className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-red-600 focus:bg-white outline-none text-sm text-slate-900"
                           />
                         </div>
